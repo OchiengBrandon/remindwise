@@ -80,6 +80,9 @@ return [
         'default_center' => ['lat' => 0.0236, 'lng' => 37.9062],
     ],
 
+    // UI languages with lang/*.json files (tenant default + secondary come from localisation settings).
+    'locales' => ['en', 'sw'],
+
     // Environments where the /dev/components gallery is served.
     'dev_gallery_environments' => ['local', 'staging', 'testing'],
 

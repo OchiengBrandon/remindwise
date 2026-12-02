@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use App\Domain\Audit\Http\Controllers\AuditController;
 use App\Domain\Identity\Http\Controllers\InvitationController;
+use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
+use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Notifications\Http\Controllers\NotificationController;
 use App\Domain\Tenancy\Http\Controllers\BranchController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,3 +43,9 @@ Route::put('branches/{branch}', [BranchController::class, 'update'])->name('bran
 Route::delete('branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
 
 Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
+
+Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+Route::put('preferences/branch', [PreferenceController::class, 'branch'])->name('preferences.branch');
+Route::get('search', SearchController::class)->middleware('throttle:60,1')->name('search');

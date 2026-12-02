@@ -3,6 +3,7 @@ import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
+import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayoutProps) {
@@ -13,8 +14,9 @@ export default function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayo
                 <AppSidebar />
                 <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                     <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                    {children}
+                    <div className="flex min-h-0 flex-1 flex-col pb-16 md:pb-0">{children}</div>
                 </AppContent>
+                <MobileTabBar />
             </AppShell>
         </>
     );

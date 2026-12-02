@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Permissions\PermissionRegistry;
 use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ImpersonationSession;
+use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
@@ -62,6 +64,9 @@ class HandleInertiaRequests extends Middleware
             'can' => fn (): array => $this->abilities($request),
             'operator' => $this->operator(...),
             'impersonation' => $this->impersonation(...),
+            'locales' => config()->array('remindwise.locales'),
+            'branches' => $this->branches(...),
+            'notifications_unread' => fn (): int => $this->unreadNotifications($request),
             'map' => fn (): array => [
                 'tile_url' => config()->string('remindwise.map.tile_url'),
                 'attribution' => config()->string('remindwise.map.attribution'),
@@ -111,6 +116,42 @@ class HandleInertiaRequests extends Middleware
             'timezone' => $tenant->timezone,
             'in_context' => $inContext,
         ];
+    }
+
+    /**
+     * Branch switcher data: branches the member may use and the one currently selected.
+     *
+     * @return array{current: string|null, options: array<int, array{id: string, name: string}>}|null
+     */
+    private function branches(): ?array
+    {
+        $membership = resolve(CurrentMembership::class)->get();
+
+        if ($membership === null) {
+            return null;
+        }
+
+        $options = Branch::query()->active()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name'])
+            ->filter(static fn (Branch $b): bool => $membership->canAccessBranch($b->id))
+            ->map(static fn (Branch $b): array => ['id' => $b->id, 'name' => $b->name])
+            ->values()
+            ->all();
+        $selected = session(PreferenceController::branchSessionKey());
+
+        return [
+            'current' => is_string($selected) && collect($options)->contains('id', $selected) ? $selected : null,
+            'options' => $options,
+        ];
+    }
+
+    private function unreadNotifications(Request $request): int
+    {
+        $user = $request->user();
+        $tenantId = resolve(CurrentTenant::class)->id();
+
+        return $user instanceof User && $tenantId !== null
+            ? $user->unreadNotifications()->where('tenant_id', $tenantId)->count()
+            : 0;
     }
 
     /** @return array{operator: string|null, user: string|null, expires_at: string}|null */
