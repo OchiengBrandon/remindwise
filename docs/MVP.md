@@ -21,5 +21,5 @@ seeded rows, editable in the UI.
 | 10 | Scheduler (one cron line) + database queue worker | done |
 | 11 | Dashboard | done |
 | 12 | Demo seeder | done |
-| 13 | docs/DEPLOY_CPANEL.md | |
+| 13 | docs/DEPLOY_CPANEL.md | done |
 | 14 | Fresh migrate --seed + click-through | |
