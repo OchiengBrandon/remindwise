@@ -41,7 +41,7 @@
         {{-- Tenant theme tokens from branding settings (after the bundle so they take precedence). --}}
         <style>{!! value($themeCss ?? '') !!}</style>
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $page['props']['name'] ?? config('app.name') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

@@ -9,10 +9,11 @@ import PlatformLayout from '@/layouts/platform-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { syncTenantUrlDefaults } from '@/lib/tenant-url-defaults';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// Product name from platform settings (shared `name` prop); kept current on every visit.
+let appName = '';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => (title && appName ? `${title} - ${appName}` : title || appName),
     layout: (name) => {
         switch (true) {
             case name.startsWith('dev/'):
@@ -31,7 +32,8 @@ void createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app) {
+    withApp(app, { page }) {
+        appName = page.props.name;
         return (
             <TooltipProvider delayDuration={0}>
                 <PageLoader />
@@ -46,6 +48,7 @@ void createInertiaApp({
 
 // Keep Wayfinder's {tenant} default pointing at the active workspace on every visit.
 router.on('navigate', (event) => {
+    appName = event.detail.page.props.name;
     syncTenantUrlDefaults(event.detail.page.props.tenant);
 });
 

@@ -54,7 +54,12 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => fn (): string => Settings::get('platform.product_name')->string(),
+            // Product branding for the sign-in screens and the shell (platform settings, spec 02).
+            'brand' => fn (): array => [
+                'logo' => Settings::get('platform.product_logo')->stringOrNull(),
+                'support_email' => Settings::get('platform.support_email')->stringOrNull(),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],
