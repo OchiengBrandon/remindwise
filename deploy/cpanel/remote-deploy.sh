@@ -62,8 +62,15 @@ link_shared() { # link_shared <release dir>
   mkdir -p "$1/bootstrap/cache" && chmod -R ug+rwX "$1/bootstrap/cache"
 }
 
+fix_permissions() { # fix_permissions <release dir> — 755 dirs / 644 files: suexec/suPHP hosts reject group-writable code
+  find "$1" -type d -exec chmod 755 {} +
+  find "$1" -type f -exec chmod 644 {} +
+  chmod 755 "$1/artisan" "$1"/deploy/*/*.sh 2>/dev/null || true
+}
+
 activate() { # activate <release dir>
   local release="$1" down=0
+  fix_permissions "$release"
   link_shared "$release"
 
   # --pending=<code> exits with <code> when migrations are waiting.

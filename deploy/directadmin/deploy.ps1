@@ -17,6 +17,7 @@
   .\deploy\directadmin\deploy.ps1 -Install    # once, after the first deploy: platform owner + cron line
   .\deploy\directadmin\deploy.ps1 -Rollback   # back to the previous release
   .\deploy\directadmin\deploy.ps1 -SkipBuild  # re-upload what is already built
+  .\deploy\directadmin\deploy.ps1 -Check      # only run the server permission/readiness checks
 #>
 [CmdletBinding()]
 param(
@@ -24,7 +25,8 @@ param(
     [switch]$Install,
     [switch]$Rollback,
     [switch]$SkipBuild,
-    [switch]$SkipPull
+    [switch]$SkipPull,
+    [switch]$Check
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,10 +61,33 @@ function Remote([string]$command, [switch]$Tty) {
     Run 'ssh' $a
 }
 
+# ---------- local tools ----------
+$tools = @('ssh', 'scp')
+if (-not $Setup -and -not $Install -and -not $Rollback -and -not $Check) {
+    $tools += @('tar')
+    if (-not $SkipBuild) { $tools += @('git', 'php', 'npm') }
+}
+foreach ($tool in $tools) {
+    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "'$tool' is not installed or not on PATH on this PC" }
+}
+
+# ---------- server permission / readiness checks (deploy/directadmin/preflight.sh) ----------
+function Preflight([string]$mode) {
+    Step "Checking the server ($mode)"
+    $script = (Get-Content (Join-Path $PSScriptRoot 'preflight.sh') -Raw) -replace "`r`n", "`n"
+    $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($script))
+    $a = $SshArgs + @($Target, "echo $b64 | base64 -d | PHP_BIN='$Php' APP_ROOT=~/$Root DOCROOT='$($Cfg.docroot)' MODE=$mode bash")
+    & ssh @a
+    if ($LASTEXITCODE -ne 0) { throw 'Server checks failed - fix the [FAIL] items above and run again.' }
+}
+
+if ($Check) { Preflight 'check'; exit 0 }
+
 # ---------- -Setup: folders, .env, domain link ----------
 if ($Setup) {
+    Preflight 'setup'
     Step 'Creating folders on the server'
-    Remote "mkdir -p ~/$Root/releases ~/$Root/shared/storage ~/$Root/incoming"
+    Remote "mkdir -p ~/$Root/releases ~/$Root/shared/storage ~/$Root/incoming && chmod 755 ~/$Root && chmod -R u+rwX ~/$Root/shared/storage"
 
     Step 'Preparing shared/.env (only if it does not exist yet)'
     $bytes = New-Object byte[] 32
@@ -115,6 +140,7 @@ Next (once):
 }
 
 # ---------- deploy: build, pack, upload, activate ----------
+Preflight 'deploy'
 if (-not $SkipBuild) {
     if (-not $SkipPull) { Step 'git pull'; Run 'git' @('pull', '--ff-only') }
 

@@ -21,6 +21,10 @@ PC; ssh asks for the password or uses your key). In PowerShell, in the project f
    upload, migrate, caches, zero-downtime switch).
 4. Once: `... deploy.ps1 -Install` - platform owner; it prints the create-workspace and cron lines.
 5. If an update misbehaves: `... deploy.ps1 -Rollback`.
+6. Anytime: `... deploy.ps1 -Check` - server checks only. They also run automatically before `-Setup`
+   and every deploy: PHP 8.3+ and extensions, `proc_open` enabled (cron), write access to the app
+   folder and `shared/storage`, folder modes the web server can traverse, domain folder and link,
+   `.env` permissions, database login, free disk space. Each release is set to 755 folders / 644 files.
 
 Tip: to avoid typing the password several times per deploy, run `ssh-keygen` once and add the
 contents of `%USERPROFILE%\.ssh\id_ed25519.pub` in DirectAdmin > SSH Keys.
