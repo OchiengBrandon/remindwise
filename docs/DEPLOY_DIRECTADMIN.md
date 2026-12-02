@@ -31,7 +31,7 @@ checks, zero-downtime activation, first install, and the app scheduler. Hosts wi
 6. `... deploy.ps1 -Rollback` - previous release. `... deploy.ps1 -Log` - server deploy log.
 
 FTP over TLS is required by default; if the host's certificate does not match its IP, set
-`"ftp_tls": "insecure"`. Set `REMINDWISE_FTP_PASSWORD` in your session to avoid the password prompt.
+`"ftp_tls": "insecure"`. To skip the password prompt, add `"ftp_password"` to `deploy.config.json` (git-ignored, never packed into a release) or set `REMINDWISE_FTP_PASSWORD` in your session.
 
 The manual steps below are for hosts with SSH.
 

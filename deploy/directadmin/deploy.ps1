@@ -115,6 +115,7 @@ $script:CurlConfig = $null
 function FtpLogin {
     if ($script:CurlConfig) { return }
     $pw = $env:REMINDWISE_FTP_PASSWORD
+    if (-not $pw -and $Cfg.ftp_password) { $pw = "$($Cfg.ftp_password)" }   # deploy.config.json is git-ignored and never packed
     if (-not $pw) { $pw = Plain (Read-Host "FTP password for $FtpUser on $FtpHost" -AsSecureString) }
     $escaped = ("${FtpUser}:$pw") -replace '\\', '\\' -replace '"', '\"'
     $script:CurlConfig = Join-Path $env:TEMP ('rw-curl-' + [guid]::NewGuid().ToString('N') + '.cfg')
