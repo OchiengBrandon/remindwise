@@ -110,7 +110,7 @@ export function PersonForm({
                 <SelectItem value={NONE}>{__('Not set')}</SelectItem>
                 {items.map((o) => (
                     <SelectItem key={o.value} value={o.value}>
-                        {o.label}
+                        {__(o.label)}
                     </SelectItem>
                 ))}
             </SelectContent>
@@ -241,7 +241,7 @@ export function PersonForm({
                                 <SelectItem value={NONE}>{__('Not set')}</SelectItem>
                                 {options.insurance_schemes.map((o) => (
                                     <SelectItem key={o.value} value={o.value}>
-                                        {o.label}
+                                        {__(o.label)}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

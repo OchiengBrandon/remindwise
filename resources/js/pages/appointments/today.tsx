@@ -62,7 +62,7 @@ export default function Today({
                                         style={{ backgroundColor: col.color }}
                                         aria-hidden
                                     />
-                                    {col.label}
+                                    {__(col.label)}
                                     <span className="ms-auto text-muted-foreground tabular-nums">
                                         {items.length}
                                     </span>
@@ -115,7 +115,7 @@ export default function Today({
                                                                 )
                                                             }
                                                         >
-                                                            {n.label}
+                                                            {__(n.label)}
                                                         </Button>
                                                     )}
                                                     <div className="ms-auto">

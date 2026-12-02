@@ -7,6 +7,7 @@ namespace App\Domain\Messaging\Http\Controllers;
 use App\Domain\Messaging\Actions\QueueMessage;
 use App\Domain\Messaging\Contracts\SmsDriver;
 use App\Domain\Messaging\Models\ChannelProvider;
+use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Support\DriverRegistry;
 use App\Http\Controllers\Controller;
 use App\Support\Clock\Clock;
@@ -34,6 +35,9 @@ final class ProviderController extends Controller
                 'credentials_set' => array_keys(array_filter($p->credentials ?? [])),
                 'last_balance' => $p->last_balance,
                 'last_balance_at' => $p->last_balance_at?->toIso8601String(),
+                'last_dlr_at' => $p->last_dlr_at?->toIso8601String(),
+                'last_inbound_at' => $p->last_inbound_at?->toIso8601String(),
+                'awaiting_reports' => Message::query()->where('provider_id', $p->id)->whereIn('status', ['submitted', 'sent'])->where('submitted_at', '<', now()->subMinutes(15))->count(),
                 'dlr_url' => route('webhooks.sms.dlr', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
                 'inbound_url' => route('webhooks.sms.inbound', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
             ])->all(),

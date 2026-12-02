@@ -176,7 +176,7 @@ export default function Dashboard({
                                                     color: status(a.status)?.color,
                                                 }}
                                             >
-                                                {status(a.status)?.label ?? a.status}
+                                                {__(status(a.status)?.label ?? a.status)}
                                             </Badge>
                                         </li>
                                     ))}

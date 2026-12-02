@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property CarbonImmutable|null $health_checked_at
  * @property array<string, mixed>|null $last_balance
  * @property CarbonImmutable|null $last_balance_at
+ * @property CarbonImmutable|null $last_dlr_at
+ * @property CarbonImmutable|null $last_inbound_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -41,12 +43,14 @@ class ChannelProvider extends Model
     /** @use HasFactory<ChannelProviderFactory> */
     use HasFactory;
 
-    protected $fillable = ['channel', 'driver_key', 'name', 'credentials', 'config', 'default_sender_id', 'dlr_secret', 'is_active', 'is_default', 'health_status', 'health_checked_at', 'last_balance', 'last_balance_at'];
+    protected $fillable = ['channel', 'driver_key', 'name', 'credentials', 'config', 'default_sender_id', 'dlr_secret', 'is_active', 'is_default', 'health_status', 'health_checked_at', 'last_balance', 'last_balance_at', 'last_dlr_at', 'last_inbound_at'];
 
     protected function casts(): array
     {
         return [
             'credentials' => 'encrypted:array',
+            'last_dlr_at' => 'immutable_datetime',
+            'last_inbound_at' => 'immutable_datetime',
             'config' => 'array',
             'is_active' => 'boolean',
             'is_default' => 'boolean',

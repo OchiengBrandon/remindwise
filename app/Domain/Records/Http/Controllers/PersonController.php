@@ -80,8 +80,8 @@ final class PersonController extends Controller
             'groups' => Group::query()->active()->where('type', Group::STATIC)->orderBy('name')->get(['id', 'name', 'color'])
                 ->map(fn (Group $g): array => [...$g->only(['id', 'name', 'color']), 'member' => in_array($g->id, $memberOf, true)])->all(),
             'labels' => [
-                'status' => array_column(Settings::get('scheduling.statuses')->array(), 'label', 'key'),
-                'stage' => array_column(Settings::get('orders.stages')->array(), 'label', 'key'),
+                'status' => array_map(__(...), array_column(Settings::get('scheduling.statuses')->array(), 'label', 'key')),
+                'stage' => array_map(__(...), array_column(Settings::get('orders.stages')->array(), 'label', 'key')),
             ],
         ]);
     }

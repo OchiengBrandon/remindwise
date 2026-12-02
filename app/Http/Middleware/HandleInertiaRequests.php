@@ -176,7 +176,8 @@ class HandleInertiaRequests extends Middleware
         foreach (SettingDefinition::query()->where('key', 'like', 'terminology.%')->pluck('key') as $key) {
             $parts = explode('.', (string) $key);
             if (count($parts) === 3) {
-                $terms[$parts[1]][$parts[2]] = Settings::get((string) $key)->string();
+                // Seeded wording follows the interface language (lang/*.json); custom words pass through as typed.
+                $terms[$parts[1]][$parts[2]] = __(Settings::get((string) $key)->string());
             }
         }
 

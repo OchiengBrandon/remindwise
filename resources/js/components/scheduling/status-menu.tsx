@@ -39,7 +39,7 @@ export function StatusMenu({
                     className="h-7 gap-1 px-2 text-xs"
                     style={{ borderColor: current?.color, color: current?.color }}
                 >
-                    {current?.label ?? appointment.status}
+                    {__(current?.label ?? appointment.status)}
                     <ChevronDown className="size-3" />
                 </Button>
             </DropdownMenuTrigger>
@@ -54,7 +54,7 @@ export function StatusMenu({
                                 style={{ backgroundColor: s.color }}
                                 aria-hidden
                             />
-                            {s.label}
+                            {__(s.label)}
                         </DropdownMenuItem>
                     ))}
                 <DropdownMenuSeparator />
@@ -67,7 +67,7 @@ export function StatusMenu({
                                 className="text-destructive"
                                 onSelect={() => set(s.key, r.value)}
                             >
-                                {s.label}: {r.label}
+                                {__(s.label)}: {__(r.label)}
                             </DropdownMenuItem>
                         )),
                     )}

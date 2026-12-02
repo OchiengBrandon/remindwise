@@ -216,7 +216,7 @@ function TypeForm({
                         <SelectItem value={NONE}>{__('No recall')}</SelectItem>
                         {recallIntervals.map((r) => (
                             <SelectItem key={r.value} value={r.value}>
-                                {r.label}
+                                {__(r.label)}
                             </SelectItem>
                         ))}
                     </SelectContent>

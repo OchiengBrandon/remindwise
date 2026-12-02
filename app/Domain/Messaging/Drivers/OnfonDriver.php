@@ -131,12 +131,24 @@ final readonly class OnfonDriver implements SmsDriver
 
     public function parseDeliveryReports(ChannelProvider $provider, array $input): array
     {
-        $id = $input['messageId'] ?? $input['MessageId'] ?? null;
-        if (! is_string($id) || $id === '') {
+        // Field names can be overridden per provider (`dlr.id_field`, `dlr.status_field`) if the portal sends others.
+        $fields = (array) (($provider->config ?? [])['dlr'] ?? []);
+        $pick = static function (array $names) use ($input): mixed {
+            foreach ($names as $name) {
+                if (is_string($name) && $name !== '' && isset($input[$name]) && $input[$name] !== '') {
+                    return $input[$name];
+                }
+            }
+
+            return null;
+        };
+        $id = $pick([$fields['id_field'] ?? null, 'messageId', 'MessageId', 'message_id', 'msgId', 'id']);
+        if (! is_scalar($id) || (string) $id === '') {
             return [];
         }
+        $id = (string) $id;
 
-        $raw = strtoupper(trim((string) ($input['status'] ?? $input['Status'] ?? '')));
+        $raw = strtoupper(trim((string) $pick([$fields['status_field'] ?? null, 'status', 'Status', 'deliveryStatus', 'DeliveryStatus', 'dlrStatus'])));
         $map = array_change_key_case((array) (($provider->config ?? [])['status_map'] ?? $this->defaultConfig()['status_map']), CASE_UPPER);
         $status = $map[$raw] ?? 'unknown';
         if ($status === 'unknown') {

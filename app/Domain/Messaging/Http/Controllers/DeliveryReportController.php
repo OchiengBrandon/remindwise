@@ -23,7 +23,8 @@ final class DeliveryReportController extends Controller
         abort_unless($row !== null && hash_equals($row->dlr_secret, $secret), 404);
 
         $input = $request->all();
-        Log::info('sms dlr received', ['provider' => $row->id, 'driver' => $row->driver_key, 'message_id' => $input['messageId'] ?? $input['MessageId'] ?? null, 'status' => $input['status'] ?? null]);
+        $row->forceFill(['last_dlr_at' => now()])->saveQuietly();
+        Log::info('sms dlr received', ['provider' => $row->id, 'driver' => $row->driver_key, 'fields' => array_keys($input), 'message_id' => $input['messageId'] ?? $input['MessageId'] ?? null, 'status' => $input['status'] ?? $input['Status'] ?? null]);
         dispatch(new ProcessDeliveryReports($row->id, $input))->onQueue('critical');
 
         return response('OK');

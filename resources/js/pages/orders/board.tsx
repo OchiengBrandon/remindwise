@@ -118,7 +118,7 @@ export default function OrdersBoard({
                                         style={{ backgroundColor: s.color }}
                                         aria-hidden
                                     />
-                                    {s.label}
+                                    {__(s.label)}
                                     <span className="ms-auto text-muted-foreground tabular-nums">
                                         {items.length}
                                     </span>
@@ -201,7 +201,7 @@ export default function OrdersBoard({
                                                             className="ms-auto h-7 gap-1 px-2 text-xs"
                                                             onClick={() => move(o.id, next.key)}
                                                         >
-                                                            {next.label}
+                                                            {__(next.label)}
                                                             <ArrowRight className="size-3" />
                                                         </Button>
                                                     )}

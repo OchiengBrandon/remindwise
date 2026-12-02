@@ -213,7 +213,7 @@ function RuleForm({
             <SelectContent>
                 {items.map((i) => (
                     <SelectItem key={i.value} value={i.value}>
-                        {i.label}
+                        {__(i.label)}
                     </SelectItem>
                 ))}
             </SelectContent>

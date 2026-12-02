@@ -40,6 +40,9 @@ type Provider = {
     last_balance: { amount: string } | null;
     last_balance_at: string | null;
     dlr_url: string;
+    last_dlr_at: string | null;
+    last_inbound_at: string | null;
+    awaiting_reports: number;
     inbound_url: string;
 };
 
@@ -153,10 +156,34 @@ export default function Providers({
                                         {p.dlr_url} <CopyButton value={p.dlr_url} />
                                     </dd>
                                     <dt className="text-muted-foreground">
-                                        {__('Replies URL (STOP / START)')}
+                                        {__('Last delivery report')}
+                                    </dt>
+                                    <dd className="text-xs">
+                                        {p.last_dlr_at
+                                            ? new Date(p.last_dlr_at).toLocaleString()
+                                            : __('Never received')}
+                                        {p.awaiting_reports > 0 && (
+                                            <span className="mt-1 block rounded-md bg-amber-500/10 px-2 py-1 text-amber-700 dark:text-amber-300">
+                                                {__(
+                                                    ':count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.',
+                                                    { count: p.awaiting_reports },
+                                                )}
+                                            </span>
+                                        )}
+                                    </dd>
+                                    <dt className="text-muted-foreground">
+                                        {__('Replies URL (inbox)')}
                                     </dt>
                                     <dd className="flex min-w-0 items-center gap-1 font-mono text-xs break-all">
                                         {p.inbound_url} <CopyButton value={p.inbound_url} />
+                                    </dd>
+                                    <dt className="text-muted-foreground">
+                                        {__('Last reply received')}
+                                    </dt>
+                                    <dd className="text-xs">
+                                        {p.last_inbound_at
+                                            ? new Date(p.last_inbound_at).toLocaleString()
+                                            : __('Never received')}
                                     </dd>
                                 </dl>
                             </li>
