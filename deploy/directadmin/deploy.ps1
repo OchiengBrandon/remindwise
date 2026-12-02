@@ -136,7 +136,8 @@ function FtpPut([string]$local, [string]$remote) {
 }
 function FtpGet([string]$remote) {
     FtpLogin
-    $a = @('-sS', '--fail', '-K', $script:CurlConfig) + $FtpTls + @((FtpUrl $remote))
+    $a = @('-s', '--fail', '-K', $script:CurlConfig) + $FtpTls + @((FtpUrl $remote))
+    $ErrorActionPreference = 'Continue'   # a missing file is a normal answer here (Windows PowerShell turns curl's stderr into errors)
     $out = & curl.exe @a 2>$null
     if ($LASTEXITCODE -ne 0) { return $null }
     ($out -join "`n")
@@ -146,7 +147,8 @@ function FtpDelete([string]$remote) {
     $dir = ((Split-Path $remote -Parent) -replace '\\', '/')
     $name = Split-Path $remote -Leaf
     $url = (FtpUrl $dir) + '/'
-    $a = @('-sS', '-K', $script:CurlConfig) + $FtpTls + @('-Q', "DELE $name", $url)
+    $a = @('-s', '-K', $script:CurlConfig) + $FtpTls + @('-Q', "DELE $name", $url)
+    $ErrorActionPreference = 'Continue'   # deleting a file that does not exist yet is fine
     & curl.exe @a 2>$null | Out-Null
 }
 function FtpRequest([string]$name) {
