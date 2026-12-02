@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Languages, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
+import { Languages, LogOut, Monitor, Moon, Settings, Sparkles, Sun } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -18,6 +18,7 @@ import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { useTrans } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { locale as localeRoute } from '@/routes/preferences';
+import { changelog } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -46,6 +47,16 @@ export function UserMenuContent({ user }: { user: User }) {
                     >
                         <Settings className="me-2" />
                         {__('Profile & security')}
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link
+                        className="block w-full cursor-pointer"
+                        href={changelog()}
+                        onClick={cleanup}
+                    >
+                        <Sparkles className="me-2" />
+                        {__("What's new")}
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSub>

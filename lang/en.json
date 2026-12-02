@@ -1060,5 +1060,7 @@
     "Never received": "Never received",
     ":count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.": ":count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.",
     "Replies URL (inbox)": "Replies URL (inbox)",
-    "Last reply received": "Last reply received"
+    "Last reply received": "Last reply received",
+    "What's new": "What's new",
+    "Changes and improvements in each release.": "Changes and improvements in each release."
 }

@@ -192,3 +192,34 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Release notes (What's new): readable defaults for server-rendered Markdown. */
+@layer components {
+    .changelog {
+        @apply text-sm leading-relaxed text-foreground;
+    }
+    .changelog h1 {
+        @apply hidden;
+    }
+    .changelog h2 {
+        @apply mt-8 mb-3 border-b pb-2 text-lg font-semibold tracking-tight first:mt-0;
+    }
+    .changelog h3 {
+        @apply mt-5 mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase;
+    }
+    .changelog p {
+        @apply my-2 text-muted-foreground;
+    }
+    .changelog ul {
+        @apply my-2 list-disc space-y-1.5 ps-5 marker:text-primary;
+    }
+    .changelog strong {
+        @apply font-semibold text-foreground;
+    }
+    .changelog code {
+        @apply rounded bg-muted px-1 py-0.5 font-mono text-xs;
+    }
+    .changelog a {
+        @apply text-primary underline underline-offset-2;
+    }
+}

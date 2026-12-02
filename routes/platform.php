@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Audit\Http\Controllers\PlatformAuditController;
+use App\Domain\Ops\Http\Controllers\ChangelogController;
 use App\Domain\Ops\Http\Controllers\FailedJobController;
 use App\Domain\Ops\Http\Controllers\SystemHealthController;
 use App\Domain\Platform\Http\Controllers\ImpersonationController;
@@ -30,6 +31,7 @@ Route::middleware('auth:platform')->group(function (): void {
     Route::redirect('/', '/platform/tenants')->name('home');
 
     Route::get('profile', [PlatformProfileController::class, 'edit'])->name('profile');
+    Route::get('whats-new', ChangelogController::class)->name('changelog');
     Route::put('profile/password', [PlatformProfileController::class, 'password'])->name('profile.password');
     Route::post('profile/two-factor', [PlatformProfileController::class, 'enableTwoFactor'])->name('profile.two-factor.enable');
     Route::post('profile/two-factor/confirm', [PlatformProfileController::class, 'confirmTwoFactor'])->name('profile.two-factor.confirm');

@@ -139,3 +139,8 @@ Spec 04 §3 ties dynamic groups to a saved list view (`list_view_id`). List view
 metadata engine; until then a dynamic group stores `rule` = one of the engine's named audiences
 (`Audience::ruleKeys()`), evaluated at use time. Bulk and recurring sends address a group as the
 audience value `group:<id>`, so schedules keep working when members change.
+
+## Changelog lives at the repository root (2026-12-02)
+`docs/` is not shipped in releases, but the in-app *What's new* page reads the changelog on the
+server, so it moved from `docs/CHANGELOG.md` to `CHANGELOG.md`. Entries are written for clinic
+staff (plain language, no product name; the UI shows the name from settings).

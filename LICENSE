@@ -1,0 +1,31 @@
+Proprietary Software Licence
+
+Copyright (c) 2026 Ochieng Brandon. All rights reserved.
+
+This software, including its source code, database schemas, seed data, designs, documentation
+and every associated file in this repository (the "Software"), is the confidential and
+proprietary property of Ochieng Brandon (the "Owner").
+
+1. No licence is granted to any person or organisation to use, copy, modify, merge, publish,
+   distribute, sublicense, sell, host or offer the Software as a service, in whole or in part,
+   except under a separate written agreement signed by the Owner.
+
+2. Clients who receive access to a hosted instance of the Software under an agreement with the
+   Owner may use it only within the terms of that agreement. Such access does not transfer any
+   right to the source code.
+
+3. You may not reverse engineer, decompile or remove copyright or proprietary notices from the
+   Software.
+
+4. Data entered into a hosted instance by a client remains the client's data and is handled under
+   the applicable agreement and the Kenya Data Protection Act, 2019.
+
+5. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+   BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NON-INFRINGEMENT, EXCEPT AS EXPRESSLY STATED IN A SIGNED AGREEMENT. IN NO EVENT SHALL THE OWNER
+   BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE,
+   EXCEPT AS EXPRESSLY STATED IN A SIGNED AGREEMENT.
+
+Third-party open-source components included in the Software remain under their own licences.
+
+For licensing enquiries, contact the Owner.

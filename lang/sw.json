@@ -1060,5 +1060,7 @@
     "Never received": "Haijawahi kupokelewa",
     ":count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.": "Ujumbe :count bado unasubiri ripoti ya uwasilishaji. Bandika URL ya ripoti ya uwasilishaji hapo juu kwenye tovuti ya mtoa huduma (callback / DLR URL) ili ionyeshe Imefika.",
     "Replies URL (inbox)": "URL ya majibu (sanduku la ujumbe)",
-    "Last reply received": "Jibu la mwisho lililopokelewa"
+    "Last reply received": "Jibu la mwisho lililopokelewa",
+    "What's new": "Mapya",
+    "Changes and improvements in each release.": "Mabadiliko na maboresho katika kila toleo."
 }

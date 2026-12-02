@@ -4,17 +4,23 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     Activity,
     Building,
-    Settings,
     CreditCard,
     History,
     LogOut,
+    Settings,
     ShieldHalf,
+    Sparkles,
     UserCog,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { login as platformLogin, logout, profile } from '@/routes/platform';
+import {
+    changelog as platformChangelog,
+    login as platformLogin,
+    logout,
+    profile,
+} from '@/routes/platform';
 import { index as auditIndex } from '@/routes/platform/audit';
 import { index as operatorsIndex } from '@/routes/platform/operators';
 import { index as plansIndex } from '@/routes/platform/plans';
@@ -96,6 +102,11 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
                             </Link>
                         ))}
                     </nav>
+                    <Button variant="ghost" size="icon" asChild>
+                        <Link href={platformChangelog()} aria-label={__("What's new")}>
+                            <Sparkles className="size-4" aria-hidden />
+                        </Link>
+                    </Button>
                     <Button variant="ghost" size="sm" asChild>
                         <Link href={profile()}>
                             <UserCog className="size-4" aria-hidden />
