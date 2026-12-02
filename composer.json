@@ -27,7 +27,8 @@
         "spatie/browsershot": "^5.0",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-pdf": "^2.14",
-        "spatie/laravel-permission": "^8.5"
+        "spatie/laravel-permission": "^8.5",
+        "spatie/simple-excel": "^3.11"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",

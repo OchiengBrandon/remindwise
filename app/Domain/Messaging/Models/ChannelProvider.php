@@ -7,10 +7,31 @@ namespace App\Domain\Messaging\Models;
 use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
+use Carbon\CarbonImmutable;
 use Database\Factories\ChannelProviderFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
+/**
+ * @property string $id
+ * @property string $id
+ * @property string $tenant_id
+ * @property string $channel
+ * @property string $driver_key
+ * @property string $name
+ * @property array<string, mixed>|null $credentials
+ * @property array<string, mixed>|null $config
+ * @property string|null $default_sender_id
+ * @property string $dlr_secret
+ * @property bool $is_active
+ * @property bool $is_default
+ * @property string $health_status
+ * @property CarbonImmutable|null $health_checked_at
+ * @property array<string, mixed>|null $last_balance
+ * @property CarbonImmutable|null $last_balance_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 #[UseFactory(ChannelProviderFactory::class)]
 class ChannelProvider extends Model
 {

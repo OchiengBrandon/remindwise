@@ -10,12 +10,50 @@ use App\Domain\Scheduling\Models\Appointment;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use App\Support\Crypto\BlindIndex;
+use Carbon\CarbonImmutable;
 use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $id
+ * @property string $id
+ * @property string $tenant_id
+ * @property string|null $branch_id
+ * @property string $number
+ * @property string|null $title
+ * @property string $first_name
+ * @property string|null $middle_name
+ * @property string|null $last_name
+ * @property string $display_name
+ * @property string|null $gender
+ * @property CarbonImmutable|null $date_of_birth
+ * @property string|null $phone_primary
+ * @property string|null $phone_primary_hash
+ * @property string|null $email
+ * @property string|null $email_hash
+ * @property string|null $national_id
+ * @property string|null $national_id_hash
+ * @property string|null $preferred_language
+ * @property string|null $address_line
+ * @property string|null $town
+ * @property string $source
+ * @property string $status
+ * @property CarbonImmutable|null $last_visit_at
+ * @property CarbonImmutable|null $next_appointment_at
+ * @property CarbonImmutable|null $recall_due_at
+ * @property CarbonImmutable|null $last_message_at
+ * @property int $lifetime_visits
+ * @property int $no_show_count
+ * @property array<string, mixed>|null $attributes
+ * @property string|null $notes
+ * @property string|null $created_by
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $deleted_at
+ */
 #[UseFactory(PersonFactory::class)]
 class Person extends Model
 {

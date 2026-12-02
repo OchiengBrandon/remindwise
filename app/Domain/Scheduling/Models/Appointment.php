@@ -9,12 +9,37 @@ use App\Domain\Records\Models\Person;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Factories\AppointmentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $id
+ * @property string $id
+ * @property string $tenant_id
+ * @property string|null $branch_id
+ * @property string $person_id
+ * @property string|null $appointment_type_id
+ * @property string|null $primary_user_id
+ * @property CarbonImmutable $starts_at
+ * @property CarbonImmutable $ends_at
+ * @property string $status
+ * @property string $confirmation_status
+ * @property string $source
+ * @property string|null $booked_by
+ * @property string|null $rescheduled_from_id
+ * @property string|null $cancellation_reason
+ * @property string|null $notes
+ * @property CarbonImmutable|null $checked_in_at
+ * @property CarbonImmutable|null $completed_at
+ * @property CarbonImmutable|null $no_show_marked_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $deleted_at
+ */
 #[UseFactory(AppointmentFactory::class)]
 class Appointment extends Model
 {

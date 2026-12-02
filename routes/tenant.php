@@ -9,6 +9,8 @@ use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
+use App\Domain\Records\Http\Controllers\PersonController;
+use App\Domain\Records\Http\Controllers\PersonTransferController;
 use App\Domain\Settings\Http\Controllers\WorkspaceSettingsController;
 use App\Domain\Tenancy\Http\Controllers\BranchController;
 use App\Domain\Tenancy\Http\Controllers\TenantDomainController;
@@ -38,6 +40,15 @@ Route::post('users/{membership}/enable', [UserController::class, 'enable'])->nam
 Route::post('invitations', [InvitationController::class, 'store'])->name('invitations.store');
 Route::post('invitations/{invitation}/resend', [InvitationController::class, 'resend'])->name('invitations.resend');
 Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');
+
+Route::get('people', [PersonController::class, 'index'])->name('people.index');
+Route::post('people', [PersonController::class, 'store'])->name('people.store');
+Route::get('people/export', [PersonTransferController::class, 'export'])->name('people.export');
+Route::post('people/import', [PersonTransferController::class, 'import'])->name('people.import');
+Route::get('people/{person}', [PersonController::class, 'show'])->name('people.show');
+Route::put('people/{person}', [PersonController::class, 'update'])->name('people.update');
+Route::delete('people/{person}', [PersonController::class, 'destroy'])->name('people.destroy');
+Route::post('people/{person}/consent', [PersonController::class, 'consent'])->name('people.consent');
 
 Route::get('settings', [WorkspaceSettingsController::class, 'index'])->name('workspace-settings.index');
 Route::put('settings', [WorkspaceSettingsController::class, 'update'])->name('workspace-settings.update');

@@ -23,6 +23,10 @@ declare module '@inertiajs/core' {
             workspaces: WorkspaceSummary[];
             can: string[];
             features: string[];
+            terms: Record<
+                'person' | 'appointment' | 'order' | 'practitioner',
+                { one: string; other: string }
+            >;
             locales: string[];
             branches: { current: string | null; options: { id: string; name: string }[] } | null;
             notifications_unread: number;

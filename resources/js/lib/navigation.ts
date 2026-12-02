@@ -1,12 +1,23 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
-import { Building2, Globe, History, LayoutGrid, Settings, ShieldCheck, Users } from 'lucide-react';
+import {
+    Building2,
+    Contact,
+    Globe,
+    History,
+    LayoutGrid,
+    Settings,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
+import { useTerm } from '@/lib/terms';
 import { dashboard } from '@/routes';
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
+import { index as peopleIndex } from '@/routes/people';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
 import { index as workspaceSettingsIndex } from '@/routes/workspace-settings';
@@ -28,6 +39,7 @@ export type NavEntry = {
 export function useNavigation(): NavEntry[] {
     const __ = useTrans();
     const can = useCan();
+    const term = useTerm();
     const entries: (NavEntry | false)[] = [
         {
             key: 'dashboard',
@@ -35,6 +47,13 @@ export function useNavigation(): NavEntry[] {
             href: dashboard(),
             icon: LayoutGrid,
             shortcut: 'd',
+        },
+        can('records.view') && {
+            key: 'people',
+            title: term('person', true),
+            href: peopleIndex(),
+            icon: Contact,
+            shortcut: 'p',
         },
         can('users.manage') && {
             key: 'users',
