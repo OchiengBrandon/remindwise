@@ -1,11 +1,12 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
-import { Building2, History, LayoutGrid, ShieldCheck, Users } from 'lucide-react';
+import { Building2, Globe, History, LayoutGrid, ShieldCheck, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
 import { dashboard } from '@/routes';
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
+import { index as domainsIndex } from '@/routes/domains';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
 
@@ -54,6 +55,12 @@ export function useNavigation(): NavEntry[] {
             href: branchesIndex(),
             icon: Building2,
             shortcut: 'b',
+        },
+        can('settings.manage') && {
+            key: 'domains',
+            title: __('Domains'),
+            href: domainsIndex(),
+            icon: Globe,
         },
         can('audit.view') && {
             key: 'audit',

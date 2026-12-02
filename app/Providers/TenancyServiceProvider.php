@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Tenancy\Contracts\DnsResolver;
 use App\Domain\Tenancy\Contracts\TenancyResolutionSettings;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\ConfigTenancyResolutionSettings;
 use App\Domain\Tenancy\Support\CurrentTenant;
+use App\Domain\Tenancy\Support\NativeDnsResolver;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +19,7 @@ class TenancyServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CurrentTenant::class);
         $this->app->singletonIf(TenancyResolutionSettings::class, ConfigTenancyResolutionSettings::class);
+        $this->app->singletonIf(DnsResolver::class, NativeDnsResolver::class);
     }
 
     public function boot(): void

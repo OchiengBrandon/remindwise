@@ -20,6 +20,9 @@ $ops = resolve(OpsSettings::class);
 
 $guard(Schedule::command('remindwise:heartbeat')->everyMinute());
 
+// Custom domains awaiting their DNS TXT record verify on their own.
+$guard(Schedule::command('remindwise:domains-verify')->hourly());
+
 // Housekeeping.
 $guard(Schedule::command('queue:prune-failed', ['--hours' => $ops->failedJobsRetentionHours()])->daily());
 $guard(Schedule::command('model:prune')->daily());

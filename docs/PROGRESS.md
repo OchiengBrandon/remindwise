@@ -12,6 +12,9 @@
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
 
 ## Carried forward (depends on later modules)
+- Profile **notification preferences** (spec 01 §6 "My profile") land with the first module that sends staff notifications — M04 (task reminders, note mentions) — together with the category registry the preferences govern.
+- Tenant **default locale** in ResolveTenant (spec 01 §4.4) reads the localisation settings from M02 (M02-T09); today the locale is the user's own or the platform default.
+- Invitation email via the editable `system.user_invite` template (spec 01 §5) switches over when the email channel and templates exist (M07); today it is a Laravel mail notification.
 - `deploy/cpanel/test-env/run-e2e.sh` gains the remaining spec 24 §9 assertions as their modules land: a scheduled SMS sent through the `log` driver (M06/M08), a workflow wake-up fired (M11), a DLR webhook processed (M06).
 - `WalletChip` in the top bar lands with the wallet (M14-T04); sidebar/quick-create/mobile tab bar switch to DB `menus` in M03-T13 (same `NavEntry` shape).
 - `remindwise:install` sets `platform.root_domain` (option `--root-domain`) once the Settings service exists (M02-T09); until then the root domain is the `remindwise.tenancy.root_domain` fallback.

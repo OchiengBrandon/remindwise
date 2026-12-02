@@ -33,6 +33,8 @@ return [
         'resolution_mode' => 'path',
         'root_domain' => null,
         'path_prefix' => 't',
+        // Custom-domain ownership proof: TXT record `<host_prefix>.<domain>` = `<value_prefix>-verification=<token>`.
+        'domain_verification' => ['host_prefix' => '_domain-verify', 'value_prefix' => 'domain'],
         // Subdomain labels that never identify a tenant.
         'reserved_slugs' => ['www', 'app', 'api', 'admin', 'platform', 'mail', 'static', 'assets', 'status', 'help', 'docs'],
         // Global (non-tenant) paths that are never rewritten when a tenant host is detected.
