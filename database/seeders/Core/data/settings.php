@@ -106,6 +106,7 @@ return [
         'messaging.quiet_hours.enabled' => ['bool', true, 'PTB', 'Quiet hours', 'Saa za utulivu', ['section' => 'quiet_hours']],
         'messaging.quiet_hours.window' => ['time_range', ['start' => '20:00', 'end' => '07:00'], 'PTB', 'Quiet hours window', 'Muda wa utulivu', ['section' => 'quiet_hours']],
         'messaging.quiet_hours.days' => ['weekdays', [1, 2, 3, 4, 5, 6, 7], 'PTB', 'Quiet hours apply on', 'Siku za utulivu', ['section' => 'quiet_hours']],
+        'messaging.quiet_hours.categories' => ['multi_enum', ['reminder', 'marketing', 'survey'], 'PTB', 'Message types held during quiet hours', 'Aina za ujumbe zinazosubiri', ['section' => 'quiet_hours', 'options' => ['choices' => ['transactional', 'reminder', 'marketing', 'survey']]]],
         'messaging.quiet_hours.behaviour' => ['enum', 'defer', 'PTB', 'During quiet hours', 'Wakati wa utulivu', ['section' => 'quiet_hours', 'options' => $quietBehaviour]],
         'messaging.frequency_cap.daily' => ['int', 3, 'PT', 'Messages per person per day', 'Ujumbe kwa mtu kwa siku', ['section' => 'frequency_cap', 'options' => ['min' => 0, 'max' => 50]]],
         'messaging.frequency_cap.weekly_marketing' => ['int', 2, 'PT', 'Marketing messages per week', 'Ujumbe wa matangazo kwa wiki', ['section' => 'frequency_cap', 'options' => ['min' => 0, 'max' => 50]]],

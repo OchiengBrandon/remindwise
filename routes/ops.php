@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Messaging\Http\Controllers\DeliveryReportController;
 use App\Domain\Ops\Http\Controllers\OpsHookController;
 use App\Domain\Ops\Http\Middleware\VerifyDeployToken;
 use Illuminate\Support\Facades\Route;
@@ -19,3 +20,7 @@ Route::prefix('_ops')->middleware([VerifyDeployToken::class, 'throttle:10,1'])->
 
 // Only reached when the web server finds no real file under public/storage.
 Route::get('storage/{path}', [OpsHookController::class, 'storage'])->where('path', '.*')->name('storage.fallback');
+
+// SMS delivery reports (spec 06 §4): per-provider secret in the path, answered immediately.
+Route::match(['get', 'post'], 'webhooks/sms/dlr/{provider}/{secret}', DeliveryReportController::class)
+    ->middleware('throttle:600,1')->name('webhooks.sms.dlr');

@@ -8,6 +8,7 @@ use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Messaging\Http\Controllers\ProviderController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
 use App\Domain\Orders\Http\Controllers\OrderController;
 use App\Domain\Records\Http\Controllers\PersonController;
@@ -60,6 +61,12 @@ Route::get('today', [AppointmentController::class, 'today'])->name('appointments
 Route::post('appointments', [AppointmentController::class, 'store'])->name('appointments.store');
 Route::put('appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update');
 Route::put('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
+Route::get('sms/providers', [ProviderController::class, 'index'])->name('providers.index');
+Route::post('sms/providers', [ProviderController::class, 'store'])->name('providers.store');
+Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->name('providers.update');
+Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
+Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
+
 Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
 Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
 Route::put('orders/{order}', [OrderController::class, 'update'])->name('orders.update');

@@ -1,0 +1,192 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Messaging\Drivers;
+
+use App\Domain\Messaging\Contracts\SmsDriver;
+use App\Domain\Messaging\Data\ConnectionTest;
+use App\Domain\Messaging\Data\SendResult;
+use App\Domain\Messaging\Models\ChannelProvider;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory as Http;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * Onfon Media REST driver (spec 06 §4). Base URL, paths and the DLR status map are provider config
+ * (editable), because Onfon's docs differ between versions. Credentials: AccessKey header, ApiKey,
+ * ClientId. Numbers are sent as 2547XXXXXXXX.
+ */
+final readonly class OnfonDriver implements SmsDriver
+{
+    public function __construct(private Http $http) {}
+
+    public function key(): string
+    {
+        return 'onfon';
+    }
+
+    public function credentialFields(): array
+    {
+        return [
+            ['key' => 'api_key', 'label' => 'ApiKey', 'secret' => true],
+            ['key' => 'client_id', 'label' => 'ClientId', 'secret' => true],
+            ['key' => 'access_key', 'label' => 'AccessKey', 'secret' => true],
+        ];
+    }
+
+    public function defaultConfig(): array
+    {
+        return [
+            'base_url' => 'https://api.onfonmedia.co.ke/v1/sms',
+            'paths' => ['send' => '/SendBulkSMS', 'balance' => '/Balance'],
+            'timeout_seconds' => 20,
+            'batch_size' => 100,
+            'status_map' => [
+                'DELIVRD' => 'delivered', 'DELIVERED' => 'delivered', 'DELIVEREDTOTERMINAL' => 'delivered',
+                'UNDELIV' => 'failed', 'UNDELIVERABLE' => 'failed', 'FAILED' => 'failed', 'ABSENT' => 'failed',
+                'EXPIRED' => 'expired', 'REJECTD' => 'rejected', 'REJECTED' => 'rejected', 'DND' => 'rejected',
+                'ACCEPTD' => 'sent', 'ENROUTE' => 'sent', 'SUBMITTED' => 'sent',
+            ],
+        ];
+    }
+
+    public function send(ChannelProvider $provider, string $senderId, array $batch): SendResult
+    {
+        $creds = $provider->credentials ?? [];
+        $payload = [
+            'SenderId' => $senderId,
+            'IsUnicode' => collect($batch)->contains(fn ($m): bool => $m->unicode),
+            'IsFlash' => false,
+            'MessageParameters' => array_map(fn ($m): array => ['Number' => ltrim($m->to, '+'), 'Text' => $m->text], $batch),
+            'ApiKey' => $creds['api_key'] ?? '',
+            'ClientId' => $creds['client_id'] ?? '',
+        ];
+
+        try {
+            $response = $this->request($provider)->post($this->url($provider, 'send'), $payload);
+        } catch (ConnectionException $e) {
+            return $this->allFailed($batch, 'transport', $e->getMessage(), true);
+        }
+
+        $body = $response->json();
+        if (! $response->successful() || ! is_array($body)) {
+            return $this->allFailed($batch, 'http_'.$response->status(), mb_substr($response->body(), 0, 300), $response->serverError());
+        }
+
+        $code = (int) ($body['ErrorCode'] ?? -1);
+        if ($code !== 0) {
+            return $this->allFailed($batch, 'onfon_'.$code, (string) ($body['ErrorDescription'] ?? 'Rejected'), false);
+        }
+
+        // Data[] carries one entry per number; match on the number (Onfon echoes it back).
+        $ids = [];
+        foreach ((array) ($body['Data'] ?? []) as $row) {
+            if (is_array($row)) {
+                $ids[ltrim((string) ($row['MobileNumber'] ?? ''), '+')][] = $row;
+            }
+        }
+
+        $accepted = [];
+        $failed = [];
+        foreach ($batch as $sms) {
+            $row = array_shift($ids[ltrim($sms->to, '+')]);
+            $rowCode = is_array($row) ? (int) ($row['MessageErrorCode'] ?? 0) : 0;
+            if ($rowCode !== 0) {
+                $failed[$sms->messageId] = ['code' => 'onfon_'.$rowCode, 'message' => (string) ($row['MessageErrorDescription'] ?? ''), 'retryable' => false];
+            } else {
+                $accepted[$sms->messageId] = is_array($row) && isset($row['MessageId']) ? (string) $row['MessageId'] : null;
+            }
+        }
+
+        return new SendResult($accepted, $failed);
+    }
+
+    public function test(ChannelProvider $provider): ConnectionTest
+    {
+        $creds = $provider->credentials ?? [];
+        $started = hrtime(true);
+
+        try {
+            $response = $this->request($provider)->get($this->url($provider, 'balance'), ['ApiKey' => $creds['api_key'] ?? '', 'ClientId' => $creds['client_id'] ?? '']);
+        } catch (Throwable $e) {
+            return new ConnectionTest(false, $e->getMessage());
+        }
+        $latency = (int) ((hrtime(true) - $started) / 1e6);
+        $body = $response->json();
+
+        if (! $response->successful() || ! is_array($body) || (int) ($body['ErrorCode'] ?? -1) !== 0) {
+            $error = is_array($body) ? (string) ($body['ErrorDescription'] ?? $response->status()) : (string) $response->status();
+
+            return new ConnectionTest(false, __('Onfon refused the request: :error', ['error' => $error]), null, $latency);
+        }
+
+        $credits = (string) (($body['Data'][0]['Credits'] ?? '') ?: '');
+
+        return new ConnectionTest(true, __('Connected.'), self::parseCredits($credits), $latency);
+    }
+
+    public function parseDeliveryReports(ChannelProvider $provider, array $input): array
+    {
+        $id = $input['messageId'] ?? $input['MessageId'] ?? null;
+        if (! is_string($id) || $id === '') {
+            return [];
+        }
+
+        $raw = strtoupper(trim((string) ($input['status'] ?? $input['Status'] ?? '')));
+        $map = array_change_key_case((array) (($provider->config ?? [])['status_map'] ?? $this->defaultConfig()['status_map']), CASE_UPPER);
+        $status = $map[$raw] ?? 'unknown';
+        if ($status === 'unknown') {
+            Log::warning('onfon dlr status not mapped', ['raw' => $raw]);
+        }
+
+        return [[
+            'provider_message_id' => $id,
+            'status' => (string) $status,
+            'raw' => $raw,
+            'error' => isset($input['errorCode']) && (string) $input['errorCode'] !== '000' && (string) $input['errorCode'] !== '0' ? (string) $input['errorCode'] : null,
+            'at' => isset($input['doneDate']) ? (string) $input['doneDate'] : null,
+        ]];
+    }
+
+    /** "KSh7578560.8000" → "7578560.80" (tolerant: strips any non-numeric prefix). */
+    public static function parseCredits(string $credits): ?string
+    {
+        if (preg_match('/-?\d+(?:[.,]\d+)?/', str_replace(',', '', $credits), $m) !== 1) {
+            return null;
+        }
+
+        return number_format((float) $m[0], 2, '.', '');
+    }
+
+    private function request(ChannelProvider $provider): PendingRequest
+    {
+        $creds = $provider->credentials ?? [];
+        $config = $provider->config ?? [];
+
+        return $this->http->acceptJson()->asJson()
+            ->timeout((int) ($config['timeout_seconds'] ?? 20))
+            ->withHeaders(array_filter(['AccessKey' => $creds['access_key'] ?? null]));
+    }
+
+    private function url(ChannelProvider $provider, string $path): string
+    {
+        $config = $provider->config ?? [];
+        $defaults = $this->defaultConfig();
+
+        return rtrim((string) ($config['base_url'] ?? $defaults['base_url']), '/').(string) ($config['paths'][$path] ?? $defaults['paths'][$path]);
+    }
+
+    /** @param list<\App\Domain\Messaging\Data\OutboundSms> $batch */
+    private function allFailed(array $batch, string $code, string $message, bool $retryable): SendResult
+    {
+        $failed = [];
+        foreach ($batch as $sms) {
+            $failed[$sms->messageId] = ['code' => $code, 'message' => $message, 'retryable' => $retryable];
+        }
+
+        return new SendResult([], $failed);
+    }
+}

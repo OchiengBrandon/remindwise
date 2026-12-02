@@ -20,6 +20,10 @@ $ops = resolve(OpsSettings::class);
 
 $guard(Schedule::command('remindwise:heartbeat')->everyMinute());
 
+// Messaging and scheduling (spec 20 §2).
+$guard(Schedule::command('remindwise:outbox-dispatch')->everyMinute());
+$guard(Schedule::command('remindwise:no-show-sweep')->everyFiveMinutes());
+
 // Custom domains awaiting their DNS TXT record verify on their own.
 $guard(Schedule::command('remindwise:domains-verify')->hourly());
 
