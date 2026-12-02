@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T05 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T06 — tenants, branches, tenant_domains
+- **Last completed task:** M01-T06 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T07 — BelongsToTenant, CurrentTenant, ResolveTenant
 
 ## Needs human
 _Nothing yet._
@@ -24,7 +24,7 @@ _Nothing yet._
 - [x] T03 `chore(quality): add scripts/forbid-literals.php deny-list check and composer lint script`
 - [x] T04 `feat(core): RuntimeMode (vps|shared) bindings for queue, cache, realtime, pdf`
 - [x] T05 `feat(core): Clock service, ULID base model, Money value object, strict model settings`
-- [ ] T06 `feat(tenancy): tenants, branches, tenant_domains migrations, models, factories`
+- [x] T06 `feat(tenancy): tenants, branches, tenant_domains migrations, models, factories`
 - [ ] T07 `feat(tenancy): BelongsToTenant scope, CurrentTenant, ResolveTenant middleware (subdomain/path/custom domain)`
 - [ ] T08 `feat(tenancy): TenantAware job middleware and tenant context in logs`
 - [ ] T09 `test(tenancy): cross-tenant isolation dataset test harness`
