@@ -39,7 +39,7 @@ return [
         'host_passthrough_paths' => [
             'up', 'health', 'build', 'storage', 'login', 'logout', 'two-factor-challenge', 'forgot-password',
             'reset-password', 'user', 'settings', 'platform', 'webhooks', 'hooks', 'api', 'l', 'u', 'e', 'book',
-            'f', '_ops', '.well-known', 'passkeys', 'invitations', 'workspaces', 'dev',
+            'f', 'files', '_ops', '.well-known', 'passkeys', 'invitations', 'workspaces', 'dev',
         ],
     ],
 
@@ -91,6 +91,14 @@ return [
         'disk_free_warning_percent' => 10,
         'shared_worker_max_time' => 50,
         'shared_worker_tries' => 3,
+        // Deploy hook (spec 24 §5): optional IP/CIDR allowlist (empty = any), CLI PHP for release
+        // commands (null = auto-detect), deploy root (null = derived from releases/<id>).
+        'deploy_hook_ips' => [],
+        'php_cli_binary' => null,
+        'deploy_root' => null,
+        'deploy_timeout_seconds' => 540,
+        // Cache lifetime for public files served by the storage fallback route.
+        'storage_cache_seconds' => 86400,
         // Bearer token accepted by /health for uptime checks and deploys; falls back to deploy_hook_token.
         'health_token' => null,
     ],

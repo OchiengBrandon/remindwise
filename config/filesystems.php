@@ -35,6 +35,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
+            // Signed temporary URLs live under /files so /storage stays the public-disk path
+            // (served by the web server, or by the storage fallback route without symlinks).
+            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/files',
             'serve' => true,
             'throw' => false,
             'report' => false,

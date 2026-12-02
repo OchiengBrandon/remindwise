@@ -47,3 +47,7 @@ yarn-error.log
 /release.tar.gz
 /release.sha256
 .claude/settings.local.json
+
+# Release packaging
+/dist
+/REVISION

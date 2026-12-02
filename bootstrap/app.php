@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
+            Route::group([], base_path('routes/ops.php'));
             Route::middleware('web')->prefix('platform')->name('platform.')->group(base_path('routes/platform.php'));
 
             Route::middleware(['web', 'auth:web', 'tenant', 'tenant.member', 'tenant.2fa'])

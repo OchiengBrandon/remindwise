@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Ops\Http\Controllers\OpsHookController;
+use App\Domain\Ops\Http\Middleware\VerifyDeployToken;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Stateless machine routes (no session, no CSRF): deploy hook and OPcache reset for cPanel deploys,
+| and the public-storage fallback for hosts that forbid symlinks (spec 24 §4, §5, §8).
+*/
+
+Route::prefix('_ops')->middleware([VerifyDeployToken::class, 'throttle:10,1'])->group(function (): void {
+    Route::post('deploy', [OpsHookController::class, 'deploy'])->name('ops.deploy');
+    Route::post('opcache-reset', [OpsHookController::class, 'opcacheReset'])->name('ops.opcache-reset');
+});
+
+// Only reached when the web server finds no real file under public/storage.
+Route::get('storage/{path}', [OpsHookController::class, 'storage'])->where('path', '.*')->name('storage.fallback');

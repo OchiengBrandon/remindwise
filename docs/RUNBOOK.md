@@ -257,6 +257,28 @@ catalogue rows, caches config/routes/views, switches the `current` symlink atomi
 queue workers and keeps the last five releases. The pipeline then probes `/up` and `/health` and
 rolls back automatically on failure.
 
+Build a release locally (needs `composer install --no-dev` and `npm run build` first):
+
+```bash
+deploy/cpanel/package.sh dist
+```
+
+**FTP-only hosts.** The pipeline uploads the extracted release to `releases/<id>/`, then calls the
+deploy hook, which runs that release's `remote-deploy.sh --dir` from the web
+process (the host must allow PHP to start processes):
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $DEPLOY_HOOK_TOKEN" -d release=<id> https://app.example.com/_ops/deploy
+```
+
+The hook is disabled while `DEPLOY_HOOK_TOKEN` is empty, accepts one deploy at a time, can be
+limited to IP ranges with the `ops.deploy_hook_ips` setting, and is audit-logged. After every
+switch the script calls `/_ops/opcache-reset` (same token) because the CLI cannot clear PHP-FPM's
+OPcache on shared hosts.
+
+**No symlinks for `public/storage`.** If `storage:link` fails, public files are still served at
+`/storage/…` by the application (with cache headers). Private signed URLs use `/files/…`.
+
 Manual rollback to the previous release:
 
 ```bash
@@ -272,8 +294,15 @@ Ubuntu 24.04 with Nginx, PHP-FPM 8.4, MySQL 8, Redis and Supervisor.
 2. Install the Supervisor programs from `deploy/supervisor/` (Horizon, Reverb) and reload
    Supervisor.
 3. Add the cron line from §3.
-4. Deploy with `deploy/deploy.sh` (pull, `composer install --no-dev`, `npm ci && npm run build`,
-   `migrate --force`, `optimize`, `horizon:terminate`, Reverb restart).
+4. Use `deploy/nginx/remindwise.conf` as the site (document root `current/public`, Reverb proxy,
+   wildcard subdomains), then deploy:
+   ```bash
+   REPO_URL=git@github.com:owner/repo.git deploy/deploy.sh main
+   ```
+   Each deploy clones into `releases/<id>`, builds (`composer install --no-dev`, `npm ci && npm
+   run build`), migrates, syncs permissions and core rows, caches, switches `current` atomically,
+   terminates Horizon (Supervisor restarts it), restarts Reverb and reloads PHP-FPM. Roll back with
+   `deploy/deploy.sh --rollback`.
 
 ---
 

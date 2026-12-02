@@ -32,6 +32,19 @@ interface OpsSettings
 
     public function sharedWorkerTries(): int;
 
+    /** @return list<string> IPs/CIDRs allowed to call the deploy hook; empty allows any. */
+    public function deployHookIps(): array;
+
+    /** CLI PHP binary used to run artisan in a new release. */
+    public function phpCliBinary(): string;
+
+    /** Directory holding releases/, shared/ and current, or null when not deployed that way. */
+    public function deployRoot(): ?string;
+
+    public function deployTimeoutSeconds(): int;
+
+    public function storageCacheSeconds(): int;
+
     /** Bearer token for machine access to /health; null disables token access. */
     public function healthToken(): ?string;
 }
