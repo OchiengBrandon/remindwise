@@ -195,7 +195,7 @@ function StatusChanged([string]$before) {
 
 try {
     # ---------- local tools ----------
-    $tools = if ($Transport -eq 'ftp') { @('curl.exe') } else { @('ssh', 'scp') }
+    [string[]]$tools = if ($Transport -eq 'ftp') { @('curl.exe') } else { @('ssh', 'scp') }
     if (-not ($Setup -or $Check -or $Rollback -or $Log -or $Install)) {
         $tools += @('tar')
         if (-not $SkipBuild) { $tools += @('git', 'php', 'npm') }
