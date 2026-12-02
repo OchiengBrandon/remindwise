@@ -98,3 +98,10 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-023 · Component layout
 - **Decision:** shadcn/Radix primitives stay in `components/ui/` (generated style, excluded from lint); Remindwise-authored foundation components built on them live in `components/foundation/` (linted, tested). Pure formatting/parsing logic lives in `lib/format/*` with Vitest coverage. `Button` was extended in place to the spec API (primary/xs/md aliases, loading that keeps width, icons, kbd hint, disabled-reason tooltip) and stays backward compatible.
+
+### D-024 · Health checks, heartbeat and /health
+- **Decision:** System Health is a registry of `HealthCheck` implementations tagged `remindwise.health_checks` (database, cache, scheduler heartbeat, queue size + oldest-job lag per named queue, failed jobs in a window, storage/disk). `HealthReport` runs them with per-check exception isolation and timing; later modules tag their own (outbox lag M08, wake-up lag M11, provider status M06) without touching the screen. Thresholds come from the `OpsSettings` contract (config fallback → `ops.*` settings in M02).
+- The scheduler writes `system_heartbeats.scheduler` every minute (`remindwise:heartbeat`) — a table rather than cache so the heartbeat survives cache flushes and is visible to `doctor`.
+- `/health` returns the JSON report (503 if any check fails) to signed-in operators with `platform.health.view` **or** to a bearer token (`ops.health_token`, falling back to the `DEPLOY_HOOK_TOKEN` bootstrap secret so the cPanel deploy pipeline can probe it without another `.env` key). `/up` stays the bare liveness probe.
+- Failed jobs are listed from the `database-uuids` failed-jobs table (tenant read from the job's dehydrated Context) and retried/deleted through `queue:retry` / `queue:forget` / `queue:flush`, gated by a new `platform.health.manage` ability (owner, support) and audit-logged.
+- Shared mode drains the database queue from the scheduler every minute (`queue:work database --stop-when-empty --max-time --tries`, values from `OpsSettings`); vps mode snapshots Horizon metrics and prunes stale cache tags instead.

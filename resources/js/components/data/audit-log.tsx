@@ -1,8 +1,7 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, History } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
+import { History } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
     Sheet,
@@ -11,6 +10,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { SimplePagination } from '@/components/data/pagination';
 import { useTrans } from '@/lib/i18n';
 import { AuditDiff } from './audit-diff';
 
@@ -227,49 +227,7 @@ export function AuditLog({
                 </div>
             )}
 
-            {entries.last_page > 1 && (
-                <nav
-                    className="flex items-center justify-end gap-2 text-sm"
-                    aria-label={__('Pagination')}
-                >
-                    <span className="text-muted-foreground">
-                        {__('Page :current of :last', {
-                            current: entries.current_page,
-                            last: entries.last_page,
-                        })}
-                    </span>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        disabled={!entries.prev_page_url}
-                        asChild={!!entries.prev_page_url}
-                        aria-label={__('Previous page')}
-                    >
-                        {entries.prev_page_url ? (
-                            <Link href={entries.prev_page_url} preserveState>
-                                <ChevronLeft className="size-4" />
-                            </Link>
-                        ) : (
-                            <ChevronLeft className="size-4" />
-                        )}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        disabled={!entries.next_page_url}
-                        asChild={!!entries.next_page_url}
-                        aria-label={__('Next page')}
-                    >
-                        {entries.next_page_url ? (
-                            <Link href={entries.next_page_url} preserveState>
-                                <ChevronRight className="size-4" />
-                            </Link>
-                        ) : (
-                            <ChevronRight className="size-4" />
-                        )}
-                    </Button>
-                </nav>
-            )}
+            <SimplePagination page={entries} />
 
             <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
                 <SheetContent className="w-full overflow-y-auto sm:max-w-xl">

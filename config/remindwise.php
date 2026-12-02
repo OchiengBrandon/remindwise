@@ -60,6 +60,26 @@ return [
         'impersonation_max_minutes' => 60,
     ],
 
+    // Queue names in priority order (spec 20 §3). Engine wiring, not business data.
+    'queues' => ['critical', 'workflows', 'sms', 'email', 'default', 'integrations', 'imports', 'reports'],
+
+    // Fallbacks for the `ops.*` platform settings (System Health thresholds, shared-mode worker).
+    'ops' => [
+        'heartbeat_stale_minutes' => 3,
+        'queue_lag_warning_seconds' => 120,
+        'queue_lag_failing_seconds' => 600,
+        'failed_jobs_window_hours' => 24,
+        'failed_jobs_warning' => 1,
+        'failed_jobs_failing' => 50,
+        'failed_jobs_retention_hours' => 720,
+        'batches_retention_hours' => 48,
+        'disk_free_warning_percent' => 10,
+        'shared_worker_max_time' => 50,
+        'shared_worker_tries' => 3,
+        // Bearer token accepted by /health for uptime checks and deploys; falls back to deploy_hook_token.
+        'health_token' => null,
+    ],
+
     // How often (minutes) membership last_active_at is refreshed — avoids a write per request.
     'activity_touch_minutes' => 5,
 

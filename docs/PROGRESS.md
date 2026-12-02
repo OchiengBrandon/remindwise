@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T18d (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T19 — scheduler skeleton, `remindwise:heartbeat` command, `/health` endpoint, platform system-health screen
+- **Last completed task:** M01-T19 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T20 — docs: ARCHITECTURE.md, RUNBOOK.md (cron, queues, deploy per runtime mode), DECISIONS.md, PROGRESS.md
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
@@ -44,7 +44,7 @@
 - [x] T18b `feat(ui): foundation components (spec 23 §1) + /dev/components gallery`
 - [x] T18c `feat(ui): layout components (spec 23 §2): AppShell, Sidebar, Topbar, CommandPalette, PageHeader, SplitView`
 - [x] T18d `feat(ui): feedback & system components + hooks (spec 23 §7–8)`
-- [ ] T19 `feat(ops): scheduler skeleton, heartbeat command, /health endpoint, system health screen`
+- [x] T19 `feat(ops): scheduler skeleton, heartbeat command, /health endpoint, system health screen`
 - [ ] T20 `docs: ARCHITECTURE.md, RUNBOOK.md, DECISIONS.md, PROGRESS.md`
 - [ ] T21 `feat(ops): remindwise:doctor and remindwise:install commands`
 - [ ] T22 `build(deploy): cPanel release packaging + remote-deploy.sh (deploy, rollback) + deploy hook endpoint`
