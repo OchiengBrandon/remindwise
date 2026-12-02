@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Runtime\RuntimeMode;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -44,6 +45,25 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'runtime' => $this->runtime(...),
+        ];
+    }
+
+    /**
+     * Transport details for the frontend `useLive()` hook (Reverb on vps, polling on shared).
+     *
+     * @return array{mode: string, live: array{transport: string, poll_seconds: int}}
+     */
+    private function runtime(): array
+    {
+        $mode = resolve(RuntimeMode::class);
+
+        return [
+            'mode' => $mode->value,
+            'live' => [
+                'transport' => $mode->liveTransport()->value,
+                'poll_seconds' => config()->integer('remindwise.live.poll_seconds_fallback'),
+            ],
         ];
     }
 }

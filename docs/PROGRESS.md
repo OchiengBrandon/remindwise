@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T03 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T04 — RuntimeMode bindings
+- **Last completed task:** M01-T04 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T05 — Clock, ULID base model, Money
 
 ## Needs human
 _Nothing yet._
@@ -22,7 +22,7 @@ _Nothing yet._
 - [x] T02 `chore(github): push main to the existing GitHub repo, open draft PR for m01 (gh api REST in cloud sessions)`
 - [x] T02b `ci: GitHub Actions for lint, types, Pest on PHP 8.3 + 8.4 (MySQL 8 + MariaDB 10.6), Vitest, build, composer/npm audit`
 - [x] T03 `chore(quality): add scripts/forbid-literals.php deny-list check and composer lint script`
-- [ ] T04 `feat(core): RuntimeMode (vps|shared) bindings for queue, cache, realtime, pdf`
+- [x] T04 `feat(core): RuntimeMode (vps|shared) bindings for queue, cache, realtime, pdf`
 - [ ] T05 `feat(core): Clock service, ULID base model, Money value object, strict model settings`
 - [ ] T06 `feat(tenancy): tenants, branches, tenant_domains migrations, models, factories`
 - [ ] T07 `feat(tenancy): BelongsToTenant scope, CurrentTenant, ResolveTenant middleware (subdomain/path/custom domain)`

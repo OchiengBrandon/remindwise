@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'database'),
+    'default' => env('QUEUE_CONNECTION', env('REMINDWISE_RUNTIME_MODE', 'shared') === 'vps' ? 'redis' : 'database'),
 
     /*
     |--------------------------------------------------------------------------

@@ -13,11 +13,16 @@
     "license": "proprietary",
     "require": {
         "php": "^8.3",
+        "dompdf/dompdf": "^3.1",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
+        "laravel/horizon": "^5.52",
+        "laravel/reverb": "^1.14",
         "laravel/tinker": "^3.0",
-        "laravel/wayfinder": "^0.1.14"
+        "laravel/wayfinder": "^0.1.14",
+        "spatie/browsershot": "^5.0",
+        "spatie/laravel-pdf": "^2.14"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",
@@ -66,8 +71,8 @@
             "@php scripts/forbid-literals.php"
         ],
         "lint:fix": [
-            "pint",
-            "rector process"
+            "rector process --no-progress-bar --no-diffs",
+            "pint"
         ],
         "rector:check": [
             "rector process --dry-run"

@@ -30,3 +30,11 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-007 · `.env.example` limited to bootstrap keys (+ APP_DEBUG)
 - **Decision:** Only the keys allowed by CLAUDE.md §1 plus `APP_DEBUG` (framework error display, infra-level). Mail, branding, product name etc. are DB settings.
+
+### D-008 · One PDF library for both runtime modes: spatie/laravel-pdf v2
+- **Context:** CLAUDE.md §2 lists spatie/laravel-pdf (Browsershot) for vps and barryvdh/laravel-dompdf for shared.
+- **Decision:** spatie/laravel-pdf v2 ships both a Browsershot and a DomPDF driver behind one builder, so `barryvdh/laravel-dompdf` is not needed. `App\Support\Pdf\PdfRenderer` is bound by `RuntimeServiceProvider` with the driver from `RuntimeMode` (`browsershot` on vps, `dompdf` on shared). DomPDF remote fetching stays disabled (SSRF).
+
+### D-009 · Runtime mode resolution
+- **Decision:** `config/queue.php`, `cache.php`, `broadcasting.php` and `laravel-pdf.php` derive their defaults from `REMINDWISE_RUNTIME_MODE` (explicit `QUEUE_CONNECTION`/`CACHE_STORE` still win so tests can use `sync`/`array`). `App\Support\Runtime\RuntimeMode` exposes the mapping; only providers/bindings read it. The frontend receives `runtime.live.transport` (reverb|polling) as a shared prop.
+- Horizon runs three supervisors (critical; workflows+sms+email; default+integrations+imports+reports) in vps mode.

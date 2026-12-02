@@ -10,6 +10,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 export COMPOSER_ALLOW_SUPERUSER=1
+# Source checkouts are pruned after install (see below); let composer discard those local deletions.
+export COMPOSER_DISCARD_CHANGES=true
 
 if composer install --no-interaction --prefer-dist "$@"; then
   exit 0
