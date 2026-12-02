@@ -14,8 +14,18 @@ use Illuminate\Database\Seeder;
  */
 final class CoreSeeder extends Seeder
 {
+    /** Add-only: leave rows that a newer catalogue no longer lists (e.g. a rollback window). */
+    private bool $onlyMissing = false;
+
+    public function onlyMissing(bool $onlyMissing = true): self
+    {
+        $this->onlyMissing = $onlyMissing;
+
+        return $this;
+    }
+
     public function run(SyncPermissions $permissions): void
     {
-        $permissions->handle();
+        $permissions->handle(prune: ! $this->onlyMissing);
     }
 }

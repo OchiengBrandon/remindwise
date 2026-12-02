@@ -60,6 +60,21 @@ return [
         'impersonation_max_minutes' => 60,
     ],
 
+    // Server requirements checked by `remindwise:doctor` (spec 24 §1). Infra wiring, not business data.
+    'requirements' => [
+        'php' => '8.3.0',
+        // Each entry is satisfied by any one of the listed extensions.
+        'extensions' => [
+            ['bcmath'], ['ctype'], ['curl'], ['dom'], ['fileinfo'], ['gd', 'imagick'], ['intl'], ['json'],
+            ['mbstring'], ['openssl'], ['pdo_mysql', 'pdo_pgsql'], ['sodium'], ['tokenizer'], ['xml'], ['zip'], ['exif'],
+        ],
+        'memory_limit_mb' => 256,
+        'upload_max_filesize_mb' => 20,
+        'max_execution_seconds' => 60,
+        'databases' => ['mysql' => '8.0.0', 'mariadb' => '10.6.0', 'pgsql' => '16.0'],
+        'writable' => ['storage/app', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'],
+    ],
+
     // Queue names in priority order (spec 20 §3). Engine wiring, not business data.
     'queues' => ['critical', 'workflows', 'sms', 'email', 'default', 'integrations', 'imports', 'reports'],
 

@@ -5,14 +5,15 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T20 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T21 — `remindwise:doctor` (requirements, writable dirs, storage link, heartbeat, queue backlog, app key, DB, timezone, outbound HTTPS) and `remindwise:install` (key, migrate, core seed, platform owner, root domain, cron line); add `remindwise:seed --mode=core [--only-missing]`
+- **Last completed task:** M01-T21 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T22 — cPanel release packaging script, `deploy/cpanel/remote-deploy.sh` (deploy + `--rollback`), `deploy/cpanel/.env.example`, `.cpanel.yml`, deploy hook `POST /_ops/deploy` + `/_ops/opcache-reset`, storage-symlink fallback route; VPS `deploy/deploy.sh` + `deploy/supervisor/*` (spec 20 §4)
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
 
 ## Carried forward (depends on later modules)
 - `WalletChip` in the top bar lands with the wallet (M14-T04); sidebar/quick-create/mobile tab bar switch to DB `menus` in M03-T13 (same `NavEntry` shape).
+- `remindwise:install` sets `platform.root_domain` (option `--root-domain`) once the Settings service exists (M02-T09); until then the root domain is the `remindwise.tenancy.root_domain` fallback.
 - Settings/flag hooks (`useSetting`, `useFeature`, `FeatureGate`) land with the Settings service and Pennant driver (M02-T05/T07); terminology (`Term`, `useTerm`) with the terminology table (M03-T02) — both read data that does not exist before those tasks.
 
 ## Environment notes (cloud sessions)
@@ -46,7 +47,7 @@
 - [x] T18d `feat(ui): feedback & system components + hooks (spec 23 §7–8)`
 - [x] T19 `feat(ops): scheduler skeleton, heartbeat command, /health endpoint, system health screen`
 - [x] T20 `docs: ARCHITECTURE.md, RUNBOOK.md, DECISIONS.md, PROGRESS.md`
-- [ ] T21 `feat(ops): remindwise:doctor and remindwise:install commands`
+- [x] T21 `feat(ops): remindwise:doctor and remindwise:install commands`
 - [ ] T22 `build(deploy): cPanel release packaging + remote-deploy.sh (deploy, rollback) + deploy hook endpoint`
 - [ ] T23 `ci(deploy): deploy-cpanel.yml (ssh | cpanel_git | ftp modes) with health check & auto-rollback`
 - [ ] T24 `test(deploy): cPanel-like Docker test env job (no Redis/Node/Supervisor) deploying the artefact`
