@@ -15,7 +15,7 @@ seeded rows, editable in the UI.
 | 4 | Spectacle orders: form + Kanban (stages from settings) | done |
 | 5 | SMS: Onfon + Log drivers, provider screen (credentials, test, balance, sender ID), DLR webhook | done |
 | 6 | Templates: variables, segment counter, preview; en/sw seeds | done |
-| 7 | Outbox, Quick Send, bulk send with review, log, STOP opt-out, quiet hours | |
+| 7 | Outbox, Quick Send, bulk send with review, log, STOP opt-out, quiet hours | done |
 | 8 | Reminder rules engine + Reminders screen | done |
 | 9 | Recurring schedules | done |
 | 10 | Scheduler (one cron line) + database queue worker | done |
@@ -23,4 +23,5 @@ seeded rows, editable in the UI.
 | 12 | Demo seeder | done |
 | 13 | docs/DEPLOY_CPANEL.md | done |
 | 15 | Groups: fixed lists and smart groups, members, person profile, send/recurring to a group | done |
+| 16 | Inbox: two-way SMS, YES/NO/R replies update appointments with auto-acknowledgement, assign, snooze, resolve | done |
 | 14 | Fresh migrate --seed + click-through | ✅ login → patient → appointment → reminders → order ready → SMS log → send → today/providers/settings, mobile, no console errors |

@@ -6,6 +6,7 @@ import {
     SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuAction,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -52,6 +53,11 @@ function NavList({
                                     <span>{item.title}</span>
                                 </Link>
                             </SidebarMenuButton>
+                            {item.badge !== undefined && item.badge > 0 && (
+                                <SidebarMenuBadge className="bg-primary text-primary-foreground group-hover/menu-item:opacity-0 peer-hover/menu-button:text-primary-foreground">
+                                    {item.badge}
+                                </SidebarMenuBadge>
+                            )}
                             <SidebarMenuAction
                                 showOnHover
                                 onClick={() => onToggle(item.key)}

@@ -39,7 +39,7 @@ it('reviews and sends to people and typed numbers, skipping opt-outs and duplica
 it('opts people out by STOP reply and back in by START', function (): void {
     $this->get("/webhooks/sms/inbound/{$this->provider->id}/{$this->provider->dlr_secret}?from=254711000001&text=stop please")->assertOk();
     $this->actingAs($this->owner)->post('/t/eye/sms/send', ['audience' => 'selected', 'person_ids' => [$this->a->id], 'numbers' => [], 'category' => 'reminder', 'body' => 'Reminder', 'template_key' => null]);
-    expect(Message::acrossTenants()->sole())->status->toBe('skipped')->skip_reason->toBe('opted_out');
+    expect(Message::acrossTenants()->where('direction', 'outbound')->sole())->status->toBe('skipped')->skip_reason->toBe('opted_out');
 
     $this->get("/webhooks/sms/inbound/{$this->provider->id}/{$this->provider->dlr_secret}?from=0711000001&text=START")->assertOk();
     $this->post('/t/eye/sms/send', ['audience' => 'selected', 'person_ids' => [$this->a->id], 'numbers' => [], 'category' => 'reminder', 'body' => 'Reminder', 'template_key' => null]);

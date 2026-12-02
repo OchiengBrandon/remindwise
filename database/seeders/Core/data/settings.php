@@ -116,6 +116,8 @@ return [
         'messaging.confirm.keywords' => ['keyword_list', ['YES', 'Y', 'NDIO', 'CONFIRM'], 'PT', 'Confirm keywords', 'Maneno ya kuthibitisha', ['section' => 'keywords']],
         'messaging.decline.keywords' => ['keyword_list', ['NO', 'N', 'HAPANA'], 'PT', 'Decline keywords', 'Maneno ya kukataa', ['section' => 'keywords']],
         'messaging.reschedule.keywords' => ['keyword_list', ['R', 'RESCHEDULE', 'BADILISHA'], 'PT', 'Reschedule keywords', 'Maneno ya kubadilisha', ['section' => 'keywords']],
+        'messaging.decline.action' => ['enum', 'flag', 'PT', 'When someone declines by SMS', 'Mtu akikataa kwa SMS', ['section' => 'keywords', 'options' => ['choices' => [['value' => 'flag', 'label' => 'Keep the appointment, flag it in the inbox'], ['value' => 'cancel', 'label' => 'Cancel the appointment']]]]],
+        'messaging.reply_ack.templates' => ['json', ['confirm' => 'appt_confirmed_ack', 'reschedule' => 'appt_reschedule_request_ack', 'decline' => 'appt_decline_ack'], 'PT', 'Automatic replies (template per keyword)', 'Majibu ya moja kwa moja', ['section' => 'keywords']],
         'messaging.retry.max_attempts' => ['int', 3, 'P', 'Delivery attempts', 'Majaribio ya kutuma', ['section' => 'retry', 'options' => ['min' => 1, 'max' => 10]]],
         'messaging.retry.backoff' => ['json', [60, 300, 1800], 'P', 'Retry delays (seconds)', 'Muda wa kusubiri (sekunde)', ['section' => 'retry']],
         'messaging.paused' => ['bool', false, 'PT', 'Pause all messaging', 'Simamisha ujumbe wote', []],

@@ -32,7 +32,7 @@ final class OutboxController extends Controller
         ]);
         $phone = PhoneNormalizer::e164($f['q'] ?? null);
 
-        $messages = Message::query()->with('person')
+        $messages = Message::query()->with('person')->where('direction', 'outbound')
             ->when($f['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($f['category'] ?? null, fn ($q, $c) => $q->where('category', $c))
             ->when($f['batch'] ?? null, fn ($q, $b) => $q->where('batch_id', $b))

@@ -68,8 +68,11 @@ export function PersonForm({
     person,
     options,
     onDone,
+    defaultPhone,
 }: {
     person?: PersonData;
+    /** Prefill for a new person, e.g. an unknown number from the inbox. */
+    defaultPhone?: string;
     options: PersonFormOptions;
     onDone?: () => void;
 }) {
@@ -81,7 +84,7 @@ export function PersonForm({
         last_name: person?.last_name ?? '',
         gender: person?.gender ?? '',
         date_of_birth: person?.date_of_birth ?? '',
-        phone_primary: person?.phone_primary ?? '',
+        phone_primary: person?.phone_primary ?? defaultPhone ?? '',
         email: person?.email ?? '',
         national_id: person?.national_id ?? '',
         preferred_language: person?.preferred_language ?? options.languages[0] ?? '',

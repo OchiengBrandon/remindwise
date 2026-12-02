@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Permissions\PermissionRegistry;
 use App\Domain\Identity\Support\CurrentMembership;
+use App\Domain\Messaging\Models\Conversation;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ImpersonationSession;
@@ -19,6 +20,7 @@ use App\Support\Facades\Settings;
 use App\Support\Runtime\RuntimeMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 use Laravel\Pennant\Feature;
 
@@ -82,6 +84,10 @@ class HandleInertiaRequests extends Middleware
                 : null,
             'branch_switcher' => $this->branches(...),
             'notifications_unread' => fn (): int => $this->unreadNotifications($request),
+            // Conversations with unread replies, for the Inbox badge (spec 08 §5.5).
+            'inbox_unread' => fn (): int => resolve(CurrentTenant::class)->id() !== null && Gate::allows('inbox.manage')
+                ? Conversation::query()->where('unread_count', '>', 0)->count()
+                : 0,
             'map' => fn (): array => [
                 'tile_url' => config()->string('remindwise.map.tile_url'),
                 'attribution' => config()->string('remindwise.map.attribution'),

@@ -29,6 +29,7 @@ declare module '@inertiajs/core' {
                 { one: string; other: string }
             >;
             locales: string[];
+            inbox_unread: number;
             branch_switcher: { current: string | null; options: { id: string; name: string }[] } | null;
             notifications_unread: number;
             session_lifetime_minutes: number | null;

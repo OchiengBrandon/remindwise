@@ -43,7 +43,9 @@ export default function People({
     const can = useCan();
     const [q, setQ] = useState(filters.q);
     const debounced = useDebounce(q, 300);
-    const [creating, setCreating] = useState(false);
+    const newPhone =
+        new URLSearchParams(usePage().url.split('?')[1] ?? '').get('new_phone') ?? undefined;
+    const [creating, setCreating] = useState(newPhone !== undefined);
     const [importing, setImporting] = useState(false);
     const importResult = usePage().flash?.import_result as ImportResult | undefined;
     const upload = useForm<{ file: File | null }>({ file: null });
@@ -224,7 +226,11 @@ export default function People({
                         <SheetTitle>{__('Add :term', { term: term('person') })}</SheetTitle>
                     </SheetHeader>
                     <div className="px-4 pb-6">
-                        <PersonForm options={form} onDone={() => setCreating(false)} />
+                        <PersonForm
+                            options={form}
+                            defaultPhone={newPhone}
+                            onDone={() => setCreating(false)}
+                        />
                     </div>
                 </SheetContent>
             </Sheet>

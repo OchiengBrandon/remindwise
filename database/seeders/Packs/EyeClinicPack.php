@@ -37,16 +37,30 @@ final class EyeClinicPack
                 ]);
             }
 
-            /** @var array<string, array{0: string, 1: string, 2: string, 3: string}> $templates */
-            $templates = require __DIR__.'/data/eye_clinic_templates.php';
-            foreach ($templates as $key => [$name, $category, $en, $sw]) {
-                foreach (['en' => $en, 'sw' => $sw] as $language => $body) {
-                    SmsTemplate::query()->firstOrCreate(['key' => $key, 'language' => $language], ['name' => $name, 'category' => $category, 'body' => $body, 'is_active' => true, 'version' => 1]);
-                }
-            }
+            $this->addTemplates();
 
             resolve(EyeClinicAutomations::class)->apply();
         });
+    }
+
+    /**
+     * Adds templates this pack version introduced to a workspace that already uses it (run on every
+     * deploy by `remindwise:seed`); existing templates, including edited ones, are left alone.
+     */
+    public function addMissingTemplates(Tenant $tenant): void
+    {
+        resolve(CurrentTenant::class)->runAs($tenant, fn () => $this->addTemplates());
+    }
+
+    private function addTemplates(): void
+    {
+        /** @var array<string, array{0: string, 1: string, 2: string, 3: string}> $templates */
+        $templates = require __DIR__.'/data/eye_clinic_templates.php';
+        foreach ($templates as $key => [$name, $category, $en, $sw]) {
+            foreach (['en' => $en, 'sw' => $sw] as $language => $body) {
+                SmsTemplate::query()->firstOrCreate(['key' => $key, 'language' => $language], ['name' => $name, 'category' => $category, 'body' => $body, 'is_active' => true, 'version' => 1]);
+            }
+        }
     }
 
     /** @return array<string, mixed> */

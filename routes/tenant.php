@@ -9,6 +9,7 @@ use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Messaging\Http\Controllers\InboxController;
 use App\Domain\Messaging\Http\Controllers\OutboxController;
 use App\Domain\Messaging\Http\Controllers\ProviderController;
 use App\Domain\Messaging\Http\Controllers\RecurringController;
@@ -82,6 +83,9 @@ Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->n
 Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
 Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
 
+Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
+Route::post('inbox/{conversation}/reply', [InboxController::class, 'reply'])->name('inbox.reply');
+Route::patch('inbox/{conversation}', [InboxController::class, 'update'])->name('inbox.update');
 Route::get('sms/send', [SendController::class, 'create'])->name('send.create');
 Route::post('sms/send/review', [SendController::class, 'review'])->name('send.review');
 Route::post('sms/send', [SendController::class, 'store'])->name('send.store');

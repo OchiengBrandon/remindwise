@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Tenancy\Models\Tenant;
 use Database\Seeders\Core\CoreSeeder;
+use Database\Seeders\Packs\EyeClinicPack;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -34,6 +36,9 @@ final class SeedCommand extends Command
         $seeder->setContainer($this->laravel)->setCommand($this);
         $seeder->onlyMissing((bool) $this->option('only-missing'));
         $seeder->__invoke();
+
+        // Templates added by newer pack versions reach workspaces created earlier (add-only).
+        Tenant::query()->where('business_type_key', EyeClinicPack::KEY)->each(fn (Tenant $tenant) => resolve(EyeClinicPack::class)->addMissingTemplates($tenant));
 
         $this->components->info(sprintf('Seeded [%s]%s.', $mode, $this->option('only-missing') ? ' (only missing rows)' : ''));
 

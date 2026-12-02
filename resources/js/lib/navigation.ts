@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Bell,
@@ -17,6 +18,7 @@ import {
     LayoutGrid,
     Settings,
     ShieldCheck,
+    MessagesSquare,
     Users,
     UsersRound,
 } from 'lucide-react';
@@ -34,6 +36,7 @@ import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
 import { index as groupsIndex } from '@/routes/groups';
+import { index as inboxIndex } from '@/routes/inbox';
 import { index as ordersIndex } from '@/routes/orders';
 import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
@@ -56,6 +59,8 @@ export type NavEntry = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon: LucideIcon;
+    /** Count shown beside the entry (e.g. unread replies). */
+    badge?: number;
     /** Second key of the "g <key>" go-to shortcut. */
     shortcut?: string;
 };
@@ -69,6 +74,7 @@ export function useNavigation(): NavEntry[] {
     const __ = useTrans();
     const can = useCan();
     const term = useTerm();
+    const inboxUnread = usePage().props.inbox_unread;
     const entries: (NavEntry | false)[] = [
         {
             key: 'dashboard',
@@ -140,6 +146,15 @@ export function useNavigation(): NavEntry[] {
             href: branchesIndex(),
             icon: Building2,
             shortcut: 'b',
+        },
+        can('inbox.manage') && {
+            key: 'inbox',
+            group: 'messaging',
+            title: __('Inbox'),
+            href: inboxIndex(),
+            icon: MessagesSquare,
+            shortcut: 'i',
+            badge: inboxUnread,
         },
         can('messages.send') && {
             key: 'send',
