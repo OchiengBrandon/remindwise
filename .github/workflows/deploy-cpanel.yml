@@ -1,0 +1,225 @@
+name: Deploy (cPanel)
+
+# Build once, ship the artefact, activate with deploy/cpanel/remote-deploy.sh (spec 24 §3).
+# Transport per environment: repository/environment variable CPANEL_DEPLOY_MODE = ssh | cpanel_git | ftp.
+# Secrets per environment: CPANEL_HOST, CPANEL_USER, CPANEL_SSH_KEY, CPANEL_SSH_PORT, CPANEL_APP_PATH,
+# CPANEL_API_TOKEN, FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, DEPLOY_HOOK_TOKEN, APP_URL.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, production]
+        default: staging
+      first_deploy:
+        description: First deploy (app not installed yet) — skip the health gate and rollback
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # release notes + cpanel_git branch
+  deployments: write
+
+concurrency:
+  group: deploy-cpanel-${{ inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+env:
+  REMINDWISE_RUNTIME_MODE: shared
+  PHP_EXTENSIONS: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, tokenizer, xml, zip, exif
+
+jobs:
+  build:
+    name: Build release
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.id.outputs.release_id }}
+    services:
+      db:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: remindwise_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -psecret"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: remindwise_test
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Release id
+        id: id
+        run: echo "release_id=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies (with dev, for smoke tests)
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Build assets
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Smoke tests
+        run: |
+          cp .env.example .env && php artisan key:generate
+          php artisan test --testsuite=Smoke
+          rm .env
+      - name: Production dependencies
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+      - name: Package
+        run: deploy/cpanel/package.sh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          retention-days: 14
+
+  deploy:
+    name: Deploy · ${{ inputs.environment || 'production' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'production' }}
+    env:
+      MODE: ${{ vars.CPANEL_DEPLOY_MODE || 'ssh' }}
+      RELEASE_ID: ${{ needs.build.outputs.release_id }}
+      APP_URL: ${{ secrets.APP_URL }}
+      APP_PATH: ${{ secrets.CPANEL_APP_PATH }}
+      HOOK_TOKEN: ${{ secrets.DEPLOY_HOOK_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+
+      - name: Create GitHub deployment
+        id: deployment
+        run: |
+          id=$(jq -n --arg ref "$GITHUB_SHA" --arg env "${{ inputs.environment || 'production' }}" \
+              '{ref: $ref, environment: $env, auto_merge: false, required_contexts: []}' \
+            | gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=in_progress >/dev/null
+
+      - name: SSH key
+        if: env.MODE == 'ssh'
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.CPANEL_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${{ secrets.CPANEL_SSH_PORT || 22 }}" "${{ secrets.CPANEL_HOST }}" >> ~/.ssh/known_hosts
+          {
+            echo "Host cpanel"
+            echo "  HostName ${{ secrets.CPANEL_HOST }}"
+            echo "  User ${{ secrets.CPANEL_USER }}"
+            echo "  Port ${{ secrets.CPANEL_SSH_PORT || 22 }}"
+            echo "  IdentityFile ~/.ssh/id_deploy"
+          } > ~/.ssh/config
+
+      - name: Deploy over SSH
+        id: deploy_ssh
+        if: env.MODE == 'ssh'
+        run: |
+          # shellcheck disable=SC2029 # paths and ids are meant to expand on the runner
+          ssh cpanel "mkdir -p '$APP_PATH/incoming'"
+          scp dist/release.tar.gz dist/release.tar.gz.sha256 "cpanel:$APP_PATH/incoming/"
+          # shellcheck disable=SC2029
+          ssh cpanel "cd '$APP_PATH/incoming' \
+            && tar -xzf release.tar.gz -O ./deploy/cpanel/remote-deploy.sh > remote-deploy.sh \
+            && REMINDWISE_ROOT='$APP_PATH' RELEASE_ID='$RELEASE_ID' bash remote-deploy.sh '$APP_PATH/incoming/release.tar.gz' \
+            && rm -f release.tar.gz release.tar.gz.sha256 remote-deploy.sh"
+
+      - name: Deploy through cPanel Git
+        id: deploy_git
+        if: env.MODE == 'cpanel_git'
+        env:
+          BRANCH: deploy/${{ inputs.environment || 'production' }}
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+          REPO_ROOT: ${{ secrets.CPANEL_APP_PATH }}/repository
+        run: |
+          mkdir build && tar -xzf dist/release.tar.gz -C build
+          cd build
+          git init -q -b "$BRANCH"
+          git -c user.name="deploy" -c user.email="deploy@users.noreply.github.com" add -A
+          git -c user.name="deploy" -c user.email="deploy@users.noreply.github.com" commit -qm "release $RELEASE_ID"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+          api() { curl -fsS -H "Authorization: cpanel $CPANEL_USER:$CPANEL_API_TOKEN" "https://$CPANEL_HOST:2083/execute/$1"; }
+          api "VersionControl/update?repository_root=$(jq -rn --arg v "$REPO_ROOT" '$v|@uri')&branch=$(jq -rn --arg v "$BRANCH" '$v|@uri')"
+          api "VersionControlDeployment/create?repository_root=$(jq -rn --arg v "$REPO_ROOT" '$v|@uri')" | tee result.json
+          jq -e '.status == 1' result.json >/dev/null
+          # cPanel runs .cpanel.yml asynchronously; give it time before the health check.
+          sleep 60
+
+      - name: Deploy over FTP + hook
+        id: deploy_ftp
+        if: env.MODE == 'ftp'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          mkdir build && tar -xzf dist/release.tar.gz -C build
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" -e "set ftp:ssl-force true; set ssl:verify-certificate yes; \
+            mirror --reverse --parallel=8 --verbose=1 build '$APP_PATH/releases/$RELEASE_ID'; quit" "$FTP_SERVER"
+          curl -fsS --max-time 600 -X POST -H "Authorization: Bearer $HOOK_TOKEN" \
+            --data-urlencode "release=$RELEASE_ID" "$APP_URL/_ops/deploy" | tee hook.json
+          jq -e '.ok == true' hook.json >/dev/null
+
+      - name: Health check
+        id: health
+        if: ${{ !inputs.first_deploy }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 "$APP_URL/up" >/dev/null \
+              && curl -fsS --max-time 30 -H "Authorization: Bearer $HOOK_TOKEN" "$APP_URL/health" | tee health.json | jq -e '.status != "failing"' >/dev/null; then
+              echo "healthy"; exit 0
+            fi
+            echo "attempt $attempt failed; retrying"; sleep 10
+          done
+          cat health.json 2>/dev/null || true
+          exit 1
+
+      - name: Roll back
+        if: failure() && !inputs.first_deploy && (steps.deploy_ssh.outcome == 'success' || steps.deploy_git.outcome == 'success' || steps.deploy_ftp.outcome == 'success')
+        run: |
+          if [[ "$MODE" == ssh ]]; then
+            # shellcheck disable=SC2029 # the app path is meant to expand on the runner
+            ssh cpanel "REMINDWISE_ROOT='$APP_PATH' bash '$APP_PATH/current/deploy/cpanel/remote-deploy.sh' --rollback"
+          else
+            curl -fsS --max-time 300 -X POST -H "Authorization: Bearer $HOOK_TOKEN" "$APP_URL/_ops/rollback"
+          fi
+
+      - name: Deployment status
+        if: always() && steps.deployment.outputs.id
+        run: |
+          state=$([[ "${{ job.status }}" == success ]] && echo success || echo failure)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
+            -f state="$state" -f environment_url="$APP_URL" >/dev/null
+
+      - name: Release notes
+        if: success() && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" -F generate_release_notes=true >/dev/null

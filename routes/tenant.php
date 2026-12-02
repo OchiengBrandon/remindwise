@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Audit\Http\Controllers\AuditController;
+use App\Domain\Identity\Http\Controllers\InvitationController;
+use App\Domain\Identity\Http\Controllers\PreferenceController;
+use App\Domain\Identity\Http\Controllers\RoleController;
+use App\Domain\Identity\Http\Controllers\SearchController;
+use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Notifications\Http\Controllers\NotificationController;
+use App\Domain\Tenancy\Http\Controllers\BranchController;
+use App\Domain\Tenancy\Http\Controllers\TenantDomainController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Tenant application routes. Registered under /t/{tenant} with web, auth, tenant and
+| tenant.member middleware (bootstrap/app.php). Subdomains and custom domains reach the same
+| routes through IdentifyTenantFromHost.
+*/
+
+Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create');
+Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+Route::put('roles/matrix', [RoleController::class, 'matrix'])->name('roles.matrix');
+Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+Route::post('roles/{role}/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate');
+Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+Route::get('users', [UserController::class, 'index'])->name('users.index');
+Route::put('users/{membership}', [UserController::class, 'update'])->name('users.update');
+Route::post('users/{membership}/disable', [UserController::class, 'disable'])->name('users.disable');
+Route::post('users/{membership}/enable', [UserController::class, 'enable'])->name('users.enable');
+Route::post('invitations', [InvitationController::class, 'store'])->name('invitations.store');
+Route::post('invitations/{invitation}/resend', [InvitationController::class, 'resend'])->name('invitations.resend');
+Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');
+
+Route::get('domains', [TenantDomainController::class, 'index'])->name('domains.index');
+Route::post('domains', [TenantDomainController::class, 'store'])->name('domains.store');
+Route::post('domains/{domain}/verify', [TenantDomainController::class, 'verify'])->middleware('throttle:20,1')->name('domains.verify');
+Route::put('domains/{domain}/primary', [TenantDomainController::class, 'primary'])->name('domains.primary');
+Route::delete('domains/{domain}', [TenantDomainController::class, 'destroy'])->name('domains.destroy');
+
+Route::get('branches', [BranchController::class, 'index'])->name('branches.index');
+Route::post('branches', [BranchController::class, 'store'])->name('branches.store');
+Route::put('branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+Route::delete('branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
+
+Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
+
+Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+Route::put('preferences/branch', [PreferenceController::class, 'branch'])->name('preferences.branch');
+Route::get('search', SearchController::class)->middleware('throttle:60,1')->name('search');

@@ -1,0 +1,108 @@
+import type { InertiaLinkProps } from '@inertiajs/react';
+import { Building2, Globe, History, LayoutGrid, ShieldCheck, Users } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useTrans } from '@/lib/i18n';
+import { useCan } from '@/lib/permissions';
+import { dashboard } from '@/routes';
+import { index as auditIndex } from '@/routes/audit';
+import { index as branchesIndex } from '@/routes/branches';
+import { index as domainsIndex } from '@/routes/domains';
+import { index as rolesIndex } from '@/routes/roles';
+import { index as usersIndex } from '@/routes/users';
+
+export type NavEntry = {
+    key: string;
+    title: string;
+    href: NonNullable<InertiaLinkProps['href']>;
+    icon: LucideIcon;
+    /** Second key of the "g <key>" go-to shortcut. */
+    shortcut?: string;
+};
+
+/**
+ * Workspace navigation shared by the sidebar, command palette, mobile tab bar and go-to shortcuts.
+ * Built at render time so `{tenant}` resolves to the active workspace. Replaced by the DB-driven
+ * `menus` tree when the metadata engine lands (M03-T13); entries keep the same shape.
+ */
+export function useNavigation(): NavEntry[] {
+    const __ = useTrans();
+    const can = useCan();
+    const entries: (NavEntry | false)[] = [
+        {
+            key: 'dashboard',
+            title: __('Dashboard'),
+            href: dashboard(),
+            icon: LayoutGrid,
+            shortcut: 'd',
+        },
+        can('users.manage') && {
+            key: 'users',
+            title: __('Users'),
+            href: usersIndex(),
+            icon: Users,
+            shortcut: 'u',
+        },
+        can('roles.manage') && {
+            key: 'roles',
+            title: __('Roles'),
+            href: rolesIndex(),
+            icon: ShieldCheck,
+            shortcut: 'r',
+        },
+        can('settings.manage') && {
+            key: 'branches',
+            title: __('Branches'),
+            href: branchesIndex(),
+            icon: Building2,
+            shortcut: 'b',
+        },
+        can('settings.manage') && {
+            key: 'domains',
+            title: __('Domains'),
+            href: domainsIndex(),
+            icon: Globe,
+        },
+        can('audit.view') && {
+            key: 'audit',
+            title: __('Audit log'),
+            href: auditIndex(),
+            icon: History,
+            shortcut: 'a',
+        },
+    ];
+
+    return entries.filter((e): e is NavEntry => e !== false);
+}
+
+const FAVOURITES_KEY = 'rw.sidebar.favourites';
+
+/** Pinned sidebar entries (a per-viewer convenience kept in localStorage). */
+export function readFavourites(): string[] {
+    try {
+        const raw = window.localStorage.getItem(FAVOURITES_KEY);
+        const parsed: unknown = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed)
+            ? parsed.filter((v): v is string => typeof v === 'string')
+            : [];
+    } catch {
+        return [];
+    }
+}
+
+export function writeFavourites(keys: string[]): void {
+    try {
+        window.localStorage.setItem(FAVOURITES_KEY, JSON.stringify(keys));
+    } catch {
+        // Storage unavailable (private mode): favourites simply don't persist.
+    }
+}
+
+export function toggleFavourite(current: string[], key: string): string[] {
+    return current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
+}
+
+export function moveFavourite(current: string[], key: string, toIndex: number): string[] {
+    const without = current.filter((k) => k !== key);
+    without.splice(Math.max(0, Math.min(toIndex, without.length)), 0, key);
+    return without;
+}
