@@ -63,6 +63,13 @@ function AskSecret([string]$label) {
     if ($a -ne $b) { throw "${label}: the two entries differ" }
     $a
 }
+function AskLogin([string]$label) { # matches the default policy: security.password.* settings
+    while ($true) {
+        $p = AskSecret $label
+        if ($p.Length -ge 10 -and $p -cmatch '[a-z]' -and $p -cmatch '[A-Z]' -and $p -match '[0-9]') { return $p }
+        Write-Host '  Too weak: use at least 10 characters with an upper-case letter, a lower-case letter and a number.' -ForegroundColor Yellow
+    }
+}
 function B64([string]$s) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)) }
 function WriteLf([string]$path, [string[]]$lines) { [IO.File]::WriteAllText($path, (($lines -join "`n") + "`n")) }
 
@@ -220,7 +227,7 @@ try {
             Step 'Platform owner (you - manages the whole system)'
             $oName = Ask 'Name'
             $oEmail = Ask 'Email'
-            $oPass = AskSecret 'Password (12+ characters, letters and numbers)'
+            $oPass = AskLogin 'Password (10+ characters, upper and lower case, a number)'
 
             Step 'Clinic workspace'
             $wName = Ask 'Clinic name'
@@ -228,7 +235,7 @@ try {
             $wType = Ask 'Business type' 'eye_clinic'
             $wOwner = Ask 'Clinic owner name'
             $wEmail = Ask 'Clinic owner email (login)'
-            $wPass = AskSecret 'Clinic owner password (12+ characters)'
+            $wPass = AskLogin 'Clinic owner password (10+ characters, upper and lower case, a number)'
 
             $quotedDbPass = '"' + ($dbPass -replace '\\', '\\' -replace '"', '\"') + '"'
             $envLines = (Get-Content 'deploy\cpanel\.env.example') | ForEach-Object {
