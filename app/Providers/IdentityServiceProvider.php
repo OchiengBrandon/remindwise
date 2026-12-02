@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Identity\Contracts\SecuritySettings;
+use App\Domain\Identity\Listeners\RequireSmsSignInCode;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Permissions\CorePermissions;
 use App\Domain\Identity\Permissions\PermissionRegistry;
@@ -73,6 +74,8 @@ class IdentityServiceProvider extends ServiceProvider
 
             return $user;
         });
+
+        Event::listen(Login::class, RequireSmsSignInCode::class);
 
         Event::listen(function (Login $event): void {
             // An operator signing in as the user is not the user's own sign-in.

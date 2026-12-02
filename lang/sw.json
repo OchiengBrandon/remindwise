@@ -1062,5 +1062,17 @@
     "Replies URL (inbox)": "URL ya majibu (sanduku la ujumbe)",
     "Last reply received": "Jibu la mwisho lililopokelewa",
     "What's new": "Mapya",
-    "Changes and improvements in each release.": "Mabadiliko na maboresho katika kila toleo."
+    "Changes and improvements in each release.": "Mabadiliko na maboresho katika kila toleo.",
+    "Add your mobile number": "Ongeza namba yako ya simu",
+    "We send a sign-in code to this number by SMS each time you sign in.": "Tutatuma nambari ya kuingia kwa SMS kwenye namba hii kila unapoingia.",
+    "Enter the code we sent by SMS to :phone.": "Weka nambari tuliyotuma kwa SMS kwenda :phone.",
+    "Check your phone": "Angalia simu yako",
+    "Mobile number": "Namba ya simu",
+    "Send code": "Tuma nambari",
+    "Send a new code in :seconds s": "Tuma nambari mpya baada ya sekunde :seconds",
+    "Send a new code": "Tuma nambari mpya",
+    "Use a different number": "Tumia namba nyingine",
+    "That code is wrong or has expired. Check the SMS or send a new code.": "Nambari si sahihi au muda wake umeisha. Angalia SMS au tuma nambari mpya.",
+    "Please wait :seconds seconds before asking for another code.": "Tafadhali subiri sekunde :seconds kabla ya kuomba nambari nyingine.",
+    "Used to sign in with a code sent by SMS.": "Inatumika kuingia kwa nambari inayotumwa kwa SMS."
 }

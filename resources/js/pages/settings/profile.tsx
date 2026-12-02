@@ -5,6 +5,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTrans } from '@/lib/i18n';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 
@@ -14,6 +15,7 @@ type PageProps = {
 
 export default function Profile() {
     const { auth } = usePage<PageProps>().props;
+    const __ = useTrans();
 
     return (
         <>
@@ -68,6 +70,23 @@ export default function Profile() {
                                 />
 
                                 <InputError className="mt-2" message={errors.email} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">{__('Mobile number')}</Label>
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.phone ?? ''}
+                                    name="phone"
+                                    autoComplete="tel"
+                                    placeholder="07XX XXX XXX"
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                    {__('Used to sign in with a code sent by SMS.')}
+                                </p>
+                                <InputError className="mt-2" message={errors.phone} />
                             </div>
 
                             <div className="flex items-center gap-4">

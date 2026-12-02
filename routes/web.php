@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Identity\Http\Controllers\AcceptInvitationController;
 use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\SessionKeepaliveController;
+use App\Domain\Identity\Http\Controllers\SmsCodeController;
 use App\Domain\Identity\Http\Controllers\WorkspaceController;
 use App\Domain\Ops\Http\Controllers\ChangelogController;
 use App\Domain\Ops\Http\Controllers\HealthController;
@@ -20,6 +21,14 @@ Route::middleware(['auth:web'])->group(function (): void {
 });
 
 // Session keep-alive for the expiry warning: touching the session extends it for whichever guard is signed in.
+Route::middleware(['auth:web'])->prefix('sign-in/code')->name('sms-code.')->group(function (): void {
+    Route::get('/', [SmsCodeController::class, 'show'])->name('show');
+    Route::post('/', [SmsCodeController::class, 'verify'])->middleware('throttle:10,1')->name('verify');
+    Route::post('phone', [SmsCodeController::class, 'phone'])->middleware('throttle:5,1')->name('phone');
+    Route::delete('phone', [SmsCodeController::class, 'changePhone'])->name('phone.change');
+    Route::post('resend', [SmsCodeController::class, 'resend'])->middleware('throttle:5,1')->name('resend');
+});
+
 Route::get('session/keepalive', SessionKeepaliveController::class)->middleware('throttle:30,1')->name('session.keepalive');
 
 // Full health report (spec 20 §4): operators by session, monitors/deploys by bearer token.

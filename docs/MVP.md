@@ -25,3 +25,5 @@ seeded rows, editable in the UI.
 | 15 | Groups: fixed lists and smart groups, members, person profile, send/recurring to a group | done |
 | 16 | Inbox: two-way SMS, YES/NO/R replies update appointments with auto-acknowledgement, assign, snooze, resolve | done |
 | 14 | Fresh migrate --seed + click-through | ✅ login → patient → appointment → reminders → order ready → SMS log → send → today/providers/settings, mobile, no console errors |
+
+- [x] Sign-in code by SMS after the password (phone required; prompt to add one; trusted browser for `security.sms_code.trust_days`).

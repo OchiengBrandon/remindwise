@@ -1062,5 +1062,17 @@
     "Replies URL (inbox)": "Replies URL (inbox)",
     "Last reply received": "Last reply received",
     "What's new": "What's new",
-    "Changes and improvements in each release.": "Changes and improvements in each release."
+    "Changes and improvements in each release.": "Changes and improvements in each release.",
+    "Add your mobile number": "Add your mobile number",
+    "We send a sign-in code to this number by SMS each time you sign in.": "We send a sign-in code to this number by SMS each time you sign in.",
+    "Enter the code we sent by SMS to :phone.": "Enter the code we sent by SMS to :phone.",
+    "Check your phone": "Check your phone",
+    "Mobile number": "Mobile number",
+    "Send code": "Send code",
+    "Send a new code in :seconds s": "Send a new code in :seconds s",
+    "Send a new code": "Send a new code",
+    "Use a different number": "Use a different number",
+    "That code is wrong or has expired. Check the SMS or send a new code.": "That code is wrong or has expired. Check the SMS or send a new code.",
+    "Please wait :seconds seconds before asking for another code.": "Please wait :seconds seconds before asking for another code.",
+    "Used to sign in with a code sent by SMS.": "Used to sign in with a code sent by SMS."
 }

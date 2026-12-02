@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Identity\Http\Middleware\ApplySessionLifetime;
+use App\Domain\Identity\Http\Middleware\EnsureSmsSignInCode;
 use App\Domain\Identity\Http\Middleware\EnsureTenantMember;
 use App\Domain\Identity\Http\Middleware\RequireTwoFactor;
 use App\Domain\Platform\Http\Middleware\AuthorizePlatform;
@@ -59,6 +60,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             TrackImpersonation::class,
             SetLocale::class,
+            EnsureSmsSignInCode::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
