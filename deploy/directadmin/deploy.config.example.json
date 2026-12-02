@@ -1,8 +1,11 @@
 {
+    "transport": "ftp",
     "host": "CHANGE-server-ip-or-hostname",
-    "port": 22,
     "user": "CHANGE-directadmin-username",
-    "php_bin": "/usr/local/php84/bin/php",
+    "ftp_port": 21,
+    "ftp_tls": "require",
+    "port": 22,
+    "php_bin": "",
     "remote_root": "remindwise",
     "docroot": "domains/remindwise.navipos.co.ke/public_html",
     "app_url": "https://remindwise.navipos.co.ke"

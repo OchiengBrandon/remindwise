@@ -6,30 +6,34 @@ under similar names.
 
 Replace `USER` with your DirectAdmin username and `app.clinic.co.ke` with your (sub)domain.
 
-## Fastest: one-command deploy from Windows
+## Fastest: one-command deploy from Windows (FTP - no SSH needed)
 
-`deploy/directadmin/deploy.ps1` builds, uploads and activates in one go (credentials stay on your
-PC; ssh asks for the password or uses your key). In PowerShell, in the project folder:
+`deploy/directadmin/deploy.ps1` builds on your PC, uploads over FTP (curl.exe, built into Windows),
+and one DirectAdmin cron job (`~/remindwise/bin/cron.sh`, every minute) does the server side:
+checks, zero-downtime activation, first install, and the app scheduler. Hosts with SSH can use
+`"transport": "ssh"` instead. In PowerShell, in the project folder:
 
-1. Once: `powershell -ExecutionPolicy Bypass -File deploy\directadmin\deploy.ps1` creates
-   `deploy\directadmin\deploy.config.json` (git-ignored). Fill in `host`, `user`, `port`, `php_bin`
-   (see step 3 below) and `docroot` (`domains/<domain>/public_html`, or
-   `domains/<parent>/public_html/<sub>` for a subdomain).
-2. Once: `... deploy.ps1 -Setup` - folders, `shared/.env` (APP_KEY generated), domain link, then opens
-   the `.env` in nano for the database details.
-3. `... deploy.ps1` - first deploy, and **every update** afterwards (git pull, composer, npm build,
-   upload, migrate, caches, zero-downtime switch).
-4. Once: `... deploy.ps1 -Install` - platform owner; it prints the create-workspace and cron lines.
-5. If an update misbehaves: `... deploy.ps1 -Rollback`.
-6. Anytime: `... deploy.ps1 -Check` - server checks only. They also run automatically before `-Setup`
-   and every deploy: PHP 8.3+ and extensions, `proc_open` enabled (cron), write access to the app
-   folder and `shared/storage`, folder modes the web server can traverse, domain folder and link,
-   `.env` permissions, database login, free disk space. Each release is set to 755 folders / 644 files.
+1. `powershell -ExecutionPolicy Bypass -File deploy\directadmin\deploy.ps1` creates
+   `deploy\directadmin\deploy.config.json` (git-ignored). Fill in `host`, `user` (DirectAdmin user,
+   also the FTP login), `docroot` (`domains/<domain>/public_html`, or
+   `domains/<parent>/public_html/<sub>` for a subdomain) and `app_url`. `php_bin` may stay empty:
+   the server finds PHP 8.3+ itself.
+2. Create the database in DirectAdmin > MySQL Management.
+3. `... deploy.ps1 -Setup` asks for the database login, your platform-owner login and the clinic
+   (name, branch, owner login), and uploads them with the cron runner. Then, once in DirectAdmin:
+   **Cron Jobs**, every minute: `/bin/bash /home/<user>/remindwise/bin/cron.sh >/dev/null 2>&1`,
+   and **SSL Certificates** (Let's Encrypt).
+4. `... deploy.ps1 -Check` - server checks (PHP, extensions, `proc_open`, write access, folder
+   modes, domain folder, `.env`, database login, disk space).
+5. `... deploy.ps1` - first deploy and **every update**: git pull, composer, npm build, upload, then
+   waits for the server and prints its log. The first deploy also creates the logins and the clinic
+   (the uploaded answers are deleted afterwards).
+6. `... deploy.ps1 -Rollback` - previous release. `... deploy.ps1 -Log` - server deploy log.
 
-Tip: to avoid typing the password several times per deploy, run `ssh-keygen` once and add the
-contents of `%USERPROFILE%\.ssh\id_ed25519.pub` in DirectAdmin > SSH Keys.
+FTP over TLS is required by default; if the host's certificate does not match its IP, set
+`"ftp_tls": "insecure"`. Set `REMINDWISE_FTP_PASSWORD` in your session to avoid the password prompt.
 
-The manual steps below do the same by hand.
+The manual steps below are for hosts with SSH.
 
 ## 0. What you need
 
