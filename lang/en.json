@@ -884,5 +884,20 @@
     "Days": "Days",
     "Day of month": "Day of month",
     "Next runs": "Next runs",
-    "Delete this schedule?": "Delete this schedule?"
+    "Delete this schedule?": "Delete this schedule?",
+    "No SMS provider is connected yet, so messages cannot be sent.": "No SMS provider is connected yet, so messages cannot be sent.",
+    "Connect Onfon": "Connect Onfon",
+    ":term today": ":term today",
+    ":count unconfirmed tomorrow": ":count unconfirmed tomorrow",
+    "Ready for collection": "Ready for collection",
+    "Oldest waiting :n days": "Oldest waiting :n days",
+    "Recalls due (30 days)": "Recalls due (30 days)",
+    ":count :term in total": ":count :term in total",
+    "SMS last 7 days": "SMS last 7 days",
+    ":rate% delivered": ":rate% delivered",
+    ":count scheduled": ":count scheduled",
+    "Nothing booked today": "Nothing booked today",
+    "SMS account": "SMS account",
+    "Failed (7 days)": "Failed (7 days)",
+    "Not connected": "Not connected"
 }

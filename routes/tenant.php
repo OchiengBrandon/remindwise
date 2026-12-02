@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Audit\Http\Controllers\AuditController;
+use App\Domain\Dashboard\Http\Controllers\DashboardController;
 use App\Domain\Identity\Http\Controllers\InvitationController;
 use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\Route;
 | routes through IdentifyTenantFromHost.
 */
 
-Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::get('dashboard', DashboardController::class)->name('dashboard');
 
 Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
 Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create');

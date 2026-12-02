@@ -17,6 +17,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Pennant\Feature;
 
 beforeEach(function (): void {
+    // Start from two known flags instead of the seeded catalogue.
+    SettingDefinition::query()->where('key', 'like', 'features.%')->delete();
     foreach (['workflows' => true, 'campaigns' => false] as $key => $default) {
         SettingDefinition::factory()->ofType(SettingType::Bool, $default)->scopes(['platform', 'tenant'])->create([
             'key' => 'features.'.$key, 'group' => 'features', 'label' => ['en' => ucfirst($key), 'sw' => ucfirst($key)],

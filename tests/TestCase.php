@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Database\Seeders\Core\CoreSettingsSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** Every installation has the core settings catalogue; feature tests start from it too. */
+    protected bool $seed = true;
+
+    protected string $seeder = CoreSettingsSeeder::class;
+
     protected function setUp(): void
     {
         parent::setUp();

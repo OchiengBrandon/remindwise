@@ -884,5 +884,20 @@
     "Days": "Siku",
     "Day of month": "Tarehe ya mwezi",
     "Next runs": "Mizunguko ijayo",
-    "Delete this schedule?": "Futa ratiba hii?"
+    "Delete this schedule?": "Futa ratiba hii?",
+    "No SMS provider is connected yet, so messages cannot be sent.": "Hakuna mtoa huduma wa SMS aliyeunganishwa, kwa hivyo ujumbe hauwezi kutumwa.",
+    "Connect Onfon": "Unganisha Onfon",
+    ":term today": ":term leo",
+    ":count unconfirmed tomorrow": ":count hazijathibitishwa kesho",
+    "Ready for collection": "Tayari kuchukuliwa",
+    "Oldest waiting :n days": "Iliyosubiri zaidi siku :n",
+    "Recalls due (30 days)": "Wanaostahili kurudi (siku 30)",
+    ":count :term in total": ":term :count kwa jumla",
+    "SMS last 7 days": "SMS siku 7 zilizopita",
+    ":rate% delivered": ":rate% zimefika",
+    ":count scheduled": ":count zimepangwa",
+    "Nothing booked today": "Hakuna kilichopangwa leo",
+    "SMS account": "Akaunti ya SMS",
+    "Failed (7 days)": "Zilizoshindwa (siku 7)",
+    "Not connected": "Haijaunganishwa"
 }
