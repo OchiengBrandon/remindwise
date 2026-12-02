@@ -1,5 +1,12 @@
 import { Head, Link, usePoll } from '@inertiajs/react';
-import { AlertTriangle, MessageSquare, RadioTower } from 'lucide-react';
+import {
+    AlertTriangle,
+    BellRing,
+    CalendarCheck,
+    MessageSquare,
+    PackageCheck,
+    RadioTower,
+} from 'lucide-react';
 import { EmptyState } from '@/components/foundation/states';
 import { StatCard } from '@/components/foundation/stat-card';
 import { PageHeader } from '@/components/layout/page-header';
@@ -75,10 +82,15 @@ export default function Dashboard({
                     </div>
                 )}
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <Link href={todayRoute.url()}>
+                    <Link
+                        href={todayRoute.url()}
+                        className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
                         <StatCard
                             label={__(':term today', { term: term('appointment', true) })}
                             value={String(stats.appointments_today)}
+                            icon={CalendarCheck}
+                            tone="primary"
                             hint={__(':count unconfirmed tomorrow', {
                                 count: stats.unconfirmed_tomorrow,
                             })}
@@ -88,6 +100,8 @@ export default function Dashboard({
                         <StatCard
                             label={__('Ready for collection')}
                             value={String(stats.ready_orders)}
+                            icon={PackageCheck}
+                            tone="success"
                             hint={
                                 stats.oldest_ready_days !== null
                                     ? __('Oldest waiting :n days', { n: stats.oldest_ready_days })
@@ -99,6 +113,8 @@ export default function Dashboard({
                         <StatCard
                             label={__('Recalls due (30 days)')}
                             value={String(stats.recalls_due_30d)}
+                            icon={BellRing}
+                            tone="warning"
                             hint={__(':count :term in total', {
                                 count: stats.people,
                                 term: term('person', true).toLowerCase(),
@@ -109,6 +125,8 @@ export default function Dashboard({
                         <StatCard
                             label={__('SMS last 7 days')}
                             value={String(stats.messages_7d)}
+                            icon={MessageSquare}
+                            tone="info"
                             hint={[
                                 stats.delivery_rate_7d !== null
                                     ? __(':rate% delivered', { rate: stats.delivery_rate_7d })
@@ -135,9 +153,9 @@ export default function Dashboard({
                                     {today.map((a) => (
                                         <li
                                             key={a.id}
-                                            className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                                            className="flex flex-wrap items-center gap-2 py-2.5 text-sm"
                                         >
-                                            <span className="w-14 font-semibold">
+                                            <span className="w-20 font-semibold whitespace-nowrap tabular-nums">
                                                 {new Date(a.starts_at).toLocaleTimeString([], {
                                                     hour: '2-digit',
                                                     minute: '2-digit',

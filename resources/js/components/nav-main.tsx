@@ -12,7 +12,7 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTrans } from '@/lib/i18n';
 import type { NavEntry } from '@/lib/navigation';
-import { readFavourites, toggleFavourite, writeFavourites } from '@/lib/navigation';
+import { NAV_GROUPS, readFavourites, toggleFavourite, writeFavourites } from '@/lib/navigation';
 
 function NavList({
     label,
@@ -29,8 +29,10 @@ function NavList({
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
-        <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+        <SidebarGroup className="px-2 py-1">
+            <SidebarGroupLabel className="text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase">
+                {label}
+            </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
                     const pinned = favourites.includes(item.key);
@@ -69,6 +71,12 @@ function NavList({
     );
 }
 
+const groupLabels: Record<(typeof NAV_GROUPS)[number], string> = {
+    workspace: 'Workspace',
+    messaging: 'Messaging',
+    admin: 'Administration',
+};
+
 /** Sidebar navigation with pinned favourites on top (spec 23 §2). */
 export function NavMain({ items }: { items: NavEntry[] }) {
     const __ = useTrans();
@@ -92,12 +100,18 @@ export function NavMain({ items }: { items: NavEntry[] }) {
                     onToggle={toggle}
                 />
             )}
-            <NavList
-                label={__('Navigation')}
-                items={items}
-                favourites={favourites}
-                onToggle={toggle}
-            />
+            {NAV_GROUPS.map((group) => {
+                const entries = items.filter((i) => i.group === group);
+                return entries.length === 0 ? null : (
+                    <NavList
+                        key={group}
+                        label={__(groupLabels[group])}
+                        items={entries}
+                        favourites={favourites}
+                        onToggle={toggle}
+                    />
+                );
+            })}
         </>
     );
 }

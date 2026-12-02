@@ -44,8 +44,13 @@ import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
 import { index as workspaceSettingsIndex } from '@/routes/workspace-settings';
 
+/** Sidebar section an entry belongs to; sections render in this order. */
+export const NAV_GROUPS = ['workspace', 'messaging', 'admin'] as const;
+export type NavGroup = (typeof NAV_GROUPS)[number];
+
 export type NavEntry = {
     key: string;
+    group: NavGroup;
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon: LucideIcon;
@@ -65,6 +70,7 @@ export function useNavigation(): NavEntry[] {
     const entries: (NavEntry | false)[] = [
         {
             key: 'dashboard',
+            group: 'workspace',
             title: __('Dashboard'),
             href: dashboard(),
             icon: LayoutGrid,
@@ -72,6 +78,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('appointments.manage') && {
             key: 'today',
+            group: 'workspace',
             title: __('Today'),
             href: appointmentsToday(),
             icon: ClipboardList,
@@ -79,6 +86,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('appointments.manage') && {
             key: 'calendar',
+            group: 'workspace',
             title: __('Calendar'),
             href: appointmentsCalendar(),
             icon: CalendarDays,
@@ -86,6 +94,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('records.view') && {
             key: 'people',
+            group: 'workspace',
             title: term('person', true),
             href: peopleIndex(),
             icon: Contact,
@@ -93,6 +102,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('records.view') && {
             key: 'orders',
+            group: 'workspace',
             title: term('order', true),
             href: ordersIndex(),
             icon: Glasses,
@@ -100,6 +110,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('users.manage') && {
             key: 'users',
+            group: 'admin',
             title: __('Users'),
             href: usersIndex(),
             icon: Users,
@@ -107,6 +118,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('roles.manage') && {
             key: 'roles',
+            group: 'admin',
             title: __('Roles'),
             href: rolesIndex(),
             icon: ShieldCheck,
@@ -114,6 +126,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('settings.manage') && {
             key: 'branches',
+            group: 'admin',
             title: __('Branches'),
             href: branchesIndex(),
             icon: Building2,
@@ -121,6 +134,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('messages.send') && {
             key: 'send',
+            group: 'messaging',
             title: __('Send SMS'),
             href: sendCreate(),
             icon: Send,
@@ -128,6 +142,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('messages.view_log') && {
             key: 'outbox',
+            group: 'messaging',
             title: __('Message log'),
             href: outboxIndex(),
             icon: Inbox,
@@ -135,6 +150,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('workflows.view') && {
             key: 'reminders',
+            group: 'messaging',
             title: __('Reminders'),
             href: remindersIndex(),
             icon: Bell,
@@ -142,36 +158,42 @@ export function useNavigation(): NavEntry[] {
         },
         can('recurring.manage') && {
             key: 'recurring',
+            group: 'messaging',
             title: __('Recurring messages'),
             href: recurringIndex(),
             icon: Repeat,
         },
         can('templates.manage') && {
             key: 'templates',
+            group: 'messaging',
             title: __('SMS templates'),
             href: templatesIndex(),
             icon: FileText,
         },
         can('providers.manage') && {
             key: 'providers',
+            group: 'messaging',
             title: __('SMS providers'),
             href: providersIndex(),
             icon: RadioTower,
         },
         can('settings.manage') && {
             key: 'appointment-types',
+            group: 'admin',
             title: __(':term types', { term: term('appointment') }),
             href: appointmentTypesIndex(),
             icon: Tags,
         },
         can('settings.manage') && {
             key: 'domains',
+            group: 'admin',
             title: __('Domains'),
             href: domainsIndex(),
             icon: Globe,
         },
         {
             key: 'settings',
+            group: 'admin',
             title: __('Settings'),
             href: workspaceSettingsIndex(),
             icon: Settings,
@@ -179,6 +201,7 @@ export function useNavigation(): NavEntry[] {
         },
         can('audit.view') && {
             key: 'audit',
+            group: 'admin',
             title: __('Audit log'),
             href: auditIndex(),
             icon: History,

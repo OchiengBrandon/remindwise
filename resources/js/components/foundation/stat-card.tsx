@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -39,6 +40,13 @@ export function Sparkline({ values, className }: { values: number[]; className?:
     );
 }
 
+const tones = {
+    primary: 'bg-primary/10 text-primary',
+    success: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+    info: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
+} as const;
+
 /**
  * KPI tile: value, label, delta vs previous period (semantic: `higherIsBetter` decides green/red),
  * sparkline and loading skeleton (spec 23 §1).
@@ -51,6 +59,8 @@ export function StatCard({
     sparkline,
     loading = false,
     hint,
+    icon: Icon_,
+    tone = 'primary',
 }: {
     label: string;
     value: React.ReactNode;
@@ -59,12 +69,15 @@ export function StatCard({
     sparkline?: number[];
     loading?: boolean;
     hint?: string;
+    /** Optional icon chip in the tile corner. */
+    icon?: LucideIcon;
+    tone?: keyof typeof tones;
 }) {
     const __ = useTrans();
 
     if (loading) {
         return (
-            <div className="grid gap-2 rounded-lg border p-4" aria-busy>
+            <div className="grid gap-2 rounded-xl border bg-card p-5 shadow-xs" aria-busy>
                 <Skeleton className="h-3 w-24" />
                 <Skeleton className="h-7 w-20" />
                 <Skeleton className="h-3 w-16" />
@@ -77,10 +90,25 @@ export function StatCard({
     const Icon = direction > 0 ? ArrowUpRight : direction < 0 ? ArrowDownRight : Minus;
 
     return (
-        <div className="grid gap-1 rounded-lg border bg-card p-4" title={hint}>
-            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <div
+            className="group grid h-full gap-1 rounded-xl border bg-card p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+            title={hint}
+        >
+            <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-medium text-muted-foreground">{label}</p>
+                {Icon_ && (
+                    <span
+                        className={cn(
+                            'flex size-9 shrink-0 items-center justify-center rounded-lg',
+                            tones[tone],
+                        )}
+                    >
+                        <Icon_ className="size-[18px]" aria-hidden />
+                    </span>
+                )}
+            </div>
             <div className="flex items-end justify-between gap-2">
-                <p className="text-2xl font-semibold tabular-nums">{value}</p>
+                <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
                 {sparkline && <Sparkline values={sparkline} />}
             </div>
             {delta !== undefined && delta !== null && (
@@ -102,6 +130,7 @@ export function StatCard({
                     </span>
                 </p>
             )}
+            {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
         </div>
     );
 }

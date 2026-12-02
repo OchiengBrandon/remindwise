@@ -920,5 +920,7 @@
     "Forgot your password?": "Forgot your password?",
     "Remember me": "Remember me",
     "Welcome back": "Welcome back",
-    "Sign in to continue to your workspace.": "Sign in to continue to your workspace."
+    "Sign in to continue to your workspace.": "Sign in to continue to your workspace.",
+    "Messaging": "Messaging",
+    "Administration": "Administration"
 }
