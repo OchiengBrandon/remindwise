@@ -27,5 +27,6 @@
     "Cancel": "Cancel",
     "Session ended.": "Session ended.",
     "Use “Log out” to end the current session.": "Use “Log out” to end the current session.",
-    "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.": "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions."
+    "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.": "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.",
+    "Your role requires two-factor authentication. Please enable it to continue.": "Your role requires two-factor authentication. Please enable it to continue."
 }

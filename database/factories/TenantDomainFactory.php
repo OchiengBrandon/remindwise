@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Models\TenantDomain;
+use Database\Factories\Concerns\ResolvesTenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,12 +13,14 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class TenantDomainFactory extends Factory
 {
+    use ResolvesTenant;
+
     protected $model = TenantDomain::class;
 
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
+            'tenant_id' => $this->currentTenantOrNew(),
             'domain' => 'book.'.fake()->unique()->domainWord().'.co.ke',
             'is_primary' => false,
         ];

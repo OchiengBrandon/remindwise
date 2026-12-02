@@ -27,5 +27,6 @@
     "Cancel": "Ghairi",
     "Session ended.": "Kipindi kimemalizika.",
     "Use “Log out” to end the current session.": "Tumia “Toka” kumaliza kipindi cha sasa.",
-    "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.": "{0} Hakukuwa na vipindi vingine vinavyotumika.|{1} Umetoka kwenye kipindi :count kingine.|[2,*] Umetoka kwenye vipindi :count vingine."
+    "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.": "{0} Hakukuwa na vipindi vingine vinavyotumika.|{1} Umetoka kwenye kipindi :count kingine.|[2,*] Umetoka kwenye vipindi :count vingine.",
+    "Your role requires two-factor authentication. Please enable it to continue.": "Jukumu lako linahitaji uthibitishaji wa hatua mbili. Tafadhali uwezeshe ili kuendelea."
 }

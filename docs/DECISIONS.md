@@ -67,3 +67,9 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 ### D-016 · Security policy through a SecuritySettings contract; sessions always in the database
 - **Decision:** Password rules (`Password::defaults()`), login and 2FA throttles, and the session lifetime read `SecuritySettings` (config fallback now; Settings-backed from M02-T09). Sessions use the `database` driver in both runtime modes so the "Browser sessions" list, per-session revoke and "log out other devices" (password-confirmed) always work.
 - Per-role 2FA enforcement (`security.require_2fa_roles`) is implemented with roles in M01-T12.
+
+### D-017 · Permissions: code registry + spatie teams (team = tenant)
+- **Decision:** `PermissionRegistry` (singleton) collects capabilities from module providers (`CorePermissions` first). `remindwise:permissions-sync` upserts `permissions` and `permission_labels` (en/sw, operator-customisable — customised labels are never overwritten) and deletes permissions no longer registered. spatie/laravel-permission runs in teams mode with `tenant_id` as the team key (ULID columns); `CurrentTenant` changes call `setPermissionsTeamId()`. `Role` extends spatie's model with `BelongsToTenant`, `description`, `pack_key`, `is_locked`.
+- Workspace owners (`tenant_user.is_owner`) pass every gate inside their tenant via `Gate::before`.
+- `tenant.2fa` middleware enforces `security.require_2fa_roles`.
+- Tenant-owned factories default `tenant_id` to the active tenant (`ResolvesTenant`).

@@ -6,8 +6,8 @@ namespace Database\Factories;
 
 use App\Domain\Identity\Enums\MembershipStatus;
 use App\Domain\Identity\Models\Membership;
-use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
+use Database\Factories\Concerns\ResolvesTenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -15,12 +15,14 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class MembershipFactory extends Factory
 {
+    use ResolvesTenant;
+
     protected $model = Membership::class;
 
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
+            'tenant_id' => $this->currentTenantOrNew(),
             'user_id' => User::factory(),
             'is_owner' => false,
             'title' => fake()->randomElement([null, 'Front desk', 'Clinic manager', 'Technician']),

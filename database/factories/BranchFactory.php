@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Domain\Tenancy\Models\Branch;
-use App\Domain\Tenancy\Models\Tenant;
+use Database\Factories\Concerns\ResolvesTenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
  */
 class BranchFactory extends Factory
 {
+    use ResolvesTenant;
+
     protected $model = Branch::class;
 
     public function definition(): array
@@ -27,7 +29,7 @@ class BranchFactory extends Factory
         ]);
 
         return [
-            'tenant_id' => Tenant::factory(),
+            'tenant_id' => $this->currentTenantOrNew(),
             'code' => Str::upper(Str::substr(Str::slug($place[0], ''), 0, 3)).fake()->unique()->numberBetween(10, 999),
             'name' => $place[0],
             'phone' => '+2547'.fake()->numerify('########'),
