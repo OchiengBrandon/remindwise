@@ -1,5 +1,7 @@
 import type { Auth } from '@/types/auth';
+import type { Translations } from '@/lib/i18n';
 import type { RuntimeInfo } from '@/types/runtime';
+import type { CurrentTenant, WorkspaceSummary } from '@/types/tenancy';
 
 declare module 'react' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- must match React's generic signature for declaration merging
@@ -15,6 +17,10 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             runtime: RuntimeInfo;
+            locale: string;
+            translations: Translations;
+            tenant: CurrentTenant | null;
+            workspaces: WorkspaceSummary[];
             [key: string]: unknown;
         };
     }

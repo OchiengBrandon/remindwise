@@ -50,3 +50,16 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 ### D-012 · Tenant context in jobs and logs via Laravel Context
 - **Decision:** `CurrentTenant` change listeners write `tenant_id` into Laravel's `Context`; `AssignCorrelationId` (global middleware) writes `correlation_id` (from a valid `X-Request-Id` or a new ULID) and echoes the header. Context is serialised into every queued job payload automatically, and `TenantAware` job middleware (applied by the `TenantQueuedJob` base class) restores the tenant before `handle()`; jobs for deleted tenants fail with `TenantContextLost`. Logs default to the `structured` daily JSON channel, which includes the Context.
 - **Gotcha:** dispatch inside `CurrentTenant::runAs()` with `Bus::dispatch()`/`dispatch_sync()` or as a statement — a returned `PendingDispatch` pushes on destruct, after the context was restored.
+
+### D-013 · Users are global, memberships are tenant data
+- **Decision:** `users` (ULID) are global accounts; `tenant_user` rows are the `Membership` model (tenant-owned, `BelongsToTenant`) holding status, owner flag, title and branch restriction (`branch_ids = null` = all). Tenant routes run `web, auth, tenant, tenant.member`; `ResolveTenant` is prioritised before `SubstituteBindings` so bound models are tenant-scoped. `EnsureTenantMember` 403s non-members, logs out disabled users, and records `last_active_at` (at most every `activity_touch_minutes`) and `users.last_tenant_id`.
+- After sign-in Fortify redirects to `/workspaces`, which opens the last workspace (or the only one) or shows the chooser; `?choose=1` always shows it.
+- On global pages (profile, security) the user's last workspace is shared as `tenant` with `in_context = false`, so navigation keeps working.
+- Wayfinder's `{tenant}` default is synced from the `tenant` prop (`setUrlDefaults`); client-built URLs use the canonical `/t/{slug}` form, which works on custom domains and subdomains too.
+
+### D-014 · No self-service account deletion
+- **Context:** The starter kit lets users delete their own account. Users belong to tenants (data controllers); deleting an owner would orphan a workspace, and erasure is a privacy-centre workflow (spec 17).
+- **Decision:** Removed the profile "delete account" action. Admins disable memberships/users; data-subject erasure is handled by the privacy centre (M16).
+
+### D-015 · UI chrome i18n via lang/*.json shared to React
+- **Decision:** `lang/en.json` + `lang/sw.json` are shared as the `translations` prop; `useTrans()` returns `__()` for components. A unit test keeps both files' keys identical. Domain words never go through this (terminology, M03).

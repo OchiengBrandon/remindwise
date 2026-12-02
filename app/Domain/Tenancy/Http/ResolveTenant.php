@@ -51,4 +51,10 @@ final readonly class ResolveTenant
 
         return $next($request);
     }
+
+    /** Never leak a tenant context into the next request handled by the same process. */
+    public function terminate(): void
+    {
+        $this->current->forget();
+    }
 }

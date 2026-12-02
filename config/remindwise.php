@@ -36,6 +36,9 @@ return [
         ],
     ],
 
+    // How often (minutes) membership last_active_at is refreshed — avoids a write per request.
+    'activity_touch_minutes' => 5,
+
     // Chrome binary for Browsershot (vps PDFs) — infra path, e.g. $CHROME_PATH in cloud sessions.
     'chrome_path' => env('CHROME_PATH'),
 ];

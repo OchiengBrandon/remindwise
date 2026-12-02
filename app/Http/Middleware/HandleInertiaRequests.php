@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\Support\CurrentTenant;
+use App\Models\User;
 use App\Support\Runtime\RuntimeMode;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,8 +48,74 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'locale' => app()->getLocale(),
+            'translations' => fn (): array => $this->translations(app()->getLocale()),
             'runtime' => $this->runtime(...),
+            'tenant' => fn (): ?array => $this->tenant($request),
+            'workspaces' => fn (): array => $this->workspaces($request),
         ];
+    }
+
+    /**
+     * UI chrome strings for the active locale (domain wording comes from the database).
+     *
+     * @return array<string, string>
+     */
+    private function translations(string $locale): array
+    {
+        $path = lang_path($locale.'.json');
+
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+
+        return is_array($decoded) ? array_filter($decoded, is_string(...)) : [];
+    }
+
+    /**
+     * The active workspace. On global pages (profile, security) the user's last workspace is
+     * shared for navigation only (`in_context = false`).
+     *
+     * @return array{id: string, slug: string, name: string, timezone: string, in_context: bool}|null
+     */
+    private function tenant(Request $request): ?array
+    {
+        $tenant = resolve(CurrentTenant::class)->get();
+        $inContext = $tenant !== null;
+        $user = $request->user();
+
+        if ($tenant === null && $user instanceof User && $user->last_tenant_id !== null) {
+            $tenant = $user->accessibleTenants()->firstWhere('id', $user->last_tenant_id);
+        }
+
+        return $tenant === null ? null : [
+            'id' => $tenant->id,
+            'slug' => $tenant->slug,
+            'name' => $tenant->name,
+            'timezone' => $tenant->timezone,
+            'in_context' => $inContext,
+        ];
+    }
+
+    /**
+     * Workspaces for the tenant switcher (only for signed-in users).
+     *
+     * @return array<int, array{id: string, slug: string, name: string}>
+     */
+    private function workspaces(Request $request): array
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            return [];
+        }
+
+        return $user->accessibleTenants()
+            ->map(static fn (Tenant $tenant): array => ['id' => $tenant->id, 'slug' => $tenant->slug, 'name' => $tenant->name])
+            ->values()
+            ->all();
     }
 
     /**

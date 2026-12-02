@@ -17,5 +17,5 @@ it('renders the login page', function (): void {
 
 it('redirects guests from the app root to login', function (): void {
     $this->get('/')->assertRedirect();
-    $this->get('/dashboard')->assertRedirect('/login');
+    $this->get('/workspaces')->assertRedirect('/login');
 });

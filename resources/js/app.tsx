@@ -1,10 +1,11 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { syncTenantUrlDefaults } from '@/lib/tenant-url-defaults';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -13,6 +14,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name.startsWith('auth/'):
+            case name.startsWith('workspaces/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
@@ -32,6 +34,11 @@ void createInertiaApp({
     progress: {
         color: '#4B5563',
     },
+});
+
+// Keep Wayfinder's {tenant} default pointing at the active workspace on every visit.
+router.on('navigate', (event) => {
+    syncTenantUrlDefaults(event.detail.page.props.tenant);
 });
 
 // This will set light / dark mode on load...

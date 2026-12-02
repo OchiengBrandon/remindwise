@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Domain\Identity\Enums\UserStatus;
+use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -29,13 +31,30 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'phone' => '+2547'.fake()->numerify('########'),
             'email_verified_at' => now(),
+            'status' => UserStatus::Active,
+            'locale' => null,
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function disabled(): static
+    {
+        return $this->state(fn (): array => ['status' => UserStatus::Disabled]);
+    }
+
+    /** Active member of the tenant (created if not given). */
+    public function memberOf(?Tenant $tenant = null, bool $owner = false): static
+    {
+        return $this->afterCreating(function (User $user) use ($tenant, $owner): void {
+            $membership = MembershipFactory::new()->for($user)->state(['is_owner' => $owner]);
+            ($tenant instanceof Tenant ? $membership->for($tenant) : $membership)->create();
+        });
     }
 
     /**

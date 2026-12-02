@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Identity\Http\Middleware\EnsureTenantMember;
 use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
@@ -12,19 +13,32 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            Route::middleware(['web', 'auth', 'tenant', 'tenant.member'])
+                ->prefix(config('remindwise.tenancy.path_prefix', 't').'/{tenant}')
+                ->group(base_path('routes/tenant.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // Custom domains / subdomains are rewritten to the canonical /t/{slug} path before routing.
         $middleware->prepend([AssignCorrelationId::class, IdentifyTenantFromHost::class]);
-        $middleware->alias(['tenant' => ResolveTenant::class]);
+        $middleware->alias([
+            'tenant' => ResolveTenant::class,
+            'tenant.member' => EnsureTenantMember::class,
+        ]);
+        // Tenant context must exist before route-model binding so bound models are tenant-scoped.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveTenant::class);
+        $middleware->appendToPriorityList(after: ResolveTenant::class, append: EnsureTenantMember::class);
 
         $middleware->web(append: [
             HandleAppearance::class,

@@ -27,7 +27,7 @@ it('shares the live transport with the frontend', function (RuntimeMode $mode, s
     app()->instance(RuntimeMode::class, $mode);
 
     $this->actingAs(User::factory()->create())
-        ->get('/dashboard')
+        ->get('/settings/profile')
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('runtime.mode', $mode->value)
             ->where('runtime.live.transport', $transport)
