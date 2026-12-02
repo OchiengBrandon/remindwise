@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 
 /**
  * Platform catalogue entry describing one configurable value (spec 02 §2). Seeded by each module,
@@ -75,6 +76,16 @@ class SettingDefinition extends Model
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A secret can never be exposed to the frontend.
+        static::saving(static function (self $definition): void {
+            if ($definition->isSecret() && $definition->is_public) {
+                throw new LogicException("Setting [{$definition->key}] is secret and cannot be public.");
+            }
+        });
     }
 
     /** @return HasMany<SettingValue, $this> */

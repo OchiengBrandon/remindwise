@@ -6,16 +6,18 @@ namespace App\Domain\Settings\Data;
 
 use App\Domain\Settings\Models\SettingDefinition;
 use App\Domain\Settings\Support\Scope;
+use App\Domain\Settings\Support\SecretValues;
 use App\Support\Time\LocalTime;
 use App\Support\Time\TimeRange;
 use App\Support\Time\WeekdaySet;
 use Carbon\CarbonInterval;
 use DateTimeInterface;
+use JsonSerializable;
 use RRule\RRule;
 use UnexpectedValueException;
 
 /** A resolved, typed setting value and where it came from (`source` null = definition default). */
-final readonly class ResolvedSetting
+final readonly class ResolvedSetting implements JsonSerializable
 {
     public function __construct(
         public SettingDefinition $definition,
@@ -94,6 +96,29 @@ final readonly class ResolvedSetting
     public function rrule(): RRule
     {
         return $this->value instanceof RRule ? $this->value : throw $this->wrong('rrule');
+    }
+
+    /**
+     * Safe form for props, API and logs: secrets are masked.
+     *
+     * @return array{key: string, value: mixed, source: string|null, secret: bool}
+     */
+    public function jsonSerialize(): array
+    {
+        $secret = $this->definition->isSecret();
+
+        return [
+            'key' => $this->definition->key,
+            'value' => $secret ? SecretValues::mask($this->value) : $this->value,
+            'source' => $this->source?->type->value,
+            'secret' => $secret,
+        ];
+    }
+
+    /** Debug dumps never print the secret. */
+    public function __debugInfo(): array
+    {
+        return $this->jsonSerialize();
     }
 
     private function wrong(string $wanted): UnexpectedValueException

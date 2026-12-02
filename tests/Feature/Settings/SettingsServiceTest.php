@@ -189,3 +189,11 @@ it('offers typed accessors that refuse the wrong type', function (): void {
     expect(Settings::platform()->get('demo.number')->int())->toBe(5)
         ->and(fn () => Settings::platform()->get('demo.number')->string())->toThrow(UnexpectedValueException::class);
 });
+
+it('treats JSON objects with reordered keys as unchanged', function (): void {
+    defineSetting('demo.json', SettingType::Json, null);
+    Settings::set('demo.json', ['b' => 1, 'a' => ['y' => 2, 'x' => 1]], Scope::platform());
+    Settings::set('demo.json', ['a' => ['x' => 1, 'y' => 2], 'b' => 1], Scope::platform());
+
+    expect(SettingValueHistory::query()->count())->toBe(1);
+});

@@ -17,6 +17,7 @@ use App\Domain\Settings\Exceptions\ScopeNotAllowed;
 use App\Domain\Settings\Models\SettingDefinition;
 use App\Domain\Settings\Models\SettingValueHistory;
 use App\Domain\Settings\Support\Scope;
+use App\Domain\Settings\Support\SecretValues;
 use App\Domain\Settings\Support\SettingCaster;
 use App\Domain\Settings\Support\SettingValidator;
 use App\Domain\Tenancy\Models\Branch;
@@ -49,6 +50,7 @@ final class SettingsService
         private readonly SettingValidator $validator,
         private readonly CurrentTenant $tenant,
         private readonly Clock $clock,
+        private readonly SecretValues $secrets,
     ) {}
 
     public function for(Tenant|string|null $tenant = null, Branch|string|null $branch = null, User|string|null $user = null): ScopedSettings
@@ -65,7 +67,7 @@ final class SettingsService
         }
         $chain[] = Scope::platform();
 
-        return new ScopedSettings($this->store, $this->caster, $chain);
+        return new ScopedSettings($this->store, $this->caster, $this->secrets, $chain);
     }
 
     /** Platform-level view (platform value or default), e.g. for the product name. */
@@ -128,14 +130,18 @@ final class SettingsService
         $this->validator->validate($definition, $value);
         $raw = $this->caster->normalise($definition, $value);
         $before = $this->store->values($scope);
+        $exists = array_key_exists($key, $before);
+        $old = $exists ? $this->plain($definition, $before[$key]) : null;
 
-        if (array_key_exists($key, $before) && $before[$key] === $raw) {
+        if ($exists && $this->same($old, $raw)) {
             return;
         }
 
-        DB::transaction(function () use ($definition, $scope, $raw, $before, $reason): void {
-            $this->store->put($definition->key, $scope, $raw, $this->actorId());
-            $this->record($definition, $scope, $before[$definition->key] ?? null, $raw, $reason, 'setting_changed');
+        $stored = $definition->isSecret() ? $this->secrets->encrypt($raw) : $raw;
+
+        DB::transaction(function () use ($definition, $scope, $stored, $old, $raw, $reason): void {
+            $this->store->put($definition->key, $scope, $stored, $this->actorId());
+            $this->record($definition, $scope, $old, $raw, $reason, 'setting_changed');
         });
         $this->current = null;
     }
@@ -150,9 +156,11 @@ final class SettingsService
             return;
         }
 
-        DB::transaction(function () use ($definition, $scope, $before, $reason): void {
+        $old = $this->plain($definition, $before[$key]);
+
+        DB::transaction(function () use ($definition, $scope, $old, $reason): void {
             $this->store->forget($definition->key, $scope);
-            $this->record($definition, $scope, $before[$definition->key], null, $reason, 'setting_reset');
+            $this->record($definition, $scope, $old, null, $reason, 'setting_reset');
         });
         $this->current = null;
     }
@@ -163,9 +171,37 @@ final class SettingsService
         $this->current = null;
     }
 
+    /** Equality that ignores JSON object key order (databases may reorder keys). */
+    private function same(mixed $a, mixed $b): bool
+    {
+        $canon = static function (mixed $v) use (&$canon): mixed {
+            if (! is_array($v)) {
+                return $v;
+            }
+            if (! array_is_list($v)) {
+                ksort($v);
+            }
+
+            return array_map($canon, $v);
+        };
+
+        return $canon($a) === $canon($b);
+    }
+
+    /** Stored value in plain form (decrypted for secrets). */
+    private function plain(SettingDefinition $definition, mixed $stored): mixed
+    {
+        return $definition->isSecret() ? $this->secrets->decrypt($stored, $definition->key) : $stored;
+    }
+
     private function record(SettingDefinition $definition, Scope $scope, mixed $old, mixed $new, ?string $reason, string $event): void
     {
         [$actorType, $actorId] = $this->actor();
+
+        if ($definition->isSecret()) {
+            $old = SecretValues::mask($old);
+            $new = SecretValues::mask($new);
+        }
 
         SettingValueHistory::query()->create([
             'definition_key' => $definition->key,

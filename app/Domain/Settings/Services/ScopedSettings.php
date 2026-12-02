@@ -9,10 +9,11 @@ use App\Domain\Settings\Data\ResolvedSetting;
 use App\Domain\Settings\Exceptions\UnknownSetting;
 use App\Domain\Settings\Models\SettingDefinition;
 use App\Domain\Settings\Support\Scope;
+use App\Domain\Settings\Support\SecretValues;
 use App\Domain\Settings\Support\SettingCaster;
 
 /**
- * Settings as seen from one context: user → branch → tenant → platform → definition default
+ * Settings as seen from one context (secrets decrypted only inside `get()`): user → branch → tenant → platform → definition default
  * (spec 02 §1). Scope values are loaded once per scope and reused for every key.
  */
 final class ScopedSettings
@@ -24,6 +25,7 @@ final class ScopedSettings
     public function __construct(
         private readonly SettingStore $store,
         private readonly SettingCaster $caster,
+        private readonly SecretValues $secrets,
         private readonly array $chain,
     ) {}
 
@@ -43,7 +45,9 @@ final class ScopedSettings
             }
             $values = $this->valuesAt($scope);
             if (array_key_exists($key, $values)) {
-                return new ResolvedSetting($definition, $this->caster->cast($definition, $values[$key]), $scope);
+                $raw = $definition->isSecret() ? $this->secrets->decrypt($values[$key], $key) : $values[$key];
+
+                return new ResolvedSetting($definition, $this->caster->cast($definition, $raw), $scope);
             }
         }
 
@@ -72,10 +76,15 @@ final class ScopedSettings
             $present = array_key_exists($key, $values);
             $winner = $present && ! $won;
             $won = $won || $present;
-            $rows[] = ['scope' => $scope->type->value, 'scope_id' => $scope->id, 'allowed' => $allowed, 'present' => $present, 'value' => $present ? $values[$key] : null, 'winner' => $winner];
+            $value = $present ? $values[$key] : null;
+            if ($present && $definition->isSecret()) {
+                $value = SecretValues::mask($this->secrets->decrypt($value, $key));
+            }
+            $rows[] = ['scope' => $scope->type->value, 'scope_id' => $scope->id, 'allowed' => $allowed, 'present' => $present, 'value' => $value, 'winner' => $winner];
         }
 
-        $rows[] = ['scope' => 'default', 'scope_id' => null, 'allowed' => true, 'present' => true, 'value' => $definition->default_value, 'winner' => ! $won];
+        $default = $definition->isSecret() ? SecretValues::mask($definition->default_value) : $definition->default_value;
+        $rows[] = ['scope' => 'default', 'scope_id' => null, 'allowed' => true, 'present' => true, 'value' => $default, 'winner' => ! $won];
 
         return $rows;
     }
