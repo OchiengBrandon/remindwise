@@ -106,11 +106,11 @@ function Remote([string]$command, [switch]$Tty) {
 $FtpHost = if ($Cfg.ftp_host) { $Cfg.ftp_host } else { $Cfg.host }
 $FtpPort = if ($Cfg.ftp_port) { $Cfg.ftp_port } else { 21 }
 $FtpUser = if ($Cfg.ftp_user) { $Cfg.ftp_user } else { $Cfg.user }
-$FtpTls = switch ("$($Cfg.ftp_tls)".ToLower()) {
-    'none' { @() }
-    'insecure' { @('--ssl-reqd', '--insecure') }
-    default { @('--ssl-reqd') }
-}
+$FtpTls = @(switch ("$($Cfg.ftp_tls)".ToLower()) {
+    'none' { }
+    'insecure' { '--ssl-reqd'; '--insecure' }
+    default { '--ssl-reqd' }
+})
 $script:CurlConfig = $null
 function FtpLogin {
     if ($script:CurlConfig) { return }
