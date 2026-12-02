@@ -121,3 +121,8 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-028 · Milestones stack while CI is blocked
 - **Decision:** The process merges a milestone only after CI is green. While GitHub Actions cannot start jobs (account billing lock), finished milestones stay open as PRs and the next milestone branches from the previous milestone branch (`m02-settings` from `m01-foundation`, …). Once CI runs, the PRs are merged in order with `--no-ff`, tagged `v0.<nn>.0` and released; later PRs then rebase onto `main` automatically because they contain the earlier history.
+
+### D-029 · Settings storage shape
+- **Decision:** `setting_values.scope_id` is a non-null string with `''` for the platform scope (spec says NULL): a NULL would let duplicate platform rows past the `(definition_key, scope_type, scope_id)` unique index on MySQL, MariaDB and PostgreSQL. `Scope` hides the sentinel (`Scope::platform()->id === null`).
+- Values carry no `tenant_id`: one table serves platform, tenant, branch and user scopes, and the tenant global scope would hide platform rows. Rows are reached only through the Settings service by explicit `Scope`; tenant isolation is enforced there (a tenant/branch/user scope is only ever built from the current context) and tested in M02-T10.
+- History keeps who changed a value as `changed_by_type` (`user` | `platform_user` | `system`) + id, because operators and workspace users live in different tables. History rows are append-only at model level.

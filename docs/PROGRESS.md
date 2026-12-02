@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M02 — Settings & flags (branch `m02-settings`, stacked on `m01-foundation`, see D-028)
-- **Last completed task:** M01 complete — review `docs/reviews/M01-review.md`, changelog v0.1.0; PR https://github.com/OchiengBrandon/remindwise/pull/1 awaiting CI
-- **Next step:** M02-T01 — setting_definitions / setting_values / setting_history migrations + models (spec 02)
+- **Last completed task:** M02-T01
+- **Next step:** M02-T02 — SettingsService resolution chain (user → branch → tenant → platform → default) with typed casters, set/reset/explain, validation from definition type/options
 
 ## Needs human
 - **Merge M01 once CI runs:** after the billing lock is lifted and CI on PR #1 is green, merge `m01-foundation` → `main` (`--no-ff`), tag `v0.1.0` and publish the release (notes in `docs/CHANGELOG.md`). Later milestone PRs stack on it (D-028).
@@ -59,7 +59,7 @@
 - [x] T24 `test(deploy): cPanel-like Docker test env job (no Redis/Node/Supervisor) deploying the artefact`
 
 ## M02 — Settings & flags (`m02-settings`) · spec 02
-- [ ] T01 `feat(settings): setting_definitions/values/history migrations + models`
+- [x] T01 `feat(settings): setting_definitions/values/history migrations + models`
 - [ ] T02 `feat(settings): SettingsService resolution chain with typed casters`
 - [ ] T03 `feat(settings): cache strategy per runtime mode with bust on write`
 - [ ] T04 `feat(settings): secret handling (encrypt, mask, never serialise)`
