@@ -13,7 +13,12 @@ use App\Domain\Ops\Checks\StorageCheck;
 use App\Domain\Ops\Contracts\OpsSettings;
 use App\Domain\Ops\Support\ConfigOpsSettings;
 use App\Domain\Ops\Support\HealthReport;
+use App\Domain\Platform\Enums\PlatformAbility;
+use App\Domain\Platform\Models\PlatformUser;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Horizon\Horizon;
 
 class OpsServiceProvider extends ServiceProvider
 {
@@ -30,5 +35,15 @@ class OpsServiceProvider extends ServiceProvider
             FailedJobsCheck::class,
             StorageCheck::class,
         ], HealthReport::TAG);
+    }
+
+    public function boot(): void
+    {
+        // Horizon (vps) is an operator tool: same access rule as System Health, in every environment.
+        Horizon::auth(static function (Request $request): bool {
+            $operator = Auth::guard('platform')->user();
+
+            return $operator instanceof PlatformUser && $operator->isActive() && $operator->allows(PlatformAbility::ViewHealth);
+        });
     }
 }
