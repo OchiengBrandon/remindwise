@@ -868,5 +868,21 @@
     "trigger.appointment.completed": "After the visit",
     "trigger.order.ready": "When the :order is ready",
     "trigger.person.recall_due": "When a recall is due",
-    "trigger.person.birthday": "On their birthday"
+    "trigger.person.birthday": "On their birthday",
+    "Recurring messages": "Recurring messages",
+    "Messages that go out on a schedule to a group, e.g. a monthly recall nudge.": "Messages that go out on a schedule to a group, e.g. a monthly recall nudge.",
+    "New schedule": "New schedule",
+    "No recurring messages": "No recurring messages",
+    "Next: :when": "Next: :when",
+    "Edit schedule": "Edit schedule",
+    "Repeats": "Repeats",
+    "Every day": "Every day",
+    "Weekly": "Weekly",
+    "Monthly": "Monthly",
+    "Custom (RRULE)": "Custom (RRULE)",
+    "Time": "Time",
+    "Days": "Days",
+    "Day of month": "Day of month",
+    "Next runs": "Next runs",
+    "Delete this schedule?": "Delete this schedule?"
 }

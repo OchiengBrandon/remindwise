@@ -2,6 +2,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Bell,
     Building2,
+    Repeat,
     Inbox,
     Send,
     FileText,
@@ -36,6 +37,7 @@ import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
 import { index as providersIndex } from '@/routes/providers';
+import { index as recurringIndex } from '@/routes/recurring';
 import { index as remindersIndex } from '@/routes/reminders';
 import { index as templatesIndex } from '@/routes/templates';
 import { index as rolesIndex } from '@/routes/roles';
@@ -137,6 +139,12 @@ export function useNavigation(): NavEntry[] {
             href: remindersIndex(),
             icon: Bell,
             shortcut: 'n',
+        },
+        can('recurring.manage') && {
+            key: 'recurring',
+            title: __('Recurring messages'),
+            href: recurringIndex(),
+            icon: Repeat,
         },
         can('templates.manage') && {
             key: 'templates',

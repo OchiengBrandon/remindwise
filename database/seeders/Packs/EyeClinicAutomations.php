@@ -6,6 +6,7 @@ namespace Database\Seeders\Packs;
 
 use App\Domain\Messaging\Models\RecurringSchedule;
 use App\Domain\Messaging\Models\ReminderRule;
+use App\Domain\Messaging\Support\RecurringRunner;
 
 /**
  * Eye clinic reminders and recurring sends (spec 19 C11/C12) as editable rows. Offsets are minutes
@@ -36,9 +37,12 @@ final class EyeClinicAutomations
             ]);
         }
 
-        RecurringSchedule::query()->firstOrCreate(['name' => 'Overdue recalls — monthly nudge'], [
+        $schedule = RecurringSchedule::query()->firstOrCreate(['name' => 'Overdue recalls — monthly nudge'], [
             'rrule' => 'FREQ=MONTHLY;BYMONTHDAY=1', 'send_time' => '09:00', 'audience' => 'recall_overdue',
             'template_key' => 'recall_second_notice', 'category' => 'reminder', 'is_active' => true,
         ]);
+        if ($schedule->next_run_at === null) {
+            resolve(RecurringRunner::class)->schedule($schedule);
+        }
     }
 }

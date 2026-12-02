@@ -868,5 +868,21 @@
     "trigger.appointment.completed": "Baada ya ziara",
     "trigger.order.ready": ":order ikiwa tayari",
     "trigger.person.recall_due": "Wakati wa kurudi",
-    "trigger.person.birthday": "Siku ya kuzaliwa"
+    "trigger.person.birthday": "Siku ya kuzaliwa",
+    "Recurring messages": "Ujumbe unaojirudia",
+    "Messages that go out on a schedule to a group, e.g. a monthly recall nudge.": "Ujumbe unaotumwa kwa ratiba kwa kundi, kwa mfano ukumbusho wa kila mwezi wa kurudi.",
+    "New schedule": "Ratiba mpya",
+    "No recurring messages": "Hakuna ujumbe unaojirudia",
+    "Next: :when": "Ijayo: :when",
+    "Edit schedule": "Hariri ratiba",
+    "Repeats": "Inajirudia",
+    "Every day": "Kila siku",
+    "Weekly": "Kila wiki",
+    "Monthly": "Kila mwezi",
+    "Custom (RRULE)": "Maalum (RRULE)",
+    "Time": "Saa",
+    "Days": "Siku",
+    "Day of month": "Tarehe ya mwezi",
+    "Next runs": "Mizunguko ijayo",
+    "Delete this schedule?": "Futa ratiba hii?"
 }
