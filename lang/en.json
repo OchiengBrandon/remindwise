@@ -585,5 +585,7 @@
     "Last checked": "Last checked",
     "Use an ISO 8601 duration such as PT30M or P7D.": "Use an ISO 8601 duration such as PT30M or P7D.",
     "Enter a valid recurrence rule (RRULE).": "Enter a valid recurrence rule (RRULE).",
-    "Enter a valid cron expression.": "Enter a valid cron expression."
+    "Enter a valid cron expression.": "Enter a valid cron expression.",
+    "Features included": "Features included",
+    "Unknown features: :list": "Unknown features: :list"
 }

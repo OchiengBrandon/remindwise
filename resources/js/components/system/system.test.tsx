@@ -5,12 +5,13 @@ import { filtersToQuery } from '@/hooks/use-filters';
 import { useLocalDraft } from '@/hooks/use-local-draft';
 import { useSelection } from '@/hooks/use-selection';
 import { Can } from './can';
+import { FeatureGate } from './feature-gate';
 import { OfflineBanner } from './offline-banner';
 import { trickle } from './page-loader';
 import { expiryState, WARN_BEFORE_MINUTES } from './session-expiry-modal';
 
 vi.mock('@inertiajs/react', () => ({
-    usePage: () => ({ props: { translations: {}, can: ['users.view'] } }),
+    usePage: () => ({ props: { translations: {}, can: ['users.view'], features: ['workflows'] } }),
     router: { on: () => () => undefined, get: vi.fn(), visit: vi.fn(), reload: vi.fn() },
 }));
 
@@ -124,5 +125,25 @@ describe('Can', () => {
             </>,
         );
         expect(container.textContent).toBe('visiblehidden');
+    });
+});
+
+describe('FeatureGate', () => {
+    it('needs the feature on and the permission held', () => {
+        const { container } = render(
+            <>
+                <FeatureGate feature="workflows">a</FeatureGate>
+                <FeatureGate feature="campaigns" fallback="b">
+                    x
+                </FeatureGate>
+                <FeatureGate feature="workflows" permission="users.view">
+                    c
+                </FeatureGate>
+                <FeatureGate feature="workflows" permission="roles.manage" fallback="d">
+                    y
+                </FeatureGate>
+            </>,
+        );
+        expect(container.textContent).toBe('abcd');
     });
 });

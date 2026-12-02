@@ -14,6 +14,7 @@ use App\Domain\Settings\Data\ResolvedSetting;
 use App\Domain\Settings\Enums\SettingScope;
 use App\Domain\Settings\Enums\SettingType;
 use App\Domain\Settings\Exceptions\ScopeNotAllowed;
+use App\Domain\Settings\Features\SettingsFeatureDriver;
 use App\Domain\Settings\Models\SettingDefinition;
 use App\Domain\Settings\Models\SettingValueHistory;
 use App\Domain\Settings\Support\Scope;
@@ -28,6 +29,7 @@ use App\Support\Clock\Clock;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Laravel\Pennant\Feature;
 
 /**
  * The single source of configurable values (spec 02 §3).
@@ -143,7 +145,7 @@ final class SettingsService
             $this->store->put($definition->key, $scope, $stored, $this->actorId());
             $this->record($definition, $scope, $old, $raw, $reason, 'setting_changed');
         });
-        $this->current = null;
+        $this->afterWrite($definition);
     }
 
     /** Removes the value at one scope so the next level up applies again. */
@@ -162,7 +164,17 @@ final class SettingsService
             $this->store->forget($definition->key, $scope);
             $this->record($definition, $scope, $old, null, $reason, 'setting_reset');
         });
+        $this->afterWrite($definition);
+    }
+
+    private function afterWrite(SettingDefinition $definition): void
+    {
         $this->current = null;
+
+        // Pennant memoises flags per request; a flag change must show immediately.
+        if (str_starts_with($definition->key, SettingsFeatureDriver::PREFIX)) {
+            Feature::flushCache();
+        }
     }
 
     /** Forget the per-request context (after a branch switch, sign-in, or in long-running workers). */

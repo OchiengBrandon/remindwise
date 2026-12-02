@@ -18,6 +18,7 @@ use App\Support\Runtime\RuntimeMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Middleware;
+use Laravel\Pennant\Feature;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -65,6 +66,8 @@ class HandleInertiaRequests extends Middleware
             'operator' => $this->operator(...),
             'impersonation' => $this->impersonation(...),
             'locales' => config()->array('remindwise.locales'),
+            // Active feature flags for the workspace (spec 02 §4); menus and widgets hide the rest.
+            'features' => $this->features(...),
             // Set per request from security.session_lifetime (ApplySessionLifetime); null for guests.
             'session_lifetime_minutes' => fn (): ?int => Auth::guard('web')->check() || Auth::guard('platform')->check()
                 ? config()->integer('session.lifetime')
@@ -146,6 +149,19 @@ class HandleInertiaRequests extends Middleware
             'current' => is_string($selected) && collect($options)->contains('id', $selected) ? $selected : null,
             'options' => $options,
         ];
+    }
+
+    /** @return list<string> */
+    private function features(): array
+    {
+        $tenant = resolve(CurrentTenant::class)->get();
+        if ($tenant === null) {
+            return [];
+        }
+
+        $scope = Feature::for($tenant);
+
+        return array_values(array_filter(Feature::defined(), $scope->active(...)));
     }
 
     private function unreadNotifications(Request $request): int
