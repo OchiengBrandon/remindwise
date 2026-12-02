@@ -105,3 +105,7 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 - `/health` returns the JSON report (503 if any check fails) to signed-in operators with `platform.health.view` **or** to a bearer token (`ops.health_token`, falling back to the `DEPLOY_HOOK_TOKEN` bootstrap secret so the cPanel deploy pipeline can probe it without another `.env` key). `/up` stays the bare liveness probe.
 - Failed jobs are listed from the `database-uuids` failed-jobs table (tenant read from the job's dehydrated Context) and retried/deleted through `queue:retry` / `queue:forget` / `queue:flush`, gated by a new `platform.health.manage` ability (owner, support) and audit-logged.
 - Shared mode drains the database queue from the scheduler every minute (`queue:work database --stop-when-empty --max-time --tries`, values from `OpsSettings`); vps mode snapshots Horizon metrics and prunes stale cache tags instead.
+
+### D-025 · Seeder layout
+- **Decision:** `database/seeders/Core` holds release-safe catalogue seeders (only add what is missing, never overwrite edits) run by `remindwise:seed --mode=core` on every deploy; `CoreSeeder` is the entry point each module appends to. `database/seeders/Demo/DevelopmentSeeder` creates local sign-ins only in `local`/`testing`. No default plans or prices are seeded: plans are commercial data the platform owner creates in Platform → Plans.
+- Horizon's dashboard uses the same rule as System Health (`platform.health.view`, active operator) in every environment.
