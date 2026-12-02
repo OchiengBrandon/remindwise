@@ -62,7 +62,8 @@
         "lint": [
             "pint --test",
             "rector process --dry-run --no-progress-bar",
-            "@php vendor/bin/phpstan analyse --memory-limit=2G --no-progress"
+            "@php vendor/bin/phpstan analyse --memory-limit=2G --no-progress",
+            "@php scripts/forbid-literals.php"
         ],
         "lint:fix": [
             "pint",
@@ -107,6 +108,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "abandoned": "report"
         }
     },
     "minimum-stability": "stable",
