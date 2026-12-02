@@ -51,8 +51,8 @@ foreach ($key in 'host', 'user', 'port', 'php_bin', 'remote_root', 'docroot', 'a
     if (-not $Cfg.$key -or "$($Cfg.$key)" -like '*CHANGE*') { throw "Set '$key' in $ConfigFile" }
 }
 $Target = "$($Cfg.user)@$($Cfg.host)"
-$SshArgs = @('-p', "$($Cfg.port)")
-$ScpArgs = @('-P', "$($Cfg.port)")
+$SshArgs = @('-p', "$($Cfg.port)", '-o', 'ConnectTimeout=15')
+$ScpArgs = @('-P', "$($Cfg.port)", '-o', 'ConnectTimeout=15')
 $Root = $Cfg.remote_root          # e.g. remindwise (relative to the home folder)
 $Php = $Cfg.php_bin
 
@@ -78,6 +78,11 @@ function Preflight([string]$mode) {
     $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($script))
     $a = $SshArgs + @($Target, "echo $b64 | base64 -d | PHP_BIN='$Php' APP_ROOT=~/$Root DOCROOT='$($Cfg.docroot)' MODE=$mode bash")
     & ssh @a
+    if ($LASTEXITCODE -eq 255) {
+        throw ("Cannot connect over SSH to $($Cfg.host) port $($Cfg.port). Check the port in deploy.config.json " +
+               "(test: Test-NetConnection $($Cfg.host) -Port $($Cfg.port)), that SSH is enabled for your DirectAdmin user, " +
+               "and that the host's firewall allows your IP.")
+    }
     if ($LASTEXITCODE -ne 0) { throw 'Server checks failed - fix the [FAIL] items above and run again.' }
 }
 
