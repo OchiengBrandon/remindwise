@@ -429,5 +429,12 @@
     "Dark": "Dark",
     "Language": "Language",
     "language.en": "English",
-    "language.sw": "Kiswahili"
+    "language.sw": "Kiswahili",
+    "You are offline. Changes will not be saved until the connection returns.": "You are offline. Changes will not be saved until the connection returns.",
+    "Your session has ended": "Your session has ended",
+    "Your session is about to end": "Your session is about to end",
+    "For your security you were signed out after a period of inactivity.": "For your security you were signed out after a period of inactivity.",
+    "You will be signed out soon because of inactivity.": "You will be signed out soon because of inactivity.",
+    "Sign in again": "Sign in again",
+    "Stay signed in": "Stay signed in"
 }

@@ -56,6 +56,10 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useDebounce } from '@/hooks/use-debounce';
+import { useLocalDraft } from '@/hooks/use-local-draft';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { useSelection } from '@/hooks/use-selection';
 
 const colours: Option[] = [
     { value: 'new', label: 'New', color: '#0ea5e9' },
@@ -66,6 +70,50 @@ const many: Option[] = Array.from({ length: 12 }, (_, i) => ({
     value: `opt-${i}`,
     label: `Option ${i + 1}`,
 }));
+
+const DEMO_ROWS = ['Row 1', 'Row 2', 'Row 3', 'Row 4', 'Row 5'];
+
+function SystemHooksDemo() {
+    const selection = useSelection(DEMO_ROWS);
+    const draft = useLocalDraft('gallery-note', '');
+    const [note, setNote] = useState(draft.draft);
+    const debounced = useDebounce(note, 250);
+    const wide = useMediaQuery('(min-width: 768px)');
+
+    return (
+        <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1 text-sm">
+                <p className="text-muted-foreground">
+                    Shift-click selects a range — {selection.count} selected
+                </p>
+                {DEMO_ROWS.map((row) => (
+                    <label key={row} className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={selection.isSelected(row)}
+                            onChange={() => undefined}
+                            onClick={(e) => selection.toggle(row, { range: e.shiftKey })}
+                        />
+                        {row}
+                    </label>
+                ))}
+            </div>
+            <div className="space-y-2 text-sm">
+                <TextareaField
+                    label="Autosaved draft"
+                    value={note}
+                    onChange={(e) => {
+                        setNote(e.target.value);
+                        draft.save(e.target.value);
+                    }}
+                />
+                <p className="text-muted-foreground">
+                    Debounced: {debounced || '—'} · viewport {wide ? '≥ md' : '< md'}
+                </p>
+            </div>
+        </div>
+    );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -432,6 +480,10 @@ export default function ComponentGallery() {
                             <AccordionContent>Hidden content</AccordionContent>
                         </AccordionItem>
                     </Accordion>
+                </Section>
+
+                <Section title="System hooks">
+                    <SystemHooksDemo />
                 </Section>
 
                 <Section title="Feedback and states">

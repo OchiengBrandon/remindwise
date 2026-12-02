@@ -5,14 +5,15 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T18c (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T18d — feedback & system components + hooks (PageLoader, OfflineBanner, SessionExpiryModal, FeatureGate, Can, Term, useSetting/useFeature/useTenant/useBranch, useDebounce, useInfiniteInertia, useOptimistic, useFilters, useSelection, useClipboard, useMediaQuery, useLocalDraft)
+- **Last completed task:** M01-T18d (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T19 — scheduler skeleton, `remindwise:heartbeat` command, `/health` endpoint, platform system-health screen
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
 
 ## Carried forward (depends on later modules)
 - `WalletChip` in the top bar lands with the wallet (M14-T04); sidebar/quick-create/mobile tab bar switch to DB `menus` in M03-T13 (same `NavEntry` shape).
+- Settings/flag hooks (`useSetting`, `useFeature`, `FeatureGate`) land with the Settings service and Pennant driver (M02-T05/T07); terminology (`Term`, `useTerm`) with the terminology table (M03-T02) — both read data that does not exist before those tasks.
 
 ## Environment notes (cloud sessions)
 - The egress proxy blocks GitHub zipball downloads; `scripts/composer-install.sh` falls back to git sources automatically.
@@ -42,7 +43,7 @@
 - [x] T18a `feat(ui): theme tokens from settings (OKLCH scales, dark mode), fonts, base Tailwind config`
 - [x] T18b `feat(ui): foundation components (spec 23 §1) + /dev/components gallery`
 - [x] T18c `feat(ui): layout components (spec 23 §2): AppShell, Sidebar, Topbar, CommandPalette, PageHeader, SplitView`
-- [ ] T18d `feat(ui): feedback & system components + hooks (spec 23 §7–8)`
+- [x] T18d `feat(ui): feedback & system components + hooks (spec 23 §7–8)`
 - [ ] T19 `feat(ops): scheduler skeleton, heartbeat command, /health endpoint, system health screen`
 - [ ] T20 `docs: ARCHITECTURE.md, RUNBOOK.md, DECISIONS.md, PROGRESS.md`
 - [ ] T21 `feat(ops): remindwise:doctor and remindwise:install commands`

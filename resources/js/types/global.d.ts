@@ -25,6 +25,7 @@ declare module '@inertiajs/core' {
             locales: string[];
             branches: { current: string | null; options: { id: string; name: string }[] } | null;
             notifications_unread: number;
+            session_lifetime_minutes: number | null;
             impersonation: {
                 operator: string | null;
                 user: string | null;

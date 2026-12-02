@@ -429,5 +429,12 @@
     "Dark": "Giza",
     "Language": "Lugha",
     "language.en": "Kiingereza",
-    "language.sw": "Kiswahili"
+    "language.sw": "Kiswahili",
+    "You are offline. Changes will not be saved until the connection returns.": "Uko nje ya mtandao. Mabadiliko hayatahifadhiwa hadi muunganisho urudi.",
+    "Your session has ended": "Kipindi chako kimeisha",
+    "Your session is about to end": "Kipindi chako kinakaribia kuisha",
+    "For your security you were signed out after a period of inactivity.": "Kwa usalama wako umetolewa baada ya muda bila shughuli.",
+    "You will be signed out soon because of inactivity.": "Utatolewa hivi karibuni kwa sababu ya kutokuwa na shughuli.",
+    "Sign in again": "Ingia tena",
+    "Stay signed in": "Endelea kuingia"
 }

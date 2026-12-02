@@ -1,4 +1,5 @@
 import { createInertiaApp, router } from '@inertiajs/react';
+import { PageLoader } from '@/components/system/page-loader';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -33,14 +34,14 @@ void createInertiaApp({
     withApp(app) {
         return (
             <TooltipProvider delayDuration={0}>
+                <PageLoader />
                 {app}
                 <Toaster />
             </TooltipProvider>
         );
     },
-    progress: {
-        color: '#4B5563',
-    },
+    // Replaced by <PageLoader /> (themed, delayed, prefetch-aware).
+    progress: false,
 });
 
 // Keep Wayfinder's {tenant} default pointing at the active workspace on every visit.

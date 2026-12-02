@@ -1,9 +1,11 @@
+import { OfflineBanner } from '@/components/system/offline-banner';
+import { SessionExpiryModal } from '@/components/system/session-expiry-modal';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Building, CreditCard, History, LogOut, ShieldHalf, UserCog } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { logout, profile } from '@/routes/platform';
+import { login as platformLogin, logout, profile } from '@/routes/platform';
 import { index as auditIndex } from '@/routes/platform/audit';
 import { index as operatorsIndex } from '@/routes/platform/operators';
 import { index as plansIndex } from '@/routes/platform/plans';
@@ -45,6 +47,8 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
 
     return (
         <div className="min-h-svh bg-muted/30">
+            <OfflineBanner />
+            <SessionExpiryModal loginUrl={platformLogin.url()} />
             <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
                 <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2">
                     <span className="me-2 rounded bg-foreground px-2 py-1 text-xs font-semibold tracking-wide text-background uppercase">

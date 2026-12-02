@@ -4,12 +4,16 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
+import { OfflineBanner } from '@/components/system/offline-banner';
+import { SessionExpiryModal } from '@/components/system/session-expiry-modal';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayoutProps) {
     return (
         <>
             <ImpersonationBanner />
+            <OfflineBanner />
+            <SessionExpiryModal />
             <AppShell variant="sidebar">
                 <AppSidebar />
                 <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">

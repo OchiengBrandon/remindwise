@@ -65,6 +65,10 @@ class HandleInertiaRequests extends Middleware
             'operator' => $this->operator(...),
             'impersonation' => $this->impersonation(...),
             'locales' => config()->array('remindwise.locales'),
+            // Set per request from security.session_lifetime (ApplySessionLifetime); null for guests.
+            'session_lifetime_minutes' => fn (): ?int => Auth::guard('web')->check() || Auth::guard('platform')->check()
+                ? config()->integer('session.lifetime')
+                : null,
             'branches' => $this->branches(...),
             'notifications_unread' => fn (): int => $this->unreadNotifications($request),
             'map' => fn (): array => [

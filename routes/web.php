@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Identity\Http\Controllers\AcceptInvitationController;
 use App\Domain\Identity\Http\Controllers\PreferenceController;
+use App\Domain\Identity\Http\Controllers\SessionKeepaliveController;
 use App\Domain\Identity\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,9 @@ Route::middleware(['auth:web'])->group(function (): void {
     Route::post('workspaces/{slug}/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
     Route::put('preferences/locale', [PreferenceController::class, 'locale'])->name('preferences.locale');
 });
+
+// Session keep-alive for the expiry warning: touching the session extends it for whichever guard is signed in.
+Route::get('session/keepalive', SessionKeepaliveController::class)->middleware('throttle:30,1')->name('session.keepalive');
 
 Route::get('invitations/{token}', [AcceptInvitationController::class, 'show'])->name('invitations.show');
 Route::post('invitations/{token}', [AcceptInvitationController::class, 'accept'])
