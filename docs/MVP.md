@@ -18,8 +18,8 @@ seeded rows, editable in the UI.
 | 7 | Outbox, Quick Send, bulk send with review, log, STOP opt-out, quiet hours | |
 | 8 | Reminder rules engine + Reminders screen | done |
 | 9 | Recurring schedules | done |
-| 10 | Scheduler (one cron line) + database queue worker | |
-| 11 | Dashboard | |
+| 10 | Scheduler (one cron line) + database queue worker | done |
+| 11 | Dashboard | done |
 | 12 | Demo seeder | |
 | 13 | docs/DEPLOY_CPANEL.md | |
 | 14 | Fresh migrate --seed + click-through | |
