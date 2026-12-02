@@ -33,7 +33,7 @@ jobs:
           tools: composer:v2
           coverage: none
       - name: Cache composer
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ hashFiles('composer.lock') }}
@@ -83,7 +83,7 @@ jobs:
           tools: composer:v2
           coverage: none
       - name: Cache composer
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
