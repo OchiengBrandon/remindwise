@@ -1,6 +1,7 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Building2,
+    FileText,
     RadioTower,
     Glasses,
     CalendarDays,
@@ -30,6 +31,7 @@ import { index as domainsIndex } from '@/routes/domains';
 import { index as ordersIndex } from '@/routes/orders';
 import { index as peopleIndex } from '@/routes/people';
 import { index as providersIndex } from '@/routes/providers';
+import { index as templatesIndex } from '@/routes/templates';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
 import { index as workspaceSettingsIndex } from '@/routes/workspace-settings';
@@ -108,6 +110,12 @@ export function useNavigation(): NavEntry[] {
             href: branchesIndex(),
             icon: Building2,
             shortcut: 'b',
+        },
+        can('templates.manage') && {
+            key: 'templates',
+            title: __('SMS templates'),
+            href: templatesIndex(),
+            icon: FileText,
         },
         can('providers.manage') && {
             key: 'providers',

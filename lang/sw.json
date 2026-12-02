@@ -783,5 +783,21 @@
     "Connected.": "Imeunganishwa.",
     "No active SMS provider is configured.": "Hakuna mtoa huduma wa SMS aliyewashwa.",
     "Balance: :amount": "Salio: :amount",
-    "Test message queued (:status).": "Ujumbe wa majaribio umepangwa (:status)."
+    "Test message queued (:status).": "Ujumbe wa majaribio umepangwa (:status).",
+    "SMS templates": "Violezo vya SMS",
+    "Messages used by reminders, schedules and quick send. Each can have a version per language.": "Ujumbe unaotumiwa na vikumbusho, ratiba na utumaji wa haraka. Kila mmoja unaweza kuwa na toleo kwa kila lugha.",
+    "New template": "Kiolezo kipya",
+    "Search templates…": "Tafuta violezo…",
+    "No templates": "Hakuna violezo",
+    "Add :language version": "Ongeza toleo la :language",
+    "Edit template": "Hariri kiolezo",
+    "Category": "Aina",
+    "Delete this template?": "Futa kiolezo hiki?",
+    "Reminders using this key will skip this language.": "Vikumbusho vinavyotumia ufunguo huu vitaruka lugha hii.",
+    ":n SMS": "SMS :n",
+    ":length characters · :remaining left": "herufi :length · zimebaki :remaining",
+    "Special characters make each SMS shorter: :chars": "Herufi maalum hufupisha kila SMS: :chars",
+    "Insert variable": "Weka kigezo",
+    "Preview with sample data": "Hakikisho kwa data ya mfano",
+    "Unknown variables: :list": "Vigezo visivyojulikana: :list"
 }

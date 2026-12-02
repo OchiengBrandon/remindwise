@@ -783,5 +783,21 @@
     "Connected.": "Connected.",
     "No active SMS provider is configured.": "No active SMS provider is configured.",
     "Balance: :amount": "Balance: :amount",
-    "Test message queued (:status).": "Test message queued (:status)."
+    "Test message queued (:status).": "Test message queued (:status).",
+    "SMS templates": "SMS templates",
+    "Messages used by reminders, schedules and quick send. Each can have a version per language.": "Messages used by reminders, schedules and quick send. Each can have a version per language.",
+    "New template": "New template",
+    "Search templates…": "Search templates…",
+    "No templates": "No templates",
+    "Add :language version": "Add :language version",
+    "Edit template": "Edit template",
+    "Category": "Category",
+    "Delete this template?": "Delete this template?",
+    "Reminders using this key will skip this language.": "Reminders using this key will skip this language.",
+    ":n SMS": ":n SMS",
+    ":length characters · :remaining left": ":length characters · :remaining left",
+    "Special characters make each SMS shorter: :chars": "Special characters make each SMS shorter: :chars",
+    "Insert variable": "Insert variable",
+    "Preview with sample data": "Preview with sample data",
+    "Unknown variables: :list": "Unknown variables: :list"
 }

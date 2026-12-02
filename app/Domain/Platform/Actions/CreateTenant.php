@@ -8,6 +8,7 @@ use App\Domain\Identity\Actions\InviteUser;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\Support\BusinessPacks;
 use Illuminate\Support\Facades\DB;
 
 /** Platform creates a tenant in `onboarding` and invites its owner (spec 01 §6 Platform → Tenants). */
@@ -28,6 +29,9 @@ final readonly class CreateTenant
             'onboarding_state' => ['step' => 'business_details', 'completed' => []],
             'trial_ends_at' => $data['trial_days'] !== null ? now()->addDays($data['trial_days']) : null,
         ]));
+
+        // The business type's pack seeds wording, lists, templates and reminders (spec 19).
+        BusinessPacks::apply($tenant);
 
         $this->invite->handle($tenant, null, $data['owner_email'], [], null, null, asOwner: true, inviterName: $operator->name);
 

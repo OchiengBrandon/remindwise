@@ -9,6 +9,7 @@ use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
 use App\Domain\Messaging\Http\Controllers\ProviderController;
+use App\Domain\Messaging\Http\Controllers\TemplateController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
 use App\Domain\Orders\Http\Controllers\OrderController;
 use App\Domain\Records\Http\Controllers\PersonController;
@@ -66,6 +67,12 @@ Route::post('sms/providers', [ProviderController::class, 'store'])->name('provid
 Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->name('providers.update');
 Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
 Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
+
+Route::get('sms/templates', [TemplateController::class, 'index'])->name('templates.index');
+Route::post('sms/templates', [TemplateController::class, 'store'])->name('templates.store');
+Route::post('sms/templates/preview', [TemplateController::class, 'preview'])->name('templates.preview');
+Route::put('sms/templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
+Route::delete('sms/templates/{template}', [TemplateController::class, 'destroy'])->name('templates.destroy');
 
 Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
 Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
