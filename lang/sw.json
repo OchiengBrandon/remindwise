@@ -387,5 +387,20 @@
     "preset.next_30_days": "Siku 30 zijazo",
     "unit.days": "siku",
     "unit.hours": "saa",
-    "unit.minutes": "dakika"
+    "unit.minutes": "dakika",
+    "Copied": "Imenakiliwa",
+    "Copy": "Nakili",
+    "Hide": "Ficha",
+    "Reveal": "Onyesha",
+    "Something went wrong": "Hitilafu imetokea",
+    "We could not load this. Please try again.": "Hatukuweza kupakia hiki. Tafadhali jaribu tena.",
+    "Error id: :id": "Kitambulisho cha hitilafu: :id",
+    "Copy error id": "Nakili kitambulisho cha hitilafu",
+    "You do not have access to this": "Huna ufikiaji wa hiki",
+    "Ask a workspace administrator for permission.": "Muombe msimamizi wa eneo la kazi ruhusa.",
+    "Dismiss": "Ondoa",
+    "No change": "Hakuna mabadiliko",
+    "Improving": "Inaboreka",
+    "Worsening": "Inazorota",
+    "vs previous period": "ikilinganishwa na kipindi kilichopita"
 }

@@ -387,5 +387,20 @@
     "preset.next_30_days": "Next 30 days",
     "unit.days": "days",
     "unit.hours": "hours",
-    "unit.minutes": "minutes"
+    "unit.minutes": "minutes",
+    "Copied": "Copied",
+    "Copy": "Copy",
+    "Hide": "Hide",
+    "Reveal": "Reveal",
+    "Something went wrong": "Something went wrong",
+    "We could not load this. Please try again.": "We could not load this. Please try again.",
+    "Error id: :id": "Error id: :id",
+    "Copy error id": "Copy error id",
+    "You do not have access to this": "You do not have access to this",
+    "Ask a workspace administrator for permission.": "Ask a workspace administrator for permission.",
+    "Dismiss": "Dismiss",
+    "No change": "No change",
+    "Improving": "Improving",
+    "Worsening": "Worsening",
+    "vs previous period": "vs previous period"
 }

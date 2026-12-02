@@ -80,6 +80,9 @@ return [
         'default_center' => ['lat' => 0.0236, 'lng' => 37.9062],
     ],
 
+    // Environments where the /dev/components gallery is served.
+    'dev_gallery_environments' => ['local', 'staging', 'testing'],
+
     // Chrome binary for Browsershot (vps PDFs) — infra path, e.g. $CHROME_PATH in cloud sessions.
     'chrome_path' => env('CHROME_PATH'),
 ];

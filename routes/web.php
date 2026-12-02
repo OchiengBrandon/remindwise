@@ -18,4 +18,11 @@ Route::post('invitations/{token}', [AcceptInvitationController::class, 'accept']
     ->middleware('throttle:10,1')
     ->name('invitations.accept');
 
+// Component gallery (spec 23) — only where config allows (local/staging), 404 elsewhere.
+Route::get('dev/components', function () {
+    abort_unless(app()->environment(config()->array('remindwise.dev_gallery_environments')), 404);
+
+    return inertia('dev/components');
+})->name('dev.components');
+
 require __DIR__.'/settings.php';

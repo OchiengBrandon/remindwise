@@ -1,21 +1,37 @@
 {
-    "description": "Deny-list for business literals in application code (CLAUDE.md §1). Business values belong in seeders/catalog tables. Add `literal-ok: <reason>` on the same line to allow a reviewed exception.",
-    "scan": ["app", "resources/js", "routes", "config"],
-    "extensions": ["php", "ts", "tsx"],
+    "description": "Deny-list for business literals in application code (CLAUDE.md \u00a71). Business values belong in seeders/catalog tables. Add `literal-ok: <reason>` on the same line to allow a reviewed exception.",
+    "scan": [
+        "app",
+        "resources/js",
+        "routes",
+        "config"
+    ],
+    "extensions": [
+        "php",
+        "ts",
+        "tsx"
+    ],
     "ignore": [
         "resources/js/actions",
         "resources/js/routes",
         "resources/js/wayfinder",
         "resources/js/test",
-        "resources/js/components/ui"
+        "resources/js/components/ui",
+        "resources/js/pages/dev"
     ],
-    "ignore_suffixes": [".test.ts", ".test.tsx", ".d.ts"],
+    "ignore_suffixes": [
+        ".test.ts",
+        ".test.tsx",
+        ".d.ts"
+    ],
     "rules": [
         {
             "id": "product-name",
-            "message": "Product name is a setting (platform.product_name) — read it, never hardcode it.",
+            "message": "Product name is a setting (platform.product_name) \u2014 read it, never hardcode it.",
             "pattern": "/(['\"`])[^'\"`\\n]*\\bRemindwise\\b[^'\"`\\n]*\\1/",
-            "allow": ["config/app.php"]
+            "allow": [
+                "config/app.php"
+            ]
         },
         {
             "id": "domain-terms",
@@ -26,30 +42,43 @@
             "id": "provider-conditionals",
             "message": "No provider-specific branching outside the provider's own driver (use capabilities / DB config).",
             "pattern": "/(===|!==|==|!=)\\s*['\"](onfon|africastalking|africas_talking|mpesa|daraja|smtp|ses|postmark|mailgun|resend|sendgrid)['\"]|['\"](onfon|africastalking|africas_talking|mpesa|daraja|postmark|mailgun|resend|sendgrid)['\"]\\s*(===|!==|==|!=)/i",
-            "allow": ["app/Domain/Channels/Drivers", "app/Domain/Email/Drivers", "app/Domain/Integrations/Connectors"]
+            "allow": [
+                "app/Domain/Channels/Drivers",
+                "app/Domain/Email/Drivers",
+                "app/Domain/Integrations/Connectors"
+            ]
         },
         {
             "id": "sms-magic-numbers",
             "message": "SMS segment limits live in the channel_limits table.",
             "pattern": "/(?<![\\w.])(160|153|70|67)(?![\\w.])\\s*[;)\\],]/",
-            "paths": ["app/Domain/Channels", "app/Domain/Messaging", "app/Domain/Sms", "resources/js/components/messaging"]
+            "paths": [
+                "app/Domain/Channels",
+                "app/Domain/Messaging",
+                "app/Domain/Sms",
+                "resources/js/components/messaging"
+            ]
         },
         {
             "id": "clock-literals",
             "message": "Times of day (quiet hours, working hours, send windows) are settings, not literals.",
             "pattern": "/['\"]([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?['\"]/",
-            "allow": ["config/"]
+            "allow": [
+                "config/"
+            ]
         },
         {
             "id": "keyword-literals",
-            "message": "Reply keywords (STOP/YES/NO/…) are settings (messaging.*.keywords).",
+            "message": "Reply keywords (STOP/YES/NO/\u2026) are settings (messaging.*.keywords).",
             "pattern": "/(['\"])(STOP|STOPALL|START|UNSTOP|YES|NDIO|HAPANA|CONFIRM|RESCHEDULE|BADILISHA)\\1/"
         },
         {
             "id": "retry-magic",
             "message": "Retry counts and backoff come from settings (messaging.retry.*).",
             "pattern": "/\\$(tries|maxAttempts|backoff)\\s*=\\s*(\\d+|\\[)/",
-            "allow": ["app/Console"]
+            "allow": [
+                "app/Console"
+            ]
         }
     ]
 }
