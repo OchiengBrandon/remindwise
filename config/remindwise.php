@@ -63,6 +63,16 @@ return [
     // How often (minutes) membership last_active_at is refreshed — avoids a write per request.
     'activity_touch_minutes' => 5,
 
+    // Fallbacks for the `branding.*` settings (spec 02 §6).
+    'branding' => [
+        'primary_color' => '#0EA5E9',
+        'accent_color' => '#8B5CF6',
+        'radius' => 12,
+        'font_family' => 'Inter',
+        'density' => 'comfortable',
+        'dark_mode_default' => 'system',
+    ],
+
     // Fallbacks for the map settings used by location pickers (tile server is replaceable).
     'map' => [
         'tile_url' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

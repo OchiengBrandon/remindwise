@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T17 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T18a — theme tokens from settings (OKLCH), dark mode, fonts
+- **Last completed task:** M01-T18a (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T18b — foundation components (spec 23 §1) + /dev/components gallery
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
@@ -36,7 +36,7 @@
 - [x] T15 `feat(platform): platform guard, platform users, tenants list, plans`
 - [x] T16 `feat(platform): audited impersonation with banner`
 - [x] T17 `feat(audit): activity log wiring and audit viewer with JSON diff`
-- [ ] T18a `feat(ui): theme tokens from settings (OKLCH scales, dark mode), fonts, base Tailwind config`
+- [x] T18a `feat(ui): theme tokens from settings (OKLCH scales, dark mode), fonts, base Tailwind config`
 - [ ] T18b `feat(ui): foundation components (spec 23 §1) + /dev/components gallery`
 - [ ] T18c `feat(ui): layout components (spec 23 §2): AppShell, Sidebar, Topbar, CommandPalette, PageHeader, SplitView`
 - [ ] T18d `feat(ui): feedback & system components + hooks (spec 23 §7–8)`

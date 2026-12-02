@@ -8,6 +8,7 @@ use App\Providers\FortifyServiceProvider;
 use App\Providers\IdentityServiceProvider;
 use App\Providers\RuntimeServiceProvider;
 use App\Providers\TenancyServiceProvider;
+use App\Providers\ThemeServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -16,4 +17,5 @@ return [
     IdentityServiceProvider::class,
     RuntimeServiceProvider::class,
     TenancyServiceProvider::class,
+    ThemeServiceProvider::class,
 ];

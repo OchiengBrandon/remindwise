@@ -29,12 +29,28 @@ const setCookie = (name: string, value: string, days = 365): void => {
     document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
 };
 
+const isAppearance = (value: unknown): value is Appearance =>
+    value === 'light' || value === 'dark' || value === 'system';
+
+/** The workspace default (branding.dark_mode_default) rendered by the server on <html>. */
+export const brandingDefault = (): Appearance => {
+    if (typeof document === 'undefined') {
+        return 'system';
+    }
+
+    const value = document.documentElement.dataset.appearanceDefault;
+
+    return isAppearance(value) ? value : 'system';
+};
+
 const getStoredAppearance = (): Appearance => {
     if (typeof window === 'undefined') {
         return 'system';
     }
 
-    return (localStorage.getItem('appearance') as Appearance) || 'system';
+    const stored = localStorage.getItem('appearance');
+
+    return isAppearance(stored) ? stored : brandingDefault();
 };
 
 const isDarkMode = (appearance: Appearance): boolean => {
