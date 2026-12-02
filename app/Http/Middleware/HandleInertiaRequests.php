@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Identity\Permissions\PermissionRegistry;
+use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
@@ -53,6 +55,7 @@ class HandleInertiaRequests extends Middleware
             'runtime' => $this->runtime(...),
             'tenant' => fn (): ?array => $this->tenant($request),
             'workspaces' => fn (): array => $this->workspaces($request),
+            'can' => fn (): array => $this->abilities($request),
         ];
     }
 
@@ -97,6 +100,28 @@ class HandleInertiaRequests extends Middleware
             'timezone' => $tenant->timezone,
             'in_context' => $inContext,
         ];
+    }
+
+    /**
+     * Permission names the user holds in the active tenant (owners: every registered permission).
+     * Drives permission-aware UI; the server still authorises every action.
+     *
+     * @return list<string>
+     */
+    private function abilities(Request $request): array
+    {
+        $user = $request->user();
+        $membership = resolve(CurrentMembership::class)->get();
+
+        if (! $user instanceof User || $membership === null) {
+            return [];
+        }
+
+        if ($membership->is_owner) {
+            return resolve(PermissionRegistry::class)->names();
+        }
+
+        return array_values($user->getAllPermissions()->pluck('name')->unique()->sort()->values()->all());
     }
 
     /**

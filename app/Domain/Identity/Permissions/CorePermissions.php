@@ -48,8 +48,26 @@ final class CorePermissions
         'privacy.manage' => ['administration', 'Manage privacy requests', 'Kusimamia maombi ya faragha'],
     ];
 
+    /** @var array<string, array{0: string, 1: string}> group => [en, sw] */
+    private const array GROUPS = [
+        'general' => ['General', 'Jumla'],
+        'records' => ['Records', 'Rekodi'],
+        'clinical' => ['Clinical', 'Kitabibu'],
+        'scheduling' => ['Scheduling', 'Ratiba'],
+        'messaging' => ['Messaging', 'Ujumbe'],
+        'automation' => ['Automation', 'Otomatiki'],
+        'integrations' => ['Integrations', 'Miunganisho'],
+        'billing' => ['Billing', 'Malipo'],
+        'reports' => ['Reports', 'Ripoti'],
+        'administration' => ['Administration', 'Utawala'],
+    ];
+
     public static function register(PermissionRegistry $registry): void
     {
+        foreach (self::GROUPS as $key => [$en, $sw]) {
+            $registry->registerGroup($key, ['en' => $en, 'sw' => $sw]);
+        }
+
         foreach (self::PERMISSIONS as $name => [$group, $en, $sw]) {
             $registry->register($name, $group, ['en' => $en, 'sw' => $sw]);
         }

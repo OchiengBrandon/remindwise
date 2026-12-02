@@ -15,6 +15,31 @@ final class PermissionRegistry
     /** @var array<string, PermissionDefinition> */
     private array $permissions = [];
 
+    /** @var array<string, array<string, string>> group key => locale => label */
+    private array $groups = [];
+
+    /** @param array<string, string> $label */
+    public function registerGroup(string $key, array $label): self
+    {
+        $this->groups[$key] = $label;
+
+        return $this;
+    }
+
+    public function groupLabel(string $key, string $locale): string
+    {
+        return $this->groups[$key][$locale] ?? $this->groups[$key]['en'] ?? $key;
+    }
+
+    /** @return list<string> group keys in registration order */
+    public function groupKeys(): array
+    {
+        return array_values(array_unique(array_merge(array_keys($this->groups), array_map(
+            static fn (PermissionDefinition $definition): string => $definition->group,
+            array_values($this->permissions),
+        ))));
+    }
+
     /**
      * @param  array<string, string>  $label
      * @param  array<string, string>  $description

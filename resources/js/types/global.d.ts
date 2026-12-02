@@ -21,6 +21,7 @@ declare module '@inertiajs/core' {
             translations: Translations;
             tenant: CurrentTenant | null;
             workspaces: WorkspaceSummary[];
+            can: string[];
             [key: string]: unknown;
         };
     }

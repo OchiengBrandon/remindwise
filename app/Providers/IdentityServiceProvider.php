@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Identity\Contracts\SecuritySettings;
+use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Permissions\CorePermissions;
 use App\Domain\Identity\Permissions\PermissionRegistry;
+use App\Domain\Identity\Policies\RolePolicy;
 use App\Domain\Identity\Support\ConfigSecuritySettings;
 use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Identity\Support\PasswordPolicy;
@@ -38,6 +40,8 @@ class IdentityServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Role::class, RolePolicy::class);
+
         Password::defaults(fn (): Password => $this->app->make(PasswordPolicy::class)->rule());
 
         // Spatie teams mode: the permission team follows the active tenant.
