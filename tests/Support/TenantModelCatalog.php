@@ -21,7 +21,7 @@ final class TenantModelCatalog
     {
         $models = [];
 
-        foreach ((new Finder)->files()->in(app_path())->name('*.php') as $file) {
+        foreach ((new Finder)->files()->in(dirname(__DIR__, 2).'/app')->name('*.php') as $file) {
             $class = 'App\\'.Str::of($file->getRelativePathname())->replace(['/', '.php'], ['\\', ''])->toString();
 
             if (! class_exists($class)) {
