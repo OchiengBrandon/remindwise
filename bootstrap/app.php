@@ -6,6 +6,7 @@ use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Support\Observability\AssignCorrelationId;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // Custom domains / subdomains are rewritten to the canonical /t/{slug} path before routing.
-        $middleware->prepend(IdentifyTenantFromHost::class);
+        $middleware->prepend([AssignCorrelationId::class, IdentifyTenantFromHost::class]);
         $middleware->alias(['tenant' => ResolveTenant::class]);
 
         $middleware->web(append: [

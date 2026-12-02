@@ -46,3 +46,7 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-011 · Tenant scope is inert without a tenant context
 - **Decision:** `TenantScope` filters by `tenant_id` only when `CurrentTenant` is set; platform screens and tenant-iterating commands run without context and use `acrossTenants()` explicitly. Writes with a foreign `tenant_id` while a tenant is active throw `TenantMismatch`; changing `tenant_id` on update always throws.
+
+### D-012 · Tenant context in jobs and logs via Laravel Context
+- **Decision:** `CurrentTenant` change listeners write `tenant_id` into Laravel's `Context`; `AssignCorrelationId` (global middleware) writes `correlation_id` (from a valid `X-Request-Id` or a new ULID) and echoes the header. Context is serialised into every queued job payload automatically, and `TenantAware` job middleware (applied by the `TenantQueuedJob` base class) restores the tenant before `handle()`; jobs for deleted tenants fail with `TenantContextLost`. Logs default to the `structured` daily JSON channel, which includes the Context.
+- **Gotcha:** dispatch inside `CurrentTenant::runAs()` with `Bus::dispatch()`/`dispatch_sync()` or as a statement — a returned `PendingDispatch` pushes on destruct, after the context was restored.

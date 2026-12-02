@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T07 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T08 — TenantAware job middleware, tenant log context
+- **Last completed task:** M01-T08 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T09 — cross-tenant isolation dataset test harness
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
@@ -26,7 +26,7 @@
 - [x] T05 `feat(core): Clock service, ULID base model, Money value object, strict model settings`
 - [x] T06 `feat(tenancy): tenants, branches, tenant_domains migrations, models, factories`
 - [x] T07 `feat(tenancy): BelongsToTenant scope, CurrentTenant, ResolveTenant middleware (subdomain/path/custom domain)`
-- [ ] T08 `feat(tenancy): TenantAware job middleware and tenant context in logs`
+- [x] T08 `feat(tenancy): TenantAware job middleware and tenant context in logs`
 - [ ] T09 `test(tenancy): cross-tenant isolation dataset test harness`
 - [ ] T10 `feat(auth): users, tenant_user pivot, tenant switcher, last-tenant memory`
 - [ ] T11 `feat(auth): 2FA TOTP + recovery codes, passkeys, session management`
