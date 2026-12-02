@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T02 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T02b — GitHub Actions CI
+- **Last completed task:** M01-T02b (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T03 — forbid-literals deny-list check
 
 ## Needs human
 _Nothing yet._
@@ -20,7 +20,7 @@ _Nothing yet._
 ## M01 — Foundation (`m01-foundation`) · spec 01, 18, 20
 - [x] T01 `chore(repo): scaffold Laravel 13 + React starter kit, strict TS, Pint, Larastan 8, Rector, ESLint/Prettier`
 - [x] T02 `chore(github): push main to the existing GitHub repo, open draft PR for m01 (gh api REST in cloud sessions)`
-- [ ] T02b `ci: GitHub Actions for lint, types, Pest on PHP 8.3 + 8.4 (MySQL 8 + MariaDB 10.6), Vitest, build, composer/npm audit`
+- [x] T02b `ci: GitHub Actions for lint, types, Pest on PHP 8.3 + 8.4 (MySQL 8 + MariaDB 10.6), Vitest, build, composer/npm audit`
 - [ ] T03 `chore(quality): add scripts/forbid-literals.php deny-list check and composer lint script`
 - [ ] T04 `feat(core): RuntimeMode (vps|shared) bindings for queue, cache, realtime, pdf`
 - [ ] T05 `feat(core): Clock service, ULID base model, Money value object, strict model settings`
