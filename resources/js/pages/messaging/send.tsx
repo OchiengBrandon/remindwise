@@ -12,12 +12,15 @@ import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
+    SelectGroup,
     SelectItem,
+    SelectLabel,
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { GROUP_PREFIX, useAudienceLabel } from '@/lib/audience';
 import { useTrans } from '@/lib/i18n';
 import { useTerm } from '@/lib/terms';
 import { review as reviewRoute, store } from '@/routes/send';
@@ -48,6 +51,8 @@ export default function SendPage({
     variables,
     max_segments,
     preselected,
+    group_names,
+    preset_audience,
 }: {
     templates: Template[];
     audiences: string[];
@@ -55,12 +60,17 @@ export default function SendPage({
     variables: Variable[];
     max_segments: number;
     preselected: PickedPerson[];
+    group_names: Record<string, string>;
+    preset_audience: string | null;
 }) {
     const __ = useTrans();
     const term = useTerm();
-    const [mode, setMode] = useState<'people' | 'audience' | 'numbers'>('people');
+    const audienceLabel = useAudienceLabel(group_names);
+    const [mode, setMode] = useState<'people' | 'audience' | 'numbers'>(
+        preset_audience ? 'audience' : 'people',
+    );
     const [people, setPeople] = useState<PickedPerson[]>(preselected);
-    const [audience, setAudience] = useState(audiences[0] ?? 'all_people');
+    const [audience, setAudience] = useState(preset_audience ?? audiences[0] ?? 'all_people');
     const [numbers, setNumbers] = useState('');
     const [templateKey, setTemplateKey] = useState(FREE);
     const [body, setBody] = useState('');
@@ -185,14 +195,25 @@ export default function SendPage({
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {audiences.map((a) => (
-                                            <SelectItem key={a} value={a}>
-                                                {__(`audience.${a}`, {
-                                                    term: term('person', true).toLowerCase(),
-                                                    appointment: term('appointment').toLowerCase(),
-                                                })}
-                                            </SelectItem>
-                                        ))}
+                                        {audiences
+                                            .filter((a) => !a.startsWith(GROUP_PREFIX))
+                                            .map((a) => (
+                                                <SelectItem key={a} value={a}>
+                                                    {audienceLabel(a)}
+                                                </SelectItem>
+                                            ))}
+                                        {audiences.some((a) => a.startsWith(GROUP_PREFIX)) && (
+                                            <SelectGroup>
+                                                <SelectLabel>{__('Groups')}</SelectLabel>
+                                                {audiences
+                                                    .filter((a) => a.startsWith(GROUP_PREFIX))
+                                                    .map((a) => (
+                                                        <SelectItem key={a} value={a}>
+                                                            {audienceLabel(a)}
+                                                        </SelectItem>
+                                                    ))}
+                                            </SelectGroup>
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </TabsContent>

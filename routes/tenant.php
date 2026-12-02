@@ -17,6 +17,7 @@ use App\Domain\Messaging\Http\Controllers\SendController;
 use App\Domain\Messaging\Http\Controllers\TemplateController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
 use App\Domain\Orders\Http\Controllers\OrderController;
+use App\Domain\Records\Http\Controllers\GroupController;
 use App\Domain\Records\Http\Controllers\PersonController;
 use App\Domain\Records\Http\Controllers\PersonLookupController;
 use App\Domain\Records\Http\Controllers\PersonTransferController;
@@ -61,6 +62,14 @@ Route::get('people/{person}', [PersonController::class, 'show'])->name('people.s
 Route::put('people/{person}', [PersonController::class, 'update'])->name('people.update');
 Route::delete('people/{person}', [PersonController::class, 'destroy'])->name('people.destroy');
 Route::post('people/{person}/consent', [PersonController::class, 'consent'])->name('people.consent');
+
+Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
+Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
+Route::get('groups/{group}', [GroupController::class, 'show'])->name('groups.show');
+Route::put('groups/{group}', [GroupController::class, 'update'])->name('groups.update');
+Route::delete('groups/{group}', [GroupController::class, 'destroy'])->name('groups.destroy');
+Route::post('groups/{group}/members', [GroupController::class, 'addMembers'])->name('groups.members.add');
+Route::delete('groups/{group}/members', [GroupController::class, 'removeMembers'])->name('groups.members.remove');
 
 Route::get('calendar', [AppointmentController::class, 'calendar'])->name('appointments.calendar');
 Route::get('today', [AppointmentController::class, 'today'])->name('appointments.today');

@@ -133,3 +133,9 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-031 · Settings cache
 - **Decision:** `CachedSettingStore` wraps the database store and is bound per request/job (`scoped`), so its in-memory catalogue never outlives one unit of work. vps uses cache tags (`settings`, `settings:{scope}`) flushed on write; shared mode — and any store without tag support — uses versioned keys `settings:v{n}:{scope}` where a write increments `settings:version:{scope}`, so every process sees the change on its next lookup without deleting keys (old versions expire by TTL, `remindwise.settings.cache_ttl_seconds`). Definitions are cached as raw attribute arrays (Laravel 13 caches refuse to unserialize objects) and invalidated by `SettingDefinition` saved/deleted events.
+
+## Groups: smart groups use the named audience rules (2026-12-02)
+Spec 04 §3 ties dynamic groups to a saved list view (`list_view_id`). List views arrive with the
+metadata engine; until then a dynamic group stores `rule` = one of the engine's named audiences
+(`Audience::ruleKeys()`), evaluated at use time. Bulk and recurring sends address a group as the
+audience value `group:<id>`, so schedules keep working when members change.

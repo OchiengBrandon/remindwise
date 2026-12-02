@@ -6,6 +6,7 @@ namespace App\Domain\Messaging\Http\Controllers;
 
 use App\Domain\Messaging\Models\RecurringSchedule;
 use App\Domain\Messaging\Models\SmsTemplate;
+use App\Domain\Messaging\Rules\ValidAudience;
 use App\Domain\Messaging\Support\Audience;
 use App\Domain\Messaging\Support\RecurringRunner;
 use App\Domain\Tenancy\Support\CurrentTenant;
@@ -37,7 +38,8 @@ final class RecurringController extends Controller
                 'next_run_at' => $s->next_run_at?->toIso8601String(),
                 'last_run_at' => $s->last_run_at?->toIso8601String(),
             ])->all(),
-            'audiences' => array_values(array_diff(Audience::keys(), ['selected'])),
+            'audiences' => Audience::options(),
+            'group_names' => Audience::groupNames(),
             'templates' => SmsTemplate::query()->orderBy('name')->get(['key', 'name', 'category'])->unique('key')->values()->all(),
             'categories' => array_keys(Settings::get('privacy.consent.defaults')->array()),
             'preview_limit' => Settings::get('recurring.max_occurrences_preview')->int(),
@@ -90,7 +92,7 @@ final class RecurringController extends Controller
                 }
             }],
             'send_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
-            'audience' => ['required', Rule::in(Audience::keys())],
+            'audience' => ['required', 'string', 'max:40', new ValidAudience],
             'template_key' => ['required', Rule::exists('sms_templates', 'key')->where('tenant_id', resolve(CurrentTenant::class)->id())],
             'category' => ['required', Rule::in(array_keys(Settings::get('privacy.consent.defaults')->array()))],
             'is_active' => ['required', 'boolean'],

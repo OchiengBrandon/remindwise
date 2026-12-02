@@ -19,8 +19,8 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useAudienceLabel } from '@/lib/audience';
 import { useTrans } from '@/lib/i18n';
-import { useTerm } from '@/lib/terms';
 import { destroy, preview, store, update } from '@/routes/recurring';
 
 type Schedule = {
@@ -62,21 +62,18 @@ export default function Recurring({
     templates,
     categories,
     default_send_time,
+    group_names,
 }: {
     schedules: Schedule[];
     audiences: string[];
     templates: { key: string; name: string; category: string }[];
     categories: string[];
     default_send_time: string;
+    group_names: Record<string, string>;
 }) {
     const __ = useTrans();
-    const term = useTerm();
     const [editing, setEditing] = useState<Schedule | 'new' | null>(null);
-    const audienceLabel = (a: string) =>
-        __(`audience.${a}`, {
-            term: term('person', true).toLowerCase(),
-            appointment: term('appointment').toLowerCase(),
-        });
+    const audienceLabel = useAudienceLabel(group_names);
 
     return (
         <>

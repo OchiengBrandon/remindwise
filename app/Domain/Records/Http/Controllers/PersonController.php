@@ -8,6 +8,8 @@ use App\Domain\Messaging\Models\Message;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Records\Actions\SavePerson;
 use App\Domain\Records\Http\Requests\PersonRequest;
+use App\Domain\Records\Models\Group;
+use App\Domain\Records\Models\GroupMember;
 use App\Domain\Records\Models\Person;
 use App\Domain\Records\Support\ConsentLedger;
 use App\Domain\Records\Support\PersonPresenter;
@@ -60,6 +62,7 @@ final class PersonController extends Controller
     public function show(Person $person, ConsentLedger $consent): Response
     {
         Gate::authorize('records.view');
+        $memberOf = GroupMember::query()->where('member_type', Group::MEMBER_PERSON)->where('member_id', $person->id)->pluck('group_id')->all();
 
         return Inertia::render('people/show', [
             'person' => PersonPresenter::detail($person),
@@ -74,6 +77,8 @@ final class PersonController extends Controller
             'messages' => Message::query()->where('recipient_type', 'person')->where('recipient_id', $person->id)->latest()->limit(50)->get()
                 ->map(fn (Message $m): array => ['id' => $m->id, 'body' => $m->body_rendered, 'status' => $m->status, 'created_at' => $m->created_at?->toIso8601String()])->all(),
             'form' => PersonPresenter::formOptions(),
+            'groups' => Group::query()->active()->where('type', Group::STATIC)->orderBy('name')->get(['id', 'name', 'color'])
+                ->map(fn (Group $g): array => [...$g->only(['id', 'name', 'color']), 'member' => in_array($g->id, $memberOf, true)])->all(),
             'labels' => [
                 'status' => array_column(Settings::get('scheduling.statuses')->array(), 'label', 'key'),
                 'stage' => array_column(Settings::get('orders.stages')->array(), 'label', 'key'),

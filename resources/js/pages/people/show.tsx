@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { MessageSquare, Pencil, Trash2 } from 'lucide-react';
+import { MessageSquare, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { formatMinor } from '@/lib/money';
@@ -13,12 +13,21 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
 import { useTerm } from '@/lib/terms';
+import { show as groupShow } from '@/routes/groups';
+import groupMembers from '@/routes/groups/members';
 import { consent as consentRoute, destroy, index } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
 
@@ -48,6 +57,7 @@ type Props = {
     messages: { id: string; body: string; status: string; created_at: string }[];
     form: PersonFormOptions;
     labels: { status: Record<string, string>; stage: Record<string, string> };
+    groups: { id: string; name: string; color: string | null; member: boolean }[];
 };
 
 export default function PersonShow({
@@ -58,6 +68,7 @@ export default function PersonShow({
     messages,
     form,
     labels,
+    groups,
 }: Props) {
     const __ = useTrans();
     const term = useTerm();
@@ -178,6 +189,83 @@ export default function PersonShow({
                                 {__(`category.${category}`)}
                             </label>
                         ))}
+                    </CardContent>
+                </Card>
+
+                <Card className="gap-3 py-4">
+                    <CardHeader className="px-4">
+                        <CardTitle className="text-base">{__('Groups')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-wrap items-center gap-2 px-4">
+                        {groups.filter((g) => g.member).length === 0 && (
+                            <span className="text-sm text-muted-foreground">
+                                {__('Not in any group.')}
+                            </span>
+                        )}
+                        {groups
+                            .filter((g) => g.member)
+                            .map((g) => (
+                                <Badge key={g.id} variant="outline" className="gap-1.5 py-1 ps-2">
+                                    <span
+                                        className="size-2 rounded-full"
+                                        style={{ backgroundColor: g.color ?? 'var(--primary)' }}
+                                        aria-hidden
+                                    />
+                                    <Link
+                                        href={groupShow.url({ group: g.id })}
+                                        className="hover:underline"
+                                    >
+                                        {g.name}
+                                    </Link>
+                                    {can('records.edit') && (
+                                        <button
+                                            type="button"
+                                            className="rounded-full p-0.5 hover:bg-muted"
+                                            aria-label={__('Remove from :group', { group: g.name })}
+                                            onClick={() =>
+                                                router.delete(
+                                                    groupMembers.remove.url({ group: g.id }),
+                                                    {
+                                                        data: { person_ids: [person.id] },
+                                                        preserveScroll: true,
+                                                    },
+                                                )
+                                            }
+                                        >
+                                            <X className="size-3" />
+                                        </button>
+                                    )}
+                                </Badge>
+                            ))}
+                        {can('records.edit') && groups.some((g) => !g.member) && (
+                            <Select
+                                value=""
+                                onValueChange={(id) =>
+                                    router.post(
+                                        groupMembers.add.url({ group: id }),
+                                        { person_ids: [person.id] },
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                <SelectTrigger
+                                    size="sm"
+                                    className="w-44"
+                                    aria-label={__('Add to group')}
+                                >
+                                    <SelectValue placeholder={__('Add to group')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {groups
+                                        .filter((g) => !g.member)
+                                        .map((g) => (
+                                            <SelectItem key={g.id} value={g.id}>
+                                                {g.name}
+                                            </SelectItem>
+                                        ))}
+                                </SelectContent>
+                            </Select>
+                        )}
                     </CardContent>
                 </Card>
 

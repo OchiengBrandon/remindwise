@@ -18,6 +18,7 @@ import {
     Settings,
     ShieldCheck,
     Users,
+    UsersRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTrans } from '@/lib/i18n';
@@ -32,6 +33,7 @@ import {
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
+import { index as groupsIndex } from '@/routes/groups';
 import { index as ordersIndex } from '@/routes/orders';
 import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
@@ -107,6 +109,13 @@ export function useNavigation(): NavEntry[] {
             href: ordersIndex(),
             icon: Glasses,
             shortcut: 'o',
+        },
+        can('records.view') && {
+            key: 'groups',
+            group: 'workspace',
+            title: __('Groups'),
+            href: groupsIndex(),
+            icon: UsersRound,
         },
         can('users.manage') && {
             key: 'users',
