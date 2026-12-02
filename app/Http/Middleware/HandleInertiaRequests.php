@@ -8,6 +8,7 @@ use App\Domain\Identity\Permissions\PermissionRegistry;
 use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Models\PlatformUser;
+use App\Domain\Platform\Support\ImpersonationSession;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
@@ -60,6 +61,7 @@ class HandleInertiaRequests extends Middleware
             'workspaces' => fn (): array => $this->workspaces($request),
             'can' => fn (): array => $this->abilities($request),
             'operator' => $this->operator(...),
+            'impersonation' => $this->impersonation(...),
             'map' => fn (): array => [
                 'tile_url' => config()->string('remindwise.map.tile_url'),
                 'attribution' => config()->string('remindwise.map.attribution'),
@@ -108,6 +110,18 @@ class HandleInertiaRequests extends Middleware
             'name' => $tenant->name,
             'timezone' => $tenant->timezone,
             'in_context' => $inContext,
+        ];
+    }
+
+    /** @return array{operator: string|null, user: string|null, expires_at: string}|null */
+    private function impersonation(): ?array
+    {
+        $impersonation = resolve(ImpersonationSession::class)->current();
+
+        return $impersonation === null ? null : [
+            'operator' => $impersonation->operator?->name,
+            'user' => $impersonation->user?->name,
+            'expires_at' => $impersonation->expires_at->toIso8601String(),
         ];
     }
 

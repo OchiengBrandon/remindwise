@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/workspaces')->name('home');
 
-Route::middleware(['auth'])->group(function (): void {
+Route::middleware(['auth:web'])->group(function (): void {
     Route::get('workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
     Route::post('workspaces/{slug}/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
 });

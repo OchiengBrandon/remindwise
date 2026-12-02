@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T15 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T16 — audited impersonation with banner
+- **Last completed task:** M01-T16 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T17 — activity log wiring and audit viewer with JSON diff
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
@@ -34,7 +34,7 @@
 - [x] T13 `feat(acl): roles CRUD with permission matrix UI`
 - [x] T14 `feat(users): invitations (token, expiry), users & branches screens`
 - [x] T15 `feat(platform): platform guard, platform users, tenants list, plans`
-- [ ] T16 `feat(platform): audited impersonation with banner`
+- [x] T16 `feat(platform): audited impersonation with banner`
 - [ ] T17 `feat(audit): activity log wiring and audit viewer with JSON diff`
 - [ ] T18a `feat(ui): theme tokens from settings (OKLCH scales, dark mode), fonts, base Tailwind config`
 - [ ] T18b `feat(ui): foundation components (spec 23 §1) + /dev/components gallery`

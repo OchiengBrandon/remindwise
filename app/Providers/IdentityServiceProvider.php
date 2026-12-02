@@ -12,6 +12,7 @@ use App\Domain\Identity\Policies\RolePolicy;
 use App\Domain\Identity\Support\ConfigSecuritySettings;
 use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Identity\Support\PasswordPolicy;
+use App\Domain\Platform\Support\ImpersonationSession;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
@@ -29,6 +30,7 @@ class IdentityServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentMembership::class);
+        $this->app->scoped(ImpersonationSession::class);
         $this->app->singletonIf(SecuritySettings::class, ConfigSecuritySettings::class);
         $this->app->singleton(PermissionRegistry::class, static function (): PermissionRegistry {
             $registry = new PermissionRegistry;
@@ -72,8 +74,9 @@ class IdentityServiceProvider extends ServiceProvider
             return $user;
         });
 
-        Event::listen(static function (Login $event): void {
-            if ($event->user instanceof User) {
+        Event::listen(function (Login $event): void {
+            // An operator signing in as the user is not the user's own sign-in.
+            if ($event->user instanceof User && ! $this->app->make(ImpersonationSession::class)->active()) {
                 $event->user->forceFill([
                     'last_login_at' => now(),
                     'last_login_ip' => request()->ip(),

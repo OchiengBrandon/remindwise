@@ -6,6 +6,7 @@ use App\Domain\Identity\Http\Middleware\ApplySessionLifetime;
 use App\Domain\Identity\Http\Middleware\EnsureTenantMember;
 use App\Domain\Identity\Http\Middleware\RequireTwoFactor;
 use App\Domain\Platform\Http\Middleware\AuthorizePlatform;
+use App\Domain\Platform\Http\Middleware\TrackImpersonation;
 use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
@@ -27,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             Route::middleware('web')->prefix('platform')->name('platform.')->group(base_path('routes/platform.php'));
 
-            Route::middleware(['web', 'auth', 'tenant', 'tenant.member', 'tenant.2fa'])
+            Route::middleware(['web', 'auth:web', 'tenant', 'tenant.member', 'tenant.2fa'])
                 ->prefix(config('remindwise.tenancy.path_prefix', 't').'/{tenant}')
                 ->group(base_path('routes/tenant.php'));
         },
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(prepend: [ApplySessionLifetime::class], append: [
             HandleAppearance::class,
+            TrackImpersonation::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

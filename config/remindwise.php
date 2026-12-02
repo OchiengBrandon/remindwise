@@ -57,6 +57,7 @@ return [
         'session_lifetime_minutes' => 120,
         'require_2fa_roles' => [],
         'invitation_ttl_hours' => 168,
+        'impersonation_max_minutes' => 60,
     ],
 
     // How often (minutes) membership last_active_at is refreshed — avoids a write per request.

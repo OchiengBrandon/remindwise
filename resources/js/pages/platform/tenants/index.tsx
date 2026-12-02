@@ -33,11 +33,15 @@ import {
 } from '@/components/ui/sheet';
 import { useTrans } from '@/lib/i18n';
 import {
+    impersonate,
     index,
+    members as membersRoute,
     plan as changePlan,
     status as changeStatus,
     store,
 } from '@/routes/platform/tenants';
+
+const members_url = (tenant: string) => membersRoute.url({ tenant });
 
 type TenantRow = {
     id: string;
@@ -96,6 +100,7 @@ export default function PlatformTenants({
     const [search, setSearch] = useState(filters.search);
     const [creating, setCreating] = useState(false);
     const [suspending, setSuspending] = useState<TenantRow | null>(null);
+    const [impersonating, setImpersonating] = useState<TenantRow | null>(null);
     const [reason, setReason] = useState('');
 
     useEffect(() => {
@@ -254,7 +259,8 @@ export default function PlatformTenants({
                                         </td>
                                         <td className="p-3 text-end">
                                             {(abilities.has('platform.tenants.manage') ||
-                                                abilities.has('platform.tenants.plan')) && (
+                                                abilities.has('platform.tenants.plan') ||
+                                                abilities.has('platform.impersonate')) && (
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
                                                         <Button variant="outline" size="sm">
@@ -265,6 +271,20 @@ export default function PlatformTenants({
                                                         align="end"
                                                         className="min-w-48"
                                                     >
+                                                        {abilities.has('platform.impersonate') &&
+                                                            (t.status === 'active' ||
+                                                                t.status === 'onboarding') && (
+                                                                <>
+                                                                    <DropdownMenuItem
+                                                                        onSelect={() =>
+                                                                            setImpersonating(t)
+                                                                        }
+                                                                    >
+                                                                        {__('Sign in as a user…')}
+                                                                    </DropdownMenuItem>
+                                                                    <DropdownMenuSeparator />
+                                                                </>
+                                                            )}
                                                         {abilities.has(
                                                             'platform.tenants.manage',
                                                         ) && (
@@ -422,6 +442,20 @@ export default function PlatformTenants({
                 </DialogContent>
             </Dialog>
 
+            <Dialog
+                open={impersonating !== null}
+                onOpenChange={(open) => !open && setImpersonating(null)}
+            >
+                <DialogContent>
+                    {impersonating && (
+                        <ImpersonateForm
+                            tenant={impersonating}
+                            onCancel={() => setImpersonating(null)}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
+
             <Sheet open={creating} onOpenChange={setCreating}>
                 <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
                     {creating && (
@@ -546,6 +580,113 @@ function CreateTenantForm({
                     {form.processing ? __('Creating…') : __('Create and invite')}
                 </Button>
             </SheetFooter>
+        </form>
+    );
+}
+
+type Member = { id: string; name: string; email: string; is_owner: boolean };
+
+function ImpersonateForm({ tenant, onCancel }: { tenant: TenantRow; onCancel: () => void }) {
+    const __ = useTrans();
+    const [members, setMembers] = useState<Member[] | null>(null);
+    const [loadError, setLoadError] = useState(false);
+    const form = useForm({ user_id: '', reason: '', minutes: 30 });
+
+    useEffect(() => {
+        let cancelled = false;
+        fetch(members_url(tenant.id), { headers: { Accept: 'application/json' } })
+            .then((response) =>
+                response.ok ? response.json() : Promise.reject(new Error(String(response.status))),
+            )
+            .then((json: { members: Member[] }) => {
+                if (!cancelled) setMembers(json.members);
+            })
+            .catch(() => !cancelled && setLoadError(true));
+        return () => {
+            cancelled = true;
+        };
+    }, [tenant.id]);
+
+    return (
+        <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(impersonate.url({ tenant: tenant.id }));
+            }}
+        >
+            <DialogTitle>{__('Sign in to :name as a user', { name: tenant.name })}</DialogTitle>
+            <DialogDescription>
+                {__('Every action is recorded against you. The session ends automatically.')}
+            </DialogDescription>
+            {loadError ? (
+                <p className="text-sm text-destructive" role="alert">
+                    {__('Could not load members. Please try again.')}
+                </p>
+            ) : members === null ? (
+                <p className="text-sm text-muted-foreground" role="status">
+                    {__('Loading members…')}
+                </p>
+            ) : members.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                    {__('This workspace has no active members yet.')}
+                </p>
+            ) : (
+                <div className="grid gap-1.5">
+                    <Label htmlFor="imp-user">{__('User')}</Label>
+                    <select
+                        id="imp-user"
+                        required
+                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        value={form.data.user_id}
+                        onChange={(e) => form.setData('user_id', e.target.value)}
+                    >
+                        <option value="">{__('Choose a member')}</option>
+                        {members.map((m) => (
+                            <option key={m.id} value={m.id}>
+                                {m.name} — {m.email}
+                                {m.is_owner ? ` (${__('Owner')})` : ''}
+                            </option>
+                        ))}
+                    </select>
+                    <InputError message={form.errors.user_id} />
+                </div>
+            )}
+            <div className="grid gap-1.5">
+                <Label htmlFor="imp-reason">{__('Reason (shared in the audit log)')}</Label>
+                <Input
+                    id="imp-reason"
+                    required
+                    minLength={10}
+                    maxLength={500}
+                    value={form.data.reason}
+                    onChange={(e) => form.setData('reason', e.target.value)}
+                />
+                <InputError message={form.errors.reason} />
+            </div>
+            <div className="grid gap-1.5">
+                <Label htmlFor="imp-minutes">{__('Duration (minutes)')}</Label>
+                <Input
+                    id="imp-minutes"
+                    type="number"
+                    min={5}
+                    value={form.data.minutes}
+                    onChange={(e) => form.setData('minutes', Number(e.target.value))}
+                />
+                <InputError message={form.errors.minutes} />
+            </div>
+            <DialogFooter className="gap-2">
+                <Button type="button" variant="secondary" onClick={onCancel}>
+                    {__('Cancel')}
+                </Button>
+                <Button
+                    type="submit"
+                    variant="destructive"
+                    disabled={form.processing || !form.data.user_id}
+                >
+                    {__('Start impersonation')}
+                </Button>
+            </DialogFooter>
         </form>
     );
 }

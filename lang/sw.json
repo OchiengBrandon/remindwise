@@ -307,5 +307,21 @@
     "Platform user created.": "Mtumiaji wa jukwaa ameundwa.",
     "Platform user updated.": "Mtumiaji wa jukwaa amesasishwa.",
     "You cannot change your own role or status.": "Huwezi kubadilisha jukumu au hali yako mwenyewe.",
-    "Keep at least one active platform owner.": "Baki na angalau mmiliki mmoja wa jukwaa anayetumika."
+    "Keep at least one active platform owner.": "Baki na angalau mmiliki mmoja wa jukwaa anayetumika.",
+    ":operator is signed in as :user": ":operator ameingia kama :user",
+    "ends :when": "inaisha :when",
+    "Stop impersonating": "Acha kuigiza",
+    "Sign in as a user…": "Ingia kama mtumiaji…",
+    "Sign in to :name as a user": "Ingia kwenye :name kama mtumiaji",
+    "Every action is recorded against you. The session ends automatically.": "Kila kitendo kinarekodiwa dhidi yako. Kipindi kinaisha chenyewe.",
+    "Could not load members. Please try again.": "Imeshindwa kupakia wanachama. Tafadhali jaribu tena.",
+    "Loading members…": "Inapakia wanachama…",
+    "This workspace has no active members yet.": "Eneo hili la kazi bado halina wanachama wanaotumika.",
+    "User": "Mtumiaji",
+    "Choose a member": "Chagua mwanachama",
+    "Reason (shared in the audit log)": "Sababu (inaonekana kwenye kumbukumbu za ukaguzi)",
+    "Duration (minutes)": "Muda (dakika)",
+    "Start impersonation": "Anza kuigiza",
+    "The impersonation session has ended.": "Kipindi cha kuigiza kimeisha.",
+    "Choose an active member of this workspace.": "Chagua mwanachama anayetumika wa eneo hili la kazi."
 }

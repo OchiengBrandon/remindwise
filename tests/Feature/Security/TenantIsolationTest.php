@@ -7,6 +7,7 @@ use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Models\TenantDomain;
 use App\Domain\Tenancy\Support\CurrentTenant;
+use App\Models\Contracts\PlatformOwned;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
@@ -55,6 +56,10 @@ it('requires every model whose table has tenant_id to use BelongsToTenant', func
 
     foreach (TenantModelCatalog::allModels() as $class) {
         $model = new $class;
+
+        if ($model instanceof PlatformOwned) {
+            continue;
+        }
 
         if (Schema::hasColumn($model->getTable(), 'tenant_id') && ! in_array(BelongsToTenant::class, class_uses_recursive($class), true)) {
             $missing[] = $class;

@@ -22,6 +22,11 @@ declare module '@inertiajs/core' {
             tenant: CurrentTenant | null;
             workspaces: WorkspaceSummary[];
             can: string[];
+            impersonation: {
+                operator: string | null;
+                user: string | null;
+                expires_at: string;
+            } | null;
             operator: {
                 id: string;
                 name: string;

@@ -307,5 +307,21 @@
     "Platform user created.": "Platform user created.",
     "Platform user updated.": "Platform user updated.",
     "You cannot change your own role or status.": "You cannot change your own role or status.",
-    "Keep at least one active platform owner.": "Keep at least one active platform owner."
+    "Keep at least one active platform owner.": "Keep at least one active platform owner.",
+    ":operator is signed in as :user": ":operator is signed in as :user",
+    "ends :when": "ends :when",
+    "Stop impersonating": "Stop impersonating",
+    "Sign in as a user…": "Sign in as a user…",
+    "Sign in to :name as a user": "Sign in to :name as a user",
+    "Every action is recorded against you. The session ends automatically.": "Every action is recorded against you. The session ends automatically.",
+    "Could not load members. Please try again.": "Could not load members. Please try again.",
+    "Loading members…": "Loading members…",
+    "This workspace has no active members yet.": "This workspace has no active members yet.",
+    "User": "User",
+    "Choose a member": "Choose a member",
+    "Reason (shared in the audit log)": "Reason (shared in the audit log)",
+    "Duration (minutes)": "Duration (minutes)",
+    "Start impersonation": "Start impersonation",
+    "The impersonation session has ended.": "The impersonation session has ended.",
+    "Choose an active member of this workspace.": "Choose an active member of this workspace."
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Platform\Http\Controllers\ImpersonationController;
 use App\Domain\Platform\Http\Controllers\PlanController;
 use App\Domain\Platform\Http\Controllers\PlatformAuthController;
 use App\Domain\Platform\Http\Controllers\PlatformProfileController;
@@ -36,6 +37,12 @@ Route::middleware('auth:platform')->group(function (): void {
         Route::post('tenants', [PlatformTenantController::class, 'store'])->name('tenants.store');
         Route::put('tenants/{tenant}/status', [PlatformTenantController::class, 'status'])->name('tenants.status');
     });
+    Route::middleware('platform.can:platform.impersonate')->group(function (): void {
+        Route::get('tenants/{tenant}/members', [ImpersonationController::class, 'members'])->name('tenants.members');
+        Route::post('tenants/{tenant}/impersonate', [ImpersonationController::class, 'start'])->name('tenants.impersonate');
+    });
+    Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
+
     Route::middleware('platform.can:platform.tenants.plan')->put('tenants/{tenant}/plan', [PlatformTenantController::class, 'plan'])->name('tenants.plan');
 
     Route::middleware('platform.can:platform.plans.manage')->group(function (): void {

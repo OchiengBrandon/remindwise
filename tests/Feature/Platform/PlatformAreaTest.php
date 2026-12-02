@@ -105,7 +105,7 @@ it('suspends with a reason, reactivates, closes and changes plans', function ():
 
 it('lists tenants with usage, search and status filter', function (): void {
     Tenant::factory()->create(['name' => 'Kisumu Optics', 'slug' => 'kisumu-optics']);
-    Tenant::factory()->suspended()->create(['name' => 'Nakuru Salon']);
+    Tenant::factory()->suspended()->create(['name' => 'Nakuru Salon', 'slug' => 'nakuru-salon']);
     User::factory()->memberOf(Tenant::query()->where('slug', 'kisumu-optics')->first())->create();
 
     $this->actingAs(PlatformUser::factory()->role(PlatformRole::Readonly)->create(), 'platform')
