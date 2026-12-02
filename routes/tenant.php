@@ -10,6 +10,7 @@ use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
 use App\Domain\Messaging\Http\Controllers\OutboxController;
 use App\Domain\Messaging\Http\Controllers\ProviderController;
+use App\Domain\Messaging\Http\Controllers\ReminderRuleController;
 use App\Domain\Messaging\Http\Controllers\SendController;
 use App\Domain\Messaging\Http\Controllers\TemplateController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
@@ -77,6 +78,10 @@ Route::get('sms/outbox', [OutboxController::class, 'index'])->name('outbox.index
 Route::get('sms/outbox/{message}/events', [OutboxController::class, 'events'])->name('outbox.events');
 Route::post('sms/outbox/{message}/retry', [OutboxController::class, 'retry'])->name('outbox.retry');
 Route::post('sms/outbox/{message}/cancel', [OutboxController::class, 'cancel'])->name('outbox.cancel');
+Route::get('reminders', [ReminderRuleController::class, 'index'])->name('reminders.index');
+Route::post('reminders', [ReminderRuleController::class, 'store'])->name('reminders.store');
+Route::put('reminders/{rule}', [ReminderRuleController::class, 'update'])->name('reminders.update');
+Route::delete('reminders/{rule}', [ReminderRuleController::class, 'destroy'])->name('reminders.destroy');
 Route::get('sms/templates', [TemplateController::class, 'index'])->name('templates.index');
 Route::post('sms/templates', [TemplateController::class, 'store'])->name('templates.store');
 Route::post('sms/templates/preview', [TemplateController::class, 'preview'])->name('templates.preview');

@@ -1,5 +1,6 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
+    Bell,
     Building2,
     Inbox,
     Send,
@@ -35,6 +36,7 @@ import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
 import { index as providersIndex } from '@/routes/providers';
+import { index as remindersIndex } from '@/routes/reminders';
 import { index as templatesIndex } from '@/routes/templates';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
@@ -128,6 +130,13 @@ export function useNavigation(): NavEntry[] {
             href: outboxIndex(),
             icon: Inbox,
             shortcut: 'l',
+        },
+        can('workflows.view') && {
+            key: 'reminders',
+            title: __('Reminders'),
+            href: remindersIndex(),
+            icon: Bell,
+            shortcut: 'n',
         },
         can('templates.manage') && {
             key: 'templates',

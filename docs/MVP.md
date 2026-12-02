@@ -16,7 +16,7 @@ seeded rows, editable in the UI.
 | 5 | SMS: Onfon + Log drivers, provider screen (credentials, test, balance, sender ID), DLR webhook | done |
 | 6 | Templates: variables, segment counter, preview; en/sw seeds | done |
 | 7 | Outbox, Quick Send, bulk send with review, log, STOP opt-out, quiet hours | |
-| 8 | Reminder rules engine + Reminders screen | |
+| 8 | Reminder rules engine + Reminders screen | done |
 | 9 | Recurring schedules | |
 | 10 | Scheduler (one cron line) + database queue worker | |
 | 11 | Dashboard | |
