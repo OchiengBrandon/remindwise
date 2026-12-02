@@ -56,6 +56,11 @@ class HandleInertiaRequests extends Middleware
             'tenant' => fn (): ?array => $this->tenant($request),
             'workspaces' => fn (): array => $this->workspaces($request),
             'can' => fn (): array => $this->abilities($request),
+            'map' => fn (): array => [
+                'tile_url' => config()->string('remindwise.map.tile_url'),
+                'attribution' => config()->string('remindwise.map.attribution'),
+                'default_center' => config()->array('remindwise.map.default_center'),
+            ],
         ];
     }
 

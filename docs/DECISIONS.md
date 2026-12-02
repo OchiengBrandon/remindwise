@@ -73,3 +73,9 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 - Workspace owners (`tenant_user.is_owner`) pass every gate inside their tenant via `Gate::before`.
 - `tenant.2fa` middleware enforces `security.require_2fa_roles`.
 - Tenant-owned factories default `tenant_id` to the active tenant (`ResolvesTenant`).
+
+### D-018 · Invitations, member access and branches
+- **Decision:** `user_invitations` stores only a sha256 of the emailed 64-char token; resending issues a new token (old link dies) and extends the expiry (`security.invitation_ttl_hours`). Inviting an email that already has a pending invite revokes the old one. Accepting: new emails create a verified account (name + password per policy); existing accounts must sign in as the invited email. Acceptance creates/reactivates the membership with branch restriction and syncs roles by name within the tenant.
+- The invitation email is a Laravel notification carrying the `system.user_invite` variable set; module 07 swaps rendering to the DB template.
+- Members cannot disable themselves; owners cannot be disabled. The default branch can't be deleted, unset or deactivated; the first branch becomes default.
+- Branch map pin: Leaflet (lazy chunk) with a configurable tile server (`map.tile_url` fallback → OSM), lat/lng inputs, "use my location".

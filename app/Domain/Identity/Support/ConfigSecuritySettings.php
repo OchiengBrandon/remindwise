@@ -34,6 +34,11 @@ final class ConfigSecuritySettings implements SecuritySettings
         return config()->integer('remindwise.security.session_lifetime_minutes');
     }
 
+    public function invitationTtlHours(): int
+    {
+        return config()->integer('remindwise.security.invitation_ttl_hours');
+    }
+
     public function requireTwoFactorRoles(): array
     {
         return array_values(array_filter(config()->array('remindwise.security.require_2fa_roles'), is_string(...)));

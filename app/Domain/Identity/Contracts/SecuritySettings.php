@@ -19,6 +19,8 @@ interface SecuritySettings
 
     public function sessionLifetimeMinutes(): int;
 
+    public function invitationTtlHours(): int;
+
     /** @return list<string> role names that must have 2FA enabled */
     public function requireTwoFactorRoles(): array;
 }

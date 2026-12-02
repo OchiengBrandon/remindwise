@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Domain\Identity\Http\Controllers\InvitationController;
 use App\Domain\Identity\Http\Controllers\RoleController;
+use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Tenancy\Http\Controllers\BranchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,3 +24,16 @@ Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.ed
 Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
 Route::post('roles/{role}/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate');
 Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+Route::get('users', [UserController::class, 'index'])->name('users.index');
+Route::put('users/{membership}', [UserController::class, 'update'])->name('users.update');
+Route::post('users/{membership}/disable', [UserController::class, 'disable'])->name('users.disable');
+Route::post('users/{membership}/enable', [UserController::class, 'enable'])->name('users.enable');
+Route::post('invitations', [InvitationController::class, 'store'])->name('invitations.store');
+Route::post('invitations/{invitation}/resend', [InvitationController::class, 'resend'])->name('invitations.resend');
+Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');
+
+Route::get('branches', [BranchController::class, 'index'])->name('branches.index');
+Route::post('branches', [BranchController::class, 'store'])->name('branches.store');
+Route::put('branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+Route::delete('branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');

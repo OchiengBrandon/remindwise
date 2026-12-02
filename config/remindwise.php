@@ -49,10 +49,18 @@ return [
         ],
         'session_lifetime_minutes' => 120,
         'require_2fa_roles' => [],
+        'invitation_ttl_hours' => 168,
     ],
 
     // How often (minutes) membership last_active_at is refreshed — avoids a write per request.
     'activity_touch_minutes' => 5,
+
+    // Fallbacks for the map settings used by location pickers (tile server is replaceable).
+    'map' => [
+        'tile_url' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        'attribution' => '&copy; OpenStreetMap contributors',
+        'default_center' => ['lat' => 0.0236, 'lng' => 37.9062],
+    ],
 
     // Chrome binary for Browsershot (vps PDFs) — infra path, e.g. $CHROME_PATH in cloud sessions.
     'chrome_path' => env('CHROME_PATH'),

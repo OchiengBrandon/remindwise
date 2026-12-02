@@ -39,6 +39,11 @@ function fakeSecurity(array $overrides = []): void
             return (int) ($this->o['lifetime'] ?? 120);
         }
 
+        public function invitationTtlHours(): int
+        {
+            return 168;
+        }
+
         public function requireTwoFactorRoles(): array
         {
             return [];

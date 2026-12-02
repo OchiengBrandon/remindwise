@@ -22,6 +22,11 @@ declare module '@inertiajs/core' {
             tenant: CurrentTenant | null;
             workspaces: WorkspaceSummary[];
             can: string[];
+            map: {
+                tile_url: string;
+                attribution: string;
+                default_center: { lat: number; lng: number };
+            };
             [key: string]: unknown;
         };
     }
