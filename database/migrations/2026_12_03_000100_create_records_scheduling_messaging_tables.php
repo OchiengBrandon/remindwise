@@ -46,7 +46,7 @@ return new class extends Migration
             $t->string('preferred_language', 5)->nullable();
             $t->string('address_line')->nullable();
             $t->string('town', 100)->nullable();
-            $t->string('source', 30)->default('walk_in');
+            $t->string('source', 30)->nullable();
             $t->string('status', 20)->default('active');
             $t->timestamp('last_visit_at')->nullable();
             $t->timestamp('next_appointment_at')->nullable();

@@ -899,5 +899,7 @@
     "Nothing booked today": "Hakuna kilichopangwa leo",
     "SMS account": "Akaunti ya SMS",
     "Failed (7 days)": "Zilizoshindwa (siku 7)",
-    "Not connected": "Haijaunganishwa"
+    "Not connected": "Haijaunganishwa",
+    "settings.group.terminology": "Maneno",
+    "settings.group.lists": "Orodha na chaguo"
 }

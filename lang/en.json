@@ -899,5 +899,7 @@
     "Nothing booked today": "Nothing booked today",
     "SMS account": "SMS account",
     "Failed (7 days)": "Failed (7 days)",
-    "Not connected": "Not connected"
+    "Not connected": "Not connected",
+    "settings.group.terminology": "Wording",
+    "settings.group.lists": "Lists & options"
 }

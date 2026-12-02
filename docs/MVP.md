@@ -22,4 +22,4 @@ seeded rows, editable in the UI.
 | 11 | Dashboard | done |
 | 12 | Demo seeder | done |
 | 13 | docs/DEPLOY_CPANEL.md | done |
-| 14 | Fresh migrate --seed + click-through | |
+| 14 | Fresh migrate --seed + click-through | ✅ login → patient → appointment → reminders → order ready → SMS log → send → today/providers/settings, mobile, no console errors |

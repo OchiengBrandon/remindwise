@@ -11,10 +11,12 @@ use App\Domain\Records\Models\Person;
 use App\Domain\Scheduling\Actions\ChangeAppointmentStatus;
 use App\Domain\Scheduling\Actions\SaveAppointment;
 use App\Domain\Scheduling\Models\AppointmentType;
+use App\Domain\Settings\Support\Scope;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\BusinessPacks;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Support\Clock\Clock;
+use App\Support\Facades\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -36,6 +38,7 @@ final class DemoSeeder extends Seeder
             return;
         }
         BusinessPacks::apply($tenant, 'eye_clinic');
+        Settings::set('general.support_phone', '+254711000000', Scope::tenant($tenant), 'Demo data');
 
         $current->runAs($tenant, function () use ($people, $book, $status, $orders, $clock): void {
             ChannelProvider::query()->firstOrCreate(['driver_key' => 'log'], [

@@ -10,10 +10,12 @@ use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ImpersonationSession;
+use App\Domain\Settings\Models\SettingDefinition;
 use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
+use App\Support\Facades\Settings;
 use App\Support\Runtime\RuntimeMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -68,6 +70,7 @@ class HandleInertiaRequests extends Middleware
             'locales' => config()->array('remindwise.locales'),
             // Active feature flags for the workspace (spec 02 §4); menus and widgets hide the rest.
             'features' => $this->features(...),
+            'terms' => $this->terms(...),
             // Set per request from security.session_lifetime (ApplySessionLifetime); null for guests.
             'session_lifetime_minutes' => fn (): ?int => Auth::guard('web')->check() || Auth::guard('platform')->check()
                 ? config()->integer('session.lifetime')
@@ -149,6 +152,24 @@ class HandleInertiaRequests extends Middleware
             'current' => is_string($selected) && collect($options)->contains('id', $selected) ? $selected : null,
             'options' => $options,
         ];
+    }
+
+    /**
+     * Business wording (terminology.<term>.<one|other>) for the current workspace.
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function terms(): array
+    {
+        $terms = [];
+        foreach (SettingDefinition::query()->where('key', 'like', 'terminology.%')->pluck('key') as $key) {
+            $parts = explode('.', (string) $key);
+            if (count($parts) === 3) {
+                $terms[$parts[1]][$parts[2]] = Settings::get((string) $key)->string();
+            }
+        }
+
+        return $terms;
     }
 
     /** @return list<string> */
