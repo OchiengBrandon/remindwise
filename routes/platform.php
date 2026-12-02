@@ -11,6 +11,7 @@ use App\Domain\Platform\Http\Controllers\PlatformAuthController;
 use App\Domain\Platform\Http\Controllers\PlatformProfileController;
 use App\Domain\Platform\Http\Controllers\PlatformTenantController;
 use App\Domain\Platform\Http\Controllers\PlatformUserController;
+use App\Domain\Settings\Http\Controllers\PlatformSettingsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -63,6 +64,11 @@ Route::middleware('auth:platform')->group(function (): void {
         Route::post('system/failed-jobs/{uuid}/retry', [FailedJobController::class, 'retry'])->whereUuid('uuid')->name('system.failed-jobs.retry');
         Route::delete('system/failed-jobs/{uuid}', [FailedJobController::class, 'destroy'])->whereUuid('uuid')->name('system.failed-jobs.destroy');
         Route::delete('system/failed-jobs', [FailedJobController::class, 'flush'])->name('system.failed-jobs.flush');
+    });
+
+    Route::middleware('platform.can:platform.settings.manage')->group(function (): void {
+        Route::get('settings', [PlatformSettingsController::class, 'index'])->name('settings.index');
+        Route::put('settings', [PlatformSettingsController::class, 'update'])->name('settings.update');
     });
 
     Route::middleware('platform.can:platform.users.manage')->group(function (): void {

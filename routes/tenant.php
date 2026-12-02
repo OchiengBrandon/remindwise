@@ -9,6 +9,7 @@ use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
+use App\Domain\Settings\Http\Controllers\WorkspaceSettingsController;
 use App\Domain\Tenancy\Http\Controllers\BranchController;
 use App\Domain\Tenancy\Http\Controllers\TenantDomainController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,9 @@ Route::post('users/{membership}/enable', [UserController::class, 'enable'])->nam
 Route::post('invitations', [InvitationController::class, 'store'])->name('invitations.store');
 Route::post('invitations/{invitation}/resend', [InvitationController::class, 'resend'])->name('invitations.resend');
 Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');
+
+Route::get('settings', [WorkspaceSettingsController::class, 'index'])->name('workspace-settings.index');
+Route::put('settings', [WorkspaceSettingsController::class, 'update'])->name('workspace-settings.update');
 
 Route::get('domains', [TenantDomainController::class, 'index'])->name('domains.index');
 Route::post('domains', [TenantDomainController::class, 'store'])->name('domains.store');
