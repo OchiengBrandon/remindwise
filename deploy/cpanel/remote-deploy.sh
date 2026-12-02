@@ -103,7 +103,11 @@ activate() { # activate <release dir>
 prune() {
   local keep_from active
   active="$(readlink -f "$CURRENT" 2>/dev/null || true)"
-  mapfile -t all < <(find "$RELEASES" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+  # no process substitution: cron jobs on some shared hosts have no /dev/fd
+  local listing
+  listing="$(find "$RELEASES" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)"
+  local -a all=()
+  [[ -n "$listing" ]] && mapfile -t all <<< "$listing"
   keep_from=$(( ${#all[@]} - KEEP ))
   for (( i = 0; i < keep_from; i++ )); do
     [[ "$RELEASES/${all[$i]}" == "$active" ]] && continue
@@ -140,7 +144,7 @@ main() {
         rm -rf "$target" && cp -a "$2" "$target"
       fi
       activate "$target"
-      prune
+      prune || log "pruning old releases failed (the new release is live)"
       ;;
     "" | -h | --help) sed -n '2,12p' "$0"; exit 64 ;;
     *)
@@ -157,7 +161,7 @@ main() {
       tar -xzf "$tarball" -C "$target"
       log "extracted to $target"
       activate "$target"
-      prune
+      prune || log "pruning old releases failed (the new release is live)"
       ;;
   esac
   log "done"
