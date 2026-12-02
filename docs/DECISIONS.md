@@ -38,3 +38,11 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 ### D-009 · Runtime mode resolution
 - **Decision:** `config/queue.php`, `cache.php`, `broadcasting.php` and `laravel-pdf.php` derive their defaults from `REMINDWISE_RUNTIME_MODE` (explicit `QUEUE_CONNECTION`/`CACHE_STORE` still win so tests can use `sync`/`array`). `App\Support\Runtime\RuntimeMode` exposes the mapping; only providers/bindings read it. The frontend receives `runtime.live.transport` (reverb|polling) as a shared prop.
 - Horizon runs three supervisors (critical; workflows+sms+email; default+integrations+imports+reports) in vps mode.
+
+### D-010 · One canonical route shape for every tenant resolution mode
+- **Context:** Spec 01 §4 allows subdomain, path (`/t/{slug}`) and verified custom domains, chosen at runtime by a platform setting.
+- **Decision:** Tenant routes are registered once under `/t/{tenant}`. A global `IdentifyTenantFromHost` middleware rewrites host-identified requests (custom domain first, then `{slug}.{root_domain}` in subdomain mode) to that canonical path; `ResolveTenant` (route middleware `tenant`) loads the tenant, rejects inaccessible ones (403), sets `CurrentTenant`, hides the route parameter and, for host-identified requests, strips the prefix from generated URLs via `URL::formatPathUsing`. Global paths (auth, platform, webhooks, API…) are never rewritten.
+- **Consequences:** Feature code and route names are identical in every mode; switching `tenancy.resolution_mode` needs no redeploy. Until module 02 exists the mode/root domain come from `TenancyResolutionSettings` (config fallback).
+
+### D-011 · Tenant scope is inert without a tenant context
+- **Decision:** `TenantScope` filters by `tenant_id` only when `CurrentTenant` is set; platform screens and tenant-iterating commands run without context and use `acrossTenants()` explicitly. Writes with a foreign `tenant_id` while a tenant is active throw `TenantMismatch`; changing `tenant_id` on update always throws.

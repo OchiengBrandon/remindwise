@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -35,9 +35,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(BranchFactory::class)]
 class Branch extends Model
 {
+    use BelongsToTenant;
+
     /** @use HasFactory<BranchFactory> */
     use HasFactory;
-
     use SoftDeletes;
 
     protected $fillable = [
@@ -68,12 +69,6 @@ class Branch extends Model
                     ->update(['is_default' => false]);
             }
         });
-    }
-
-    /** @return BelongsTo<Tenant, $this> */
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
     }
 
     /** @param Builder<Branch> $query */

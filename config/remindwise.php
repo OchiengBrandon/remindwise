@@ -21,6 +21,21 @@ return [
         'poll_seconds_fallback' => 15,
     ],
 
+    // Fallbacks for the platform settings `tenancy.resolution_mode` and `platform.root_domain`.
+    'tenancy' => [
+        'resolution_mode' => 'path',
+        'root_domain' => null,
+        'path_prefix' => 't',
+        // Subdomain labels that never identify a tenant.
+        'reserved_slugs' => ['www', 'app', 'api', 'admin', 'platform', 'mail', 'static', 'assets', 'status', 'help', 'docs'],
+        // Global (non-tenant) paths that are never rewritten when a tenant host is detected.
+        'host_passthrough_paths' => [
+            'up', 'health', 'build', 'storage', 'login', 'logout', 'two-factor-challenge', 'forgot-password',
+            'reset-password', 'user', 'settings', 'platform', 'webhooks', 'hooks', 'api', 'l', 'u', 'e', 'book',
+            'f', '_ops', '.well-known', 'passkeys', 'invitations', 'workspaces', 'dev',
+        ],
+    ],
+
     // Chrome binary for Browsershot (vps PDFs) — infra path, e.g. $CHROME_PATH in cloud sessions.
     'chrome_path' => env('CHROME_PATH'),
 ];

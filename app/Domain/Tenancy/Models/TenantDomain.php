@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use Carbon\CarbonImmutable;
 use Database\Factories\TenantDomainFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
@@ -26,6 +26,8 @@ use Illuminate\Support\Str;
 #[UseFactory(TenantDomainFactory::class)]
 class TenantDomain extends Model
 {
+    use BelongsToTenant;
+
     /** @use HasFactory<TenantDomainFactory> */
     use HasFactory;
 
@@ -49,12 +51,6 @@ class TenantDomain extends Model
                 $domain->verification_token = Str::random(40);
             }
         });
-    }
-
-    /** @return BelongsTo<Tenant, $this> */
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
     }
 
     public function isVerified(): bool

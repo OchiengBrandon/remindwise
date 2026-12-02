@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
+use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -18,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+        // Custom domains / subdomains are rewritten to the canonical /t/{slug} path before routing.
+        $middleware->prepend(IdentifyTenantFromHost::class);
+        $middleware->alias(['tenant' => ResolveTenant::class]);
 
         $middleware->web(append: [
             HandleAppearance::class,
