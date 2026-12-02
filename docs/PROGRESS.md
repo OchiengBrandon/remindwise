@@ -4,11 +4,12 @@
 > Checklist copied from `docs/spec/22-build-plan.md`.
 
 ## Current position
-- **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T24 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01 review — walk specs 01, 18, 20, 23, 24 line by line into `docs/reviews/M01-review.md` (requirement → file → test), implement gaps, CHANGELOG, then merge `m01-foundation` → `main`, tag `v0.1.0`, release
+- **Milestone:** M02 — Settings & flags (branch `m02-settings`, stacked on `m01-foundation`, see D-028)
+- **Last completed task:** M01 complete — review `docs/reviews/M01-review.md`, changelog v0.1.0; PR https://github.com/OchiengBrandon/remindwise/pull/1 awaiting CI
+- **Next step:** M02-T01 — setting_definitions / setting_values / setting_history migrations + models (spec 02)
 
 ## Needs human
+- **Merge M01 once CI runs:** after the billing lock is lifted and CI on PR #1 is green, merge `m01-foundation` → `main` (`--no-ff`), tag `v0.1.0` and publish the release (notes in `docs/CHANGELOG.md`). Later milestone PRs stack on it (D-028).
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
 
 ## Carried forward (depends on later modules)

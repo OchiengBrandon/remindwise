@@ -118,3 +118,6 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-027 · cPanel deploy workflow uses native tools
 - **Decision:** `deploy-cpanel.yml` uses `ssh`/`scp`, `lftp` (FTPS mirror) and `curl` against cPanel UAPI instead of the third-party `appleboy/*` and `SamKirkland/FTP-Deploy-Action` actions named in spec 24 §3: same behaviour, no third-party code holding deploy secrets. Release ids are `<UTC timestamp>-<sha>` so lexical order is deploy order (rollback and pruning rely on it). A `first_deploy` input skips the health gate and rollback for the run before `remindwise:install`. The FTP and cPanel Git transports roll back through `POST /_ops/rollback` (same token as the deploy hook). CI lint now runs shellcheck on every shell script; workflows are checked with actionlint locally.
+
+### D-028 · Milestones stack while CI is blocked
+- **Decision:** The process merges a milestone only after CI is green. While GitHub Actions cannot start jobs (account billing lock), finished milestones stay open as PRs and the next milestone branches from the previous milestone branch (`m02-settings` from `m01-foundation`, …). Once CI runs, the PRs are merged in order with `--no-ff`, tagged `v0.<nn>.0` and released; later PRs then rebase onto `main` automatically because they contain the earlier history.
