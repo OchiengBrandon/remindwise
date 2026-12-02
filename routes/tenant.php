@@ -9,6 +9,7 @@ use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
+use App\Domain\Orders\Http\Controllers\OrderController;
 use App\Domain\Records\Http\Controllers\PersonController;
 use App\Domain\Records\Http\Controllers\PersonLookupController;
 use App\Domain\Records\Http\Controllers\PersonTransferController;
@@ -59,6 +60,10 @@ Route::get('today', [AppointmentController::class, 'today'])->name('appointments
 Route::post('appointments', [AppointmentController::class, 'store'])->name('appointments.store');
 Route::put('appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update');
 Route::put('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
+Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
+Route::put('orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+Route::put('orders/{order}/stage', [OrderController::class, 'stage'])->name('orders.stage');
 Route::get('appointment-types', [AppointmentTypeController::class, 'index'])->name('appointment-types.index');
 Route::post('appointment-types', [AppointmentTypeController::class, 'store'])->name('appointment-types.store');
 Route::put('appointment-types/{type}', [AppointmentTypeController::class, 'update'])->name('appointment-types.update');

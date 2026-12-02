@@ -746,5 +746,13 @@
     "Type": "Type",
     "Date and time": "Date and time",
     "Anyone": "Anyone",
-    "Set status": "Set status"
+    "Set status": "Set status",
+    "Drag a card or use the arrow to move it to the next stage.": "Drag a card or use the arrow to move it to the next stage.",
+    "Show older closed": "Show older closed",
+    "New :term": "New :term",
+    ":n days here": ":n days here",
+    "Total": "Total",
+    "Paid": "Paid",
+    "Promised": "Promised",
+    ":term created.": ":term created."
 }

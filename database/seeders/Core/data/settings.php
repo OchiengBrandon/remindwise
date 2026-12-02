@@ -99,6 +99,7 @@ return [
             ['key' => 'cancelled', 'label' => 'Cancelled', 'color' => '#94A3B8', 'stage' => 'cancelled'],
         ], 'PT', 'Order stages', 'Hatua za oda', $public],
         'orders.fields' => ['json', [['key' => 'description', 'label' => 'Description', 'type' => 'text']], 'PT', 'Order fields', 'Sehemu za oda', $public],
+        'orders.number_format' => ['string', '{PREFIX}-{YYYY}-{SEQ:5}', 'PT', 'Order number format', 'Muundo wa namba ya oda', []],
         'orders.number_prefix' => ['string', 'ORD', 'PT', 'Order number prefix', 'Kiambishi cha namba ya oda', ['options' => ['max_length' => 10]]],
     ],
     'messaging' => [

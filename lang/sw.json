@@ -746,5 +746,13 @@
     "Type": "Aina",
     "Date and time": "Tarehe na saa",
     "Anyone": "Yeyote",
-    "Set status": "Weka hali"
+    "Set status": "Weka hali",
+    "Drag a card or use the arrow to move it to the next stage.": "Buruta kadi au tumia mshale kuisogeza hatua inayofuata.",
+    "Show older closed": "Onyesha zilizofungwa zamani",
+    "New :term": ":term mpya",
+    ":n days here": "siku :n hapa",
+    "Total": "Jumla",
+    "Paid": "Kilicholipwa",
+    "Promised": "Tarehe iliyoahidiwa",
+    ":term created.": ":term imeundwa."
 }

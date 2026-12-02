@@ -1,6 +1,7 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Building2,
+    Glasses,
     CalendarDays,
     ClipboardList,
     Tags,
@@ -25,6 +26,7 @@ import {
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
+import { index as ordersIndex } from '@/routes/orders';
 import { index as peopleIndex } from '@/routes/people';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
@@ -76,6 +78,13 @@ export function useNavigation(): NavEntry[] {
             href: peopleIndex(),
             icon: Contact,
             shortcut: 'p',
+        },
+        can('records.view') && {
+            key: 'orders',
+            title: term('order', true),
+            href: ordersIndex(),
+            icon: Glasses,
+            shortcut: 'o',
         },
         can('users.manage') && {
             key: 'users',

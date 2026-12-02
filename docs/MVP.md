@@ -12,7 +12,7 @@ seeded rows, editable in the UI.
 | 1 | Data layer: people, consents, appointment types, appointments, visits, orders, providers, templates, messages, reminder rules, recurring schedules | done |
 | 2 | Patients: list/search, form, profile page, consent, CSV import, export | done |
 | 3 | Appointments: types, calendar, Today board, statuses, last/next visit, recall | done |
-| 4 | Spectacle orders: form + Kanban (stages from settings) | |
+| 4 | Spectacle orders: form + Kanban (stages from settings) | done |
 | 5 | SMS: Onfon + Log drivers, provider screen (credentials, test, balance, sender ID), DLR webhook | |
 | 6 | Templates: variables, segment counter, preview; en/sw seeds | |
 | 7 | Outbox, Quick Send, bulk send with review, log, STOP opt-out, quiet hours | |
