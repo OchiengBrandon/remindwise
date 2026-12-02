@@ -27,5 +27,6 @@ final class CoreSeeder extends Seeder
     public function run(SyncPermissions $permissions): void
     {
         $permissions->handle(prune: ! $this->onlyMissing);
+        $this->call(CoreSettingsSeeder::class);
     }
 }

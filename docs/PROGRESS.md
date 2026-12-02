@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M02 — Settings & flags (branch `m02-settings`, stacked on `m01-foundation`, see D-028)
-- **Last completed task:** M01 complete — review `docs/reviews/M01-review.md`, changelog v0.1.0; PR https://github.com/OchiengBrandon/remindwise/pull/1 awaiting CI
-- **Next step:** M02-T01 — setting_definitions / setting_values / setting_history migrations + models (spec 02)
+- **Last completed task:** M02-T06
+- **Next step:** M02-T07 — generic settings screen (groups/sections, search, scope switcher, source badges, override/reset, dirty bar, secrets Replace) for tenant and platform
 
 ## Needs human
 - **Merge M01 once CI runs:** after the billing lock is lifted and CI on PR #1 is green, merge `m01-foundation` → `main` (`--no-ff`), tag `v0.1.0` and publish the release (notes in `docs/CHANGELOG.md`). Later milestone PRs stack on it (D-028).
@@ -59,12 +59,12 @@
 - [x] T24 `test(deploy): cPanel-like Docker test env job (no Redis/Node/Supervisor) deploying the artefact`
 
 ## M02 — Settings & flags (`m02-settings`) · spec 02
-- [ ] T01 `feat(settings): setting_definitions/values/history migrations + models`
-- [ ] T02 `feat(settings): SettingsService resolution chain with typed casters`
-- [ ] T03 `feat(settings): cache strategy per runtime mode with bust on write`
-- [ ] T04 `feat(settings): secret handling (encrypt, mask, never serialise)`
-- [ ] T05 `feat(settings): Pennant SettingsFeatureDriver + feature middleware`
-- [ ] T06 `feat(settings): CoreSettingsSeeder with all platform/tenant definitions`
+- [x] T01 `feat(settings): setting_definitions/values/history migrations + models`
+- [x] T02 `feat(settings): SettingsService resolution chain with typed casters`
+- [x] T03 `feat(settings): cache strategy per runtime mode with bust on write`
+- [x] T04 `feat(settings): secret handling (encrypt, mask, never serialise)`
+- [x] T05 `feat(settings): Pennant SettingsFeatureDriver + feature middleware`
+- [x] T06 `feat(settings): CoreSettingsSeeder with all platform/tenant definitions`
 - [ ] T07 `feat(settings-ui): generic settings screen (groups, search, scope switcher, source badges, override/reset)`
 - [ ] T08 `feat(settings-ui): history drawer, import/export JSON, test-action hooks`
 - [ ] T09 `refactor(core): replace any config/literal usages with Settings reads (branding, locale, timezone, product name)`

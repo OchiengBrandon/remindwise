@@ -31,7 +31,11 @@ type Limits = {
     workflows: number | null;
     api_access: boolean;
     integrations: string[];
+    /** Features the plan switches off (absent or true = allowed). */
+    features?: Record<string, boolean>;
 };
+
+type FeatureOption = { key: string; label: string };
 
 type Plan = {
     id: string;
@@ -60,9 +64,11 @@ const numericLimits = [
 export default function Plans({
     plans,
     default_currency,
+    feature_catalog,
 }: {
     plans: Plan[];
     default_currency: string;
+    feature_catalog: FeatureOption[];
 }) {
     const __ = useTrans();
     const [editing, setEditing] = useState<Plan | 'new' | null>(null);
@@ -181,6 +187,7 @@ export default function Plans({
                             key={editing === 'new' ? 'new' : editing.id}
                             plan={editing === 'new' ? null : editing}
                             currency={default_currency}
+                            featureCatalog={feature_catalog}
                             onDone={() => setEditing(null)}
                         />
                     )}
@@ -193,10 +200,12 @@ export default function Plans({
 function PlanForm({
     plan,
     currency,
+    featureCatalog,
     onDone,
 }: {
     plan: Plan | null;
     currency: string;
+    featureCatalog: FeatureOption[];
     onDone: () => void;
 }) {
     const __ = useTrans();
@@ -204,16 +213,19 @@ function PlanForm({
         key: plan?.key ?? '',
         name: { en: plan?.name.en ?? '', sw: plan?.name.sw ?? '' },
         description: { en: plan?.description?.en ?? '', sw: plan?.description?.sw ?? '' },
-        limits: plan?.limits ?? {
-            users: null,
-            branches: null,
-            patients: null,
-            monthly_sms_included: 0,
-            email_included: 0,
-            workflows: null,
-            api_access: false,
-            integrations: [] as string[],
-        },
+        limits: plan
+            ? { ...plan.limits, features: plan.limits.features ?? {} }
+            : {
+                  users: null,
+                  branches: null,
+                  patients: null,
+                  monthly_sms_included: 0,
+                  email_included: 0,
+                  workflows: null,
+                  api_access: false,
+                  integrations: [] as string[],
+                  features: {} as Record<string, boolean>,
+              },
         price_minor: plan?.price_minor ?? 0,
         currency: plan?.currency ?? currency,
         billing_period: plan?.billing_period ?? 'monthly',
@@ -397,6 +409,36 @@ function PlanForm({
                         {__(`flag.${flag}`)}
                     </label>
                 ))}
+                {featureCatalog.length > 0 && (
+                    <fieldset className="grid gap-2">
+                        <legend className="mb-1 text-sm font-medium">
+                            {__('Features included')}
+                        </legend>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {featureCatalog.map((feature) => (
+                                <label
+                                    key={feature.key}
+                                    className="flex items-center gap-2 text-sm"
+                                >
+                                    <Checkbox
+                                        checked={form.data.limits.features?.[feature.key] !== false}
+                                        onCheckedChange={(v) =>
+                                            form.setData('limits', {
+                                                ...form.data.limits,
+                                                features: {
+                                                    ...form.data.limits.features,
+                                                    [feature.key]: v === true,
+                                                },
+                                            })
+                                        }
+                                    />
+                                    {feature.label}
+                                </label>
+                            ))}
+                        </div>
+                        <InputError message={errors['limits.features']} />
+                    </fieldset>
+                )}
             </div>
             <SheetFooter className="mt-auto flex-row justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onDone}>

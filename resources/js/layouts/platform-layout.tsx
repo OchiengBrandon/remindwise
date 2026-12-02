@@ -1,7 +1,16 @@
 import { OfflineBanner } from '@/components/system/offline-banner';
 import { SessionExpiryModal } from '@/components/system/session-expiry-modal';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Activity, Building, CreditCard, History, LogOut, ShieldHalf, UserCog } from 'lucide-react';
+import {
+    Activity,
+    Building,
+    Settings,
+    CreditCard,
+    History,
+    LogOut,
+    ShieldHalf,
+    UserCog,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -9,6 +18,7 @@ import { login as platformLogin, logout, profile } from '@/routes/platform';
 import { index as auditIndex } from '@/routes/platform/audit';
 import { index as operatorsIndex } from '@/routes/platform/operators';
 import { index as plansIndex } from '@/routes/platform/plans';
+import { index as platformSettingsIndex } from '@/routes/platform/settings';
 import { index as systemIndex } from '@/routes/platform/system';
 import { index as tenantsIndex } from '@/routes/platform/tenants';
 
@@ -43,6 +53,12 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
             label: __('System health'),
             icon: Activity,
             ability: 'platform.health.view',
+        },
+        {
+            href: platformSettingsIndex.url(),
+            label: __('Settings'),
+            icon: Settings,
+            ability: 'platform.settings.manage',
         },
         {
             href: auditIndex.url(),

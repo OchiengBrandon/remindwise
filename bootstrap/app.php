@@ -7,6 +7,7 @@ use App\Domain\Identity\Http\Middleware\EnsureTenantMember;
 use App\Domain\Identity\Http\Middleware\RequireTwoFactor;
 use App\Domain\Platform\Http\Middleware\AuthorizePlatform;
 use App\Domain\Platform\Http\Middleware\TrackImpersonation;
+use App\Domain\Settings\Http\Middleware\EnsureFeature;
 use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.member' => EnsureTenantMember::class,
             'tenant.2fa' => RequireTwoFactor::class,
             'platform.can' => AuthorizePlatform::class,
+            'feature' => EnsureFeature::class,
         ]);
         // Tenant context must exist before route-model binding so bound models are tenant-scoped.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveTenant::class);

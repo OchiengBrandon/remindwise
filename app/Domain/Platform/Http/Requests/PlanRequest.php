@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Platform\Http\Requests;
 
 use App\Domain\Platform\Models\Plan;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Laravel\Pennant\Feature;
 
 final class PlanRequest extends FormRequest
 {
@@ -38,6 +40,13 @@ final class PlanRequest extends FormRequest
             'limits.api_access' => ['required', 'boolean'],
             'limits.integrations' => ['present', 'array'],
             'limits.integrations.*' => ['string', 'max:60'],
+            'limits.features' => ['sometimes', 'array', function (string $attribute, mixed $value, Closure $fail): void {
+                $unknown = array_diff(array_keys((array) $value), Feature::defined());
+                if ($unknown !== []) {
+                    $fail(__('Unknown features: :list', ['list' => implode(', ', $unknown)]));
+                }
+            }],
+            'limits.features.*' => ['boolean'],
             'price_minor' => ['required', 'integer', 'min:0'],
             'currency' => ['required', 'string', 'size:3', 'alpha'],
             'billing_period' => ['required', Rule::in(['monthly', 'quarterly', 'yearly'])],

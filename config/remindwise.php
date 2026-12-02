@@ -26,6 +26,7 @@ return [
         'default_business_type' => 'generic',
         'default_timezone' => 'Africa/Nairobi',
         'default_currency' => 'KES',
+        'default_country' => 'KE',
     ],
 
     // Fallbacks for the platform settings `tenancy.resolution_mode` and `platform.root_domain`.
@@ -75,6 +76,11 @@ return [
         'max_execution_seconds' => 60,
         'databases' => ['mysql' => '8.0.0', 'mariadb' => '10.6.0', 'pgsql' => '16.0'],
         'writable' => ['storage/app', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'],
+    ],
+
+    // Settings cache (spec 02 §3): lifetime of cached scope maps and definitions. Writes bust it.
+    'settings' => [
+        'cache_ttl_seconds' => 86400,
     ],
 
     // Queue names in priority order (spec 20 §3). Engine wiring, not business data.

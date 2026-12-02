@@ -6,7 +6,11 @@ namespace App\Domain\Platform\Http\Controllers;
 
 use App\Domain\Platform\Http\Requests\PlanRequest;
 use App\Domain\Platform\Models\Plan;
+use App\Domain\Settings\Data\ResolvedSetting;
+use App\Domain\Settings\Features\SettingsFeatureDriver;
+use App\Domain\Settings\Models\SettingDefinition;
 use App\Http\Controllers\Controller;
+use App\Support\Facades\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -22,6 +26,10 @@ final class PlanController extends Controller
                 'tenants_count' => (int) $p->getAttribute('tenants_count'),
             ])->all(),
             'default_currency' => config()->string('remindwise.platform.default_currency'),
+            // Features a plan can switch off: every `features.*` setting definition.
+            'feature_catalog' => collect(Settings::platform()->all(static fn (SettingDefinition $d): bool => str_starts_with($d->key, SettingsFeatureDriver::PREFIX)))
+                ->map(static fn (ResolvedSetting $s): array => ['key' => substr($s->definition->key, strlen(SettingsFeatureDriver::PREFIX)), 'label' => $s->definition->labelFor(app()->getLocale())])
+                ->values()->all(),
         ]);
     }
 
