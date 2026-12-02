@@ -95,3 +95,6 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-022 · Theme tokens computed server-side in OKLCH
 - **Decision:** `ThemeTokens` converts the branding hex colours to OKLCH (`Oklch` value object: sRGB↔OKLab, gamut clamping by chroma, WCAG luminance/contrast), builds 50–950 scales (fixed lightness stops, bell-shaped chroma), and nudges the primary's lightness until its best foreground reaches 4.5:1. Light and dark variants are emitted as CSS variables in an inline `<style>` after the bundle (no flash, works before JS). Radius, font family (bundled Inter/Geist), density (`data-density="compact"` tightens Tailwind's spacing scale) and the default appearance come from `ThemeSettings` (config fallback → Settings in M02). Semantic success/warning/info colours are design constants in `app.css`.
+
+### D-023 · Component layout
+- **Decision:** shadcn/Radix primitives stay in `components/ui/` (generated style, excluded from lint); Remindwise-authored foundation components built on them live in `components/foundation/` (linted, tested). Pure formatting/parsing logic lives in `lib/format/*` with Vitest coverage. `Button` was extended in place to the spec API (primary/xs/md aliases, loading that keeps width, icons, kbd hint, disabled-reason tooltip) and stays backward compatible.

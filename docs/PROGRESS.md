@@ -6,7 +6,7 @@
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
 - **Last completed task:** M01-T18a (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T18b — foundation components (spec 23 §1) + /dev/components gallery
+- **Next step:** M01-T18b (part 2 of 2) — display/feedback foundation components (Avatar, StatusPill, HoverCard, Tabs URL-sync, StatCard, Skeleton set, EmptyState, ErrorState, Banner, CopyButton, RelativeTime, Money/PhoneText/MaskedText, Drawer/ResponsiveDialog) + `/dev/components` gallery. Part 1 (inputs) is committed.
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
