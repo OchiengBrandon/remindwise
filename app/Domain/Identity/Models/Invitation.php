@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use App\Models\User;
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[UseFactory(InvitationFactory::class)]
 class Invitation extends Model
 {
+    use Audited;
     use BelongsToTenant;
 
     /** @use HasFactory<InvitationFactory> */

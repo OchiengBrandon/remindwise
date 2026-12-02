@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use Database\Factories\RoleFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -25,6 +26,7 @@ use Spatie\Permission\Models\Role as SpatieRole;
 #[UseFactory(RoleFactory::class)]
 class Role extends SpatieRole
 {
+    use Audited;
     use BelongsToTenant;
 
     /** @use HasFactory<RoleFactory> */

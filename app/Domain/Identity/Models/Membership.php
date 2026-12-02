@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Identity\Enums\MembershipStatus;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
@@ -35,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[UseFactory(MembershipFactory::class)]
 class Membership extends Model
 {
+    use Audited;
     use BelongsToTenant;
 
     /** @use HasFactory<MembershipFactory> */
@@ -58,6 +60,12 @@ class Membership extends Model
             'last_active_at' => 'immutable_datetime',
             'preferences' => 'array',
         ];
+    }
+
+    /** @return list<string> */
+    protected function auditExcept(): array
+    {
+        return ['last_active_at'];
     }
 
     /** @return BelongsTo<User, $this> */

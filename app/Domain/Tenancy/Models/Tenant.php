@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Audit\Concerns\Audited;
+use App\Domain\Audit\Models\Activity;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Platform\Models\Plan;
 use App\Domain\Tenancy\Enums\TenantStatus;
@@ -38,6 +40,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(TenantFactory::class)]
 class Tenant extends Model
 {
+    use Audited;
+
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
 
@@ -87,6 +91,13 @@ class Tenant extends Model
     public function domains(): HasMany
     {
         return $this->hasMany(TenantDomain::class);
+    }
+
+    /** Changes to a tenant belong to that tenant's audit trail. */
+    public function tapActivity(Activity $activity, string $eventName): void
+    {
+        // A force-deleted tenant no longer exists; its deletion stays in the platform trail.
+        $activity->tenant_id = $this->exists ? $this->getKey() : null;
     }
 
     public function isAccessible(): bool

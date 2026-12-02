@@ -16,9 +16,9 @@ enum PlatformRole: string
     {
         return match ($this) {
             self::Owner => true,
-            self::Support => in_array($ability, [PlatformAbility::ViewTenants, PlatformAbility::ManageTenants, PlatformAbility::Impersonate, PlatformAbility::ViewHealth], true),
+            self::Support => in_array($ability, [PlatformAbility::ViewTenants, PlatformAbility::ManageTenants, PlatformAbility::Impersonate, PlatformAbility::ViewHealth, PlatformAbility::ViewAudit], true),
             self::Billing => in_array($ability, [PlatformAbility::ViewTenants, PlatformAbility::ManagePlans, PlatformAbility::ChangeTenantPlan, PlatformAbility::ViewHealth], true),
-            self::Readonly => in_array($ability, [PlatformAbility::ViewTenants, PlatformAbility::ViewHealth], true),
+            self::Readonly => in_array($ability, [PlatformAbility::ViewTenants, PlatformAbility::ViewHealth, PlatformAbility::ViewAudit], true),
         };
     }
 }

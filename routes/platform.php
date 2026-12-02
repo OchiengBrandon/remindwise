@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Audit\Http\Controllers\PlatformAuditController;
 use App\Domain\Platform\Http\Controllers\ImpersonationController;
 use App\Domain\Platform\Http\Controllers\PlanController;
 use App\Domain\Platform\Http\Controllers\PlatformAuthController;
@@ -51,6 +52,8 @@ Route::middleware('auth:platform')->group(function (): void {
         Route::put('plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
         Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
     });
+
+    Route::middleware('platform.can:platform.audit.view')->get('audit', [PlatformAuditController::class, 'index'])->name('audit.index');
 
     Route::middleware('platform.can:platform.users.manage')->group(function (): void {
         Route::get('operators', [PlatformUserController::class, 'index'])->name('operators.index');

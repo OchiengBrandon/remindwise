@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\Model;
 use App\Support\Money\Money;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UseFactory(PlanFactory::class)]
 class Plan extends Model
 {
+    use Audited;
+
     /** @use HasFactory<PlanFactory> */
     use HasFactory;
 

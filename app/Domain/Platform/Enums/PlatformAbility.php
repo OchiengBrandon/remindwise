@@ -14,4 +14,5 @@ enum PlatformAbility: string
     case ManagePlatformUsers = 'platform.users.manage';
     case ManageSettings = 'platform.settings.manage';
     case ViewHealth = 'platform.health.view';
+    case ViewAudit = 'platform.audit.view';
 }

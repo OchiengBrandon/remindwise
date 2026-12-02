@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Actions;
 
+use App\Domain\Audit\Support\Audit;
 use App\Domain\Identity\Enums\MembershipStatus;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Identity\Models\Membership;
@@ -62,6 +63,12 @@ final readonly class AcceptInvitation
             $user->syncRoles($roles);
 
             $invitation->forceFill(['accepted_at' => now(), 'accepted_user_id' => $user->getKey()])->save();
+
+            Audit::record('user_joined', 'Joined the workspace', $membership, $user, new: [
+                'roles' => $roles->pluck('name')->values()->all(),
+                'branch_ids' => $invitation->branch_ids,
+                'is_owner' => $membership->is_owner,
+            ]);
 
             return $user;
         }));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Audit\Support\Audit;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Platform\Models\Impersonation;
 use App\Domain\Platform\Models\PlatformUser;
@@ -37,6 +38,12 @@ final readonly class StartImpersonation
             'started_at' => now(),
             'expires_at' => now()->addMinutes($minutes),
         ]);
+
+        Audit::record('impersonation_started', 'Impersonation started', $user, $operator, extra: [
+            'impersonation_id' => $impersonation->getKey(),
+            'reason' => $reason,
+            'expires_at' => $impersonation->expires_at->toIso8601String(),
+        ], tenantId: $tenant->getKey());
 
         // Mark the session first so login listeners know this is not a real sign-in by the user.
         $this->session->start($impersonation);

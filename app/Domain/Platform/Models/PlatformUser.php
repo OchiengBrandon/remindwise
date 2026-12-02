@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Enums\PlatformRole;
@@ -33,6 +34,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 #[UseFactory(PlatformUserFactory::class)]
 class PlatformUser extends Authenticatable
 {
+    use Audited;
+
     /** @use HasFactory<PlatformUserFactory> */
     use HasFactory, HasUlids, TwoFactorAuthenticatable;
 
@@ -51,6 +54,12 @@ class PlatformUser extends Authenticatable
             'two_factor_confirmed_at' => 'immutable_datetime',
             'last_login_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return list<string> */
+    protected function auditExcept(): array
+    {
+        return ['last_login_at', 'last_login_ip'];
     }
 
     public function isActive(): bool

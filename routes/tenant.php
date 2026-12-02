@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Audit\Http\Controllers\AuditController;
 use App\Domain\Identity\Http\Controllers\InvitationController;
 use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\UserController;
@@ -37,3 +38,5 @@ Route::get('branches', [BranchController::class, 'index'])->name('branches.index
 Route::post('branches', [BranchController::class, 'store'])->name('branches.store');
 Route::put('branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
 Route::delete('branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
+
+Route::get('audit', [AuditController::class, 'index'])->name('audit.index');

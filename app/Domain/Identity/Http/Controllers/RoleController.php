@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Http\Controllers;
 
+use App\Domain\Audit\Support\Audit;
 use App\Domain\Identity\Actions\CloneRole;
 use App\Domain\Identity\Actions\SaveRole;
 use App\Domain\Identity\Http\Requests\RoleMatrixRequest;
@@ -83,14 +84,20 @@ final class RoleController extends Controller
     {
         /** @var array<string, list<string>> $matrix */
         $matrix = $request->validated('roles');
-        $roles = Role::query()->whereKey(array_keys($matrix))->get();
+        $roles = Role::query()->with('permissions:id,name')->whereKey(array_keys($matrix))->get();
 
         abort_if($roles->count() !== count($matrix), 404);
         abort_if($roles->contains(fn (Role $role): bool => $role->is_locked), 403, __('Locked roles cannot be changed.'));
 
         DB::transaction(function () use ($roles, $matrix): void {
             foreach ($roles as $role) {
-                $role->syncPermissions($matrix[(string) $role->getKey()]);
+                $before = $role->permissions->pluck('name')->sort()->values()->all();
+                $after = collect($matrix[(string) $role->getKey()])->sort()->values()->all();
+                $role->syncPermissions($after);
+
+                if ($before !== $after) {
+                    Audit::record('permissions_changed', 'Role permissions changed', $role, auth()->user(), ['permissions' => $before], ['permissions' => $after]);
+                }
             }
         });
 

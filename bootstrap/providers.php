@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Providers\AppServiceProvider;
+use App\Providers\AuditServiceProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\IdentityServiceProvider;
 use App\Providers\RuntimeServiceProvider;
@@ -10,6 +11,7 @@ use App\Providers\TenancyServiceProvider;
 
 return [
     AppServiceProvider::class,
+    AuditServiceProvider::class,
     FortifyServiceProvider::class,
     IdentityServiceProvider::class,
     RuntimeServiceProvider::class,

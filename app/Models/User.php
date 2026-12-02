@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Identity\Enums\MembershipStatus;
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Models\Membership;
@@ -52,6 +53,8 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
+    use Audited;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, HasUlids, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
@@ -76,6 +79,16 @@ class User extends Authenticatable implements PasskeyUser
             'two_factor_confirmed_at' => 'immutable_datetime',
             'preferences' => 'array',
         ];
+    }
+
+    /**
+     * Sign-in bookkeeping is not an audited change.
+     *
+     * @return list<string>
+     */
+    protected function auditExcept(): array
+    {
+        return ['last_login_at', 'last_login_ip', 'last_tenant_id'];
     }
 
     /** @return HasMany<Membership, $this> */

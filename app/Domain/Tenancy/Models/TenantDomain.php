@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use Carbon\CarbonImmutable;
@@ -26,6 +27,7 @@ use Illuminate\Support\Str;
 #[UseFactory(TenantDomainFactory::class)]
 class TenantDomain extends Model
 {
+    use Audited;
     use BelongsToTenant;
 
     /** @use HasFactory<TenantDomainFactory> */

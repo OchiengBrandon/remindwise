@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Http\Controllers;
 
+use App\Domain\Audit\Support\Audit;
 use App\Domain\Identity\Enums\MembershipStatus;
 use App\Domain\Identity\Http\Requests\UpdateMemberRequest;
 use App\Domain\Identity\Models\Invitation;
@@ -72,7 +73,13 @@ final class UserController extends Controller
                 'title' => $request->validated('title'),
                 'branch_ids' => $request->boolean('all_branches') ? null : $branchIds,
             ]);
+            $before = $user->roles()->pluck('name')->sort()->values()->all();
             $user->syncRoles(Role::query()->whereIn('name', $request->validated('roles'))->get());
+            $after = $user->roles()->pluck('name')->sort()->values()->all();
+
+            if ($before !== $after) {
+                Audit::record('roles_changed', 'User roles changed', $membership, $request->user(), ['roles' => $before], ['roles' => $after], ['user_id' => $user->getKey()]);
+            }
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('User updated.')]);

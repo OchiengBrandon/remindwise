@@ -1,9 +1,10 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Building, CreditCard, LogOut, ShieldHalf, UserCog } from 'lucide-react';
+import { Building, CreditCard, History, LogOut, ShieldHalf, UserCog } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTrans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { logout, profile } from '@/routes/platform';
+import { index as auditIndex } from '@/routes/platform/audit';
 import { index as operatorsIndex } from '@/routes/platform/operators';
 import { index as plansIndex } from '@/routes/platform/plans';
 import { index as tenantsIndex } from '@/routes/platform/tenants';
@@ -33,6 +34,12 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
             label: __('Platform users'),
             icon: ShieldHalf,
             ability: 'platform.users.manage',
+        },
+        {
+            href: auditIndex.url(),
+            label: __('Audit log'),
+            icon: History,
+            ability: 'platform.audit.view',
         },
     ].filter((item) => abilities.has(item.ability));
 

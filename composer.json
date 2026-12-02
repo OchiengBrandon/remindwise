@@ -22,6 +22,7 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "spatie/browsershot": "^5.0",
+        "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-pdf": "^2.14",
         "spatie/laravel-permission": "^8.5"
     },

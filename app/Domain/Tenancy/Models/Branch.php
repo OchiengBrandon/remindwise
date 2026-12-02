@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Audit\Concerns\Audited;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Models\Model;
 use Database\Factories\BranchFactory;
@@ -35,10 +36,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(BranchFactory::class)]
 class Branch extends Model
 {
+    use Audited;
     use BelongsToTenant;
 
     /** @use HasFactory<BranchFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected $fillable = [

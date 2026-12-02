@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Audit\Support\Audit;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Validation\ValidationException;
@@ -21,12 +22,16 @@ final class ChangeTenantStatus
             throw ValidationException::withMessages(['reason' => __('Give a reason for suspending the workspace.')]);
         }
 
+        $from = $tenant->status;
+
         $tenant->forceFill(match ($to) {
             TenantStatus::Suspended => ['status' => $to, 'suspended_at' => now(), 'suspension_reason' => $reason],
             TenantStatus::Active => ['status' => $to, 'suspended_at' => null, 'suspension_reason' => null],
             TenantStatus::Closed => ['status' => $to, 'closed_at' => now()],
             TenantStatus::Onboarding => ['status' => $to],
         })->save();
+
+        Audit::record('status_changed', 'Workspace status changed', $tenant, auth('platform')->user(), ['status' => $from->value], ['status' => $to->value], ['reason' => $reason], $tenant->getKey());
 
         return $tenant;
     }
