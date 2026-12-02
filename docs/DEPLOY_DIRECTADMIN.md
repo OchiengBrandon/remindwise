@@ -6,6 +6,27 @@ under similar names.
 
 Replace `USER` with your DirectAdmin username and `app.clinic.co.ke` with your (sub)domain.
 
+## Fastest: one-command deploy from Windows
+
+`deploy/directadmin/deploy.ps1` builds, uploads and activates in one go (credentials stay on your
+PC; ssh asks for the password or uses your key). In PowerShell, in the project folder:
+
+1. Once: `powershell -ExecutionPolicy Bypass -File deploy\directadmin\deploy.ps1` creates
+   `deploy\directadmin\deploy.config.json` (git-ignored). Fill in `host`, `user`, `port`, `php_bin`
+   (see step 3 below) and `docroot` (`domains/<domain>/public_html`, or
+   `domains/<parent>/public_html/<sub>` for a subdomain).
+2. Once: `... deploy.ps1 -Setup` - folders, `shared/.env` (APP_KEY generated), domain link, then opens
+   the `.env` in nano for the database details.
+3. `... deploy.ps1` - first deploy, and **every update** afterwards (git pull, composer, npm build,
+   upload, migrate, caches, zero-downtime switch).
+4. Once: `... deploy.ps1 -Install` - platform owner; it prints the create-workspace and cron lines.
+5. If an update misbehaves: `... deploy.ps1 -Rollback`.
+
+Tip: to avoid typing the password several times per deploy, run `ssh-keygen` once and add the
+contents of `%USERPROFILE%\.ssh\id_ed25519.pub` in DirectAdmin > SSH Keys.
+
+The manual steps below do the same by hand.
+
 ## 0. What you need
 
 - DirectAdmin account with **SSH access** (ask the host to enable it if *SSH Keys* is missing),

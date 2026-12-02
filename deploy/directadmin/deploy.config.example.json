@@ -1,0 +1,9 @@
+{
+    "host": "CHANGE-server-ip-or-hostname",
+    "port": 22,
+    "user": "CHANGE-directadmin-username",
+    "php_bin": "/usr/local/php84/bin/php",
+    "remote_root": "remindwise",
+    "docroot": "domains/remindwise.navipos.co.ke/public_html",
+    "app_url": "https://remindwise.navipos.co.ke"
+}

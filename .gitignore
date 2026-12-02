@@ -51,3 +51,4 @@ yarn-error.log
 # Release packaging
 /dist
 /REVISION
+/deploy/directadmin/deploy.config.json
