@@ -582,5 +582,8 @@
     "Create these records at your DNS provider. Checks also run automatically every hour.": "Unda rekodi hizi kwa mtoa huduma wako wa DNS. Ukaguzi pia hufanyika kiotomatiki kila saa.",
     "Ownership": "Umiliki",
     "Routing": "Uelekezaji",
-    "Last checked": "Ilikaguliwa mwisho"
+    "Last checked": "Ilikaguliwa mwisho",
+    "Use an ISO 8601 duration such as PT30M or P7D.": "Tumia muda wa ISO 8601 kama PT30M au P7D.",
+    "Enter a valid recurrence rule (RRULE).": "Weka kanuni sahihi ya kurudia (RRULE).",
+    "Enter a valid cron expression.": "Weka usemi sahihi wa cron."
 }

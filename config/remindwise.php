@@ -26,6 +26,7 @@ return [
         'default_business_type' => 'generic',
         'default_timezone' => 'Africa/Nairobi',
         'default_currency' => 'KES',
+        'default_country' => 'KE',
     ],
 
     // Fallbacks for the platform settings `tenancy.resolution_mode` and `platform.root_domain`.

@@ -582,5 +582,8 @@
     "Create these records at your DNS provider. Checks also run automatically every hour.": "Create these records at your DNS provider. Checks also run automatically every hour.",
     "Ownership": "Ownership",
     "Routing": "Routing",
-    "Last checked": "Last checked"
+    "Last checked": "Last checked",
+    "Use an ISO 8601 duration such as PT30M or P7D.": "Use an ISO 8601 duration such as PT30M or P7D.",
+    "Enter a valid recurrence rule (RRULE).": "Enter a valid recurrence rule (RRULE).",
+    "Enter a valid cron expression.": "Enter a valid cron expression."
 }
