@@ -1,7 +1,7 @@
 # Go-live on cPanel (eye clinic)
 
 A step-by-step checklist to put the clinic on a cPanel account and start sending SMS through Onfon.
-Background and other options (VPS, FTP-only hosts, CI deploys) are in `docs/RUNBOOK.md`.
+Background and other options (VPS, FTP-only hosts, CI deploys) are in `docs/RUNBOOK.md`; DirectAdmin hosts: `docs/DEPLOY_DIRECTADMIN.md`.
 
 ## 0. What you need
 
