@@ -63,3 +63,7 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 
 ### D-015 · UI chrome i18n via lang/*.json shared to React
 - **Decision:** `lang/en.json` + `lang/sw.json` are shared as the `translations` prop; `useTrans()` returns `__()` for components. A unit test keeps both files' keys identical. Domain words never go through this (terminology, M03).
+
+### D-016 · Security policy through a SecuritySettings contract; sessions always in the database
+- **Decision:** Password rules (`Password::defaults()`), login and 2FA throttles, and the session lifetime read `SecuritySettings` (config fallback now; Settings-backed from M02-T09). Sessions use the `database` driver in both runtime modes so the "Browser sessions" list, per-session revoke and "log out other devices" (password-confirmed) always work.
+- Per-role 2FA enforcement (`security.require_2fa_roles`) is implemented with roles in M01-T12.

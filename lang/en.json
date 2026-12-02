@@ -15,5 +15,17 @@
     "You are not a member of this workspace.": "You are not a member of this workspace.",
     "This workspace is not available.": "This workspace is not available.",
     "Profile updated.": "Profile updated.",
-    "Password updated.": "Password updated."
+    "Password updated.": "Password updated.",
+    "Browser sessions": "Browser sessions",
+    "Devices currently signed in to your account. End any session you do not recognise.": "Devices currently signed in to your account. End any session you do not recognise.",
+    "Unknown IP": "Unknown IP",
+    "This device": "This device",
+    "End session": "End session",
+    "Log out other devices": "Log out other devices",
+    "Enter your password to confirm you want to sign out of all other devices.": "Enter your password to confirm you want to sign out of all other devices.",
+    "Password": "Password",
+    "Cancel": "Cancel",
+    "Session ended.": "Session ended.",
+    "Use “Log out” to end the current session.": "Use “Log out” to end the current session.",
+    "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.": "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions."
 }

@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T10 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T11 — 2FA enforcement, passkeys, session management
+- **Last completed task:** M01-T11 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T12 — PermissionRegistry, spatie teams, permissions sync (includes per-role 2FA enforcement, which needs roles)
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
@@ -29,7 +29,7 @@
 - [x] T08 `feat(tenancy): TenantAware job middleware and tenant context in logs`
 - [x] T09 `test(tenancy): cross-tenant isolation dataset test harness`
 - [x] T10 `feat(auth): users, tenant_user pivot, tenant switcher, last-tenant memory`
-- [ ] T11 `feat(auth): 2FA TOTP + recovery codes, passkeys, session management`
+- [x] T11 `feat(auth): 2FA TOTP + recovery codes, passkeys, session management`
 - [ ] T12 `feat(acl): PermissionRegistry, spatie teams mode, permissions sync command`
 - [ ] T13 `feat(acl): roles CRUD with permission matrix UI`
 - [ ] T14 `feat(users): invitations (token, expiry), users & branches screens`

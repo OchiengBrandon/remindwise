@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Domain\Identity\Contracts\SecuritySettings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -73,12 +74,18 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
+        RateLimiter::for('two-factor', function (Request $request): Limit {
+            $security = $this->app->make(SecuritySettings::class);
+
+            return Limit::perSecond($security->loginMaxAttempts(), $security->loginDecaySeconds())->by($request->session()->get('login.id'));
+        });
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            $security = $this->app->make(SecuritySettings::class);
+
+            return Limit::perSecond($security->loginMaxAttempts(), $security->loginDecaySeconds())->by($throttleKey);
         });
 
         RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(10)->by(

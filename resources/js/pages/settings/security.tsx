@@ -1,6 +1,8 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import type { BrowserSession } from '@/components/browser-sessions';
+import BrowserSessions from '@/components/browser-sessions';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -12,13 +14,14 @@ import ManagePasskeys from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
 
-// oxfmt-ignore
 type Props = {
     passwordRules: string;
+    sessions: BrowserSession[];
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
 export default function Security(props: Props) {
+    const { locale } = usePage().props;
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -118,6 +121,8 @@ export default function Security(props: Props) {
             />
 
             <ManagePasskeys canManagePasskeys={props.canManagePasskeys} passkeys={props.passkeys} />
+
+            <BrowserSessions sessions={props.sessions} locale={locale} />
         </>
     );
 }

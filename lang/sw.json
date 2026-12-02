@@ -15,5 +15,17 @@
     "You are not a member of this workspace.": "Wewe si mwanachama wa eneo hili la kazi.",
     "This workspace is not available.": "Eneo hili la kazi halipatikani.",
     "Profile updated.": "Wasifu umesasishwa.",
-    "Password updated.": "Nenosiri limesasishwa."
+    "Password updated.": "Nenosiri limesasishwa.",
+    "Browser sessions": "Vipindi vya kivinjari",
+    "Devices currently signed in to your account. End any session you do not recognise.": "Vifaa vilivyoingia kwenye akaunti yako kwa sasa. Maliza kipindi chochote usichokitambua.",
+    "Unknown IP": "IP isiyojulikana",
+    "This device": "Kifaa hiki",
+    "End session": "Maliza kipindi",
+    "Log out other devices": "Toka kwenye vifaa vingine",
+    "Enter your password to confirm you want to sign out of all other devices.": "Weka nenosiri lako kuthibitisha unataka kutoka kwenye vifaa vingine vyote.",
+    "Password": "Nenosiri",
+    "Cancel": "Ghairi",
+    "Session ended.": "Kipindi kimemalizika.",
+    "Use “Log out” to end the current session.": "Tumia “Toka” kumaliza kipindi cha sasa.",
+    "{0} No other sessions were active.|{1} Logged out of :count other session.|[2,*] Logged out of :count other sessions.": "{0} Hakukuwa na vipindi vingine vinavyotumika.|{1} Umetoka kwenye kipindi :count kingine.|[2,*] Umetoka kwenye vipindi :count vingine."
 }

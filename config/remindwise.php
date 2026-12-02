@@ -36,6 +36,21 @@ return [
         ],
     ],
 
+    // Fallbacks for the `security.*` settings (spec 02 §6).
+    'security' => [
+        'login_max_attempts' => 5,
+        'login_decay_seconds' => 60,
+        'password' => [
+            'min_length' => 10,
+            'require_mixed' => true,
+            'require_numbers' => true,
+            'require_symbols' => false,
+            'uncompromised' => false,
+        ],
+        'session_lifetime_minutes' => 120,
+        'require_2fa_roles' => [],
+    ],
+
     // How often (minutes) membership last_active_at is refreshed — avoids a write per request.
     'activity_touch_minutes' => 5,
 

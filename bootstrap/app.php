@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Identity\Http\Middleware\ApplySessionLifetime;
 use App\Domain\Identity\Http\Middleware\EnsureTenantMember;
 use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
@@ -40,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveTenant::class);
         $middleware->appendToPriorityList(after: ResolveTenant::class, append: EnsureTenantMember::class);
 
-        $middleware->web(append: [
+        $middleware->web(prepend: [ApplySessionLifetime::class], append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
