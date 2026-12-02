@@ -1,6 +1,9 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Building2,
+    CalendarDays,
+    ClipboardList,
+    Tags,
     Contact,
     Globe,
     History,
@@ -14,6 +17,11 @@ import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
 import { useTerm } from '@/lib/terms';
 import { dashboard } from '@/routes';
+import { index as appointmentTypesIndex } from '@/routes/appointment-types';
+import {
+    calendar as appointmentsCalendar,
+    today as appointmentsToday,
+} from '@/routes/appointments';
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
@@ -48,6 +56,20 @@ export function useNavigation(): NavEntry[] {
             icon: LayoutGrid,
             shortcut: 'd',
         },
+        can('appointments.manage') && {
+            key: 'today',
+            title: __('Today'),
+            href: appointmentsToday(),
+            icon: ClipboardList,
+            shortcut: 't',
+        },
+        can('appointments.manage') && {
+            key: 'calendar',
+            title: __('Calendar'),
+            href: appointmentsCalendar(),
+            icon: CalendarDays,
+            shortcut: 'c',
+        },
         can('records.view') && {
             key: 'people',
             title: term('person', true),
@@ -75,6 +97,12 @@ export function useNavigation(): NavEntry[] {
             href: branchesIndex(),
             icon: Building2,
             shortcut: 'b',
+        },
+        can('settings.manage') && {
+            key: 'appointment-types',
+            title: __(':term types', { term: term('appointment') }),
+            href: appointmentTypesIndex(),
+            icon: Tags,
         },
         can('settings.manage') && {
             key: 'domains',

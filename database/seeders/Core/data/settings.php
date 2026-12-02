@@ -82,8 +82,8 @@ return [
         'records.sources' => ['json', [['value' => 'walk_in', 'label' => 'Walk-in'], ['value' => 'referral', 'label' => 'Referral'], ['value' => 'import', 'label' => 'Import'], ['value' => 'phone', 'label' => 'Phone call']], 'PT', 'How people found us', 'Walivyotupata', $public],
         'scheduling.statuses' => ['json', [
             ['key' => 'booked', 'label' => 'Booked', 'color' => '#64748B', 'stage' => 'open'],
-            ['key' => 'confirmed', 'label' => 'Confirmed', 'color' => '#0EA5E9', 'stage' => 'open'],
-            ['key' => 'arrived', 'label' => 'Arrived', 'color' => '#8B5CF6', 'stage' => 'open'],
+            ['key' => 'confirmed', 'label' => 'Confirmed', 'color' => '#0EA5E9', 'stage' => 'open', 'confirms' => true],
+            ['key' => 'arrived', 'label' => 'Arrived', 'color' => '#8B5CF6', 'stage' => 'open', 'checks_in' => true],
             ['key' => 'in_progress', 'label' => 'With practitioner', 'color' => '#F59E0B', 'stage' => 'open'],
             ['key' => 'completed', 'label' => 'Completed', 'color' => '#10B981', 'stage' => 'completed'],
             ['key' => 'no_show', 'label' => 'No-show', 'color' => '#EF4444', 'stage' => 'no_show'],

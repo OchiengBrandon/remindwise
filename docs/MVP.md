@@ -11,7 +11,7 @@ seeded rows, editable in the UI.
 | 0 | Settings screen (M02-T07), merged to main | done |
 | 1 | Data layer: people, consents, appointment types, appointments, visits, orders, providers, templates, messages, reminder rules, recurring schedules | done |
 | 2 | Patients: list/search, form, profile page, consent, CSV import, export | done |
-| 3 | Appointments: types, calendar, Today board, statuses, last/next visit, recall | |
+| 3 | Appointments: types, calendar, Today board, statuses, last/next visit, recall | done |
 | 4 | Spectacle orders: form + Kanban (stages from settings) | |
 | 5 | SMS: Onfon + Log drivers, provider screen (credentials, test, balance, sender ID), DLR webhook | |
 | 6 | Templates: variables, segment counter, preview; en/sw seeds | |
