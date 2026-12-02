@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Identity\Http\Middleware\ApplySessionLifetime;
 use App\Domain\Identity\Http\Middleware\EnsureTenantMember;
 use App\Domain\Identity\Http\Middleware\RequireTwoFactor;
+use App\Domain\Platform\Http\Middleware\AuthorizePlatform;
 use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
+            Route::middleware('web')->prefix('platform')->name('platform.')->group(base_path('routes/platform.php'));
+
             Route::middleware(['web', 'auth', 'tenant', 'tenant.member', 'tenant.2fa'])
                 ->prefix(config('remindwise.tenancy.path_prefix', 't').'/{tenant}')
                 ->group(base_path('routes/tenant.php'));
@@ -38,10 +41,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => ResolveTenant::class,
             'tenant.member' => EnsureTenantMember::class,
             'tenant.2fa' => RequireTwoFactor::class,
+            'platform.can' => AuthorizePlatform::class,
         ]);
         // Tenant context must exist before route-model binding so bound models are tenant-scoped.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveTenant::class);
         $middleware->appendToPriorityList(after: ResolveTenant::class, append: EnsureTenantMember::class);
+
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('platform', 'platform/*') ? route('platform.login') : route('login'));
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->is('platform', 'platform/*') ? route('platform.tenants.index') : route('workspaces.index'));
 
         $middleware->web(prepend: [ApplySessionLifetime::class], append: [
             HandleAppearance::class,

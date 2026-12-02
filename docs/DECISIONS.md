@@ -79,3 +79,8 @@ Each entry: date · context · decision · consequences. Newest at the bottom of
 - The invitation email is a Laravel notification carrying the `system.user_invite` variable set; module 07 swaps rendering to the DB template.
 - Members cannot disable themselves; owners cannot be disabled. The default branch can't be deleted, unset or deactivated; the first branch becomes default.
 - Branch map pin: Leaflet (lazy chunk) with a configurable tile server (`map.tile_url` fallback → OSM), lat/lng inputs, "use my location".
+
+### D-019 · Platform area
+- **Decision:** Separate `platform` session guard over `platform_users` (ULID, role owner|support|billing|readonly, optional TOTP using Fortify's provider/actions). Abilities live in `PlatformRole::can()` (engine enum — operator roles are part of the product, not tenant data) and are enforced by `platform.can:<ability>` route middleware. Routes: `/platform/*`, names `platform.*`; guests are redirected to the matching login page per area.
+- Creating a tenant puts it in `onboarding`, optionally on a plan/trial, and sends an owner invitation (`user_invitations.is_owner`). `business_type_key` is validated as a key until `business_types` exists (M03-T01 tightens it to `exists`).
+- Plans are platform data (`plans`: name/description en+sw, limits JSON, Money price). Plans in use cannot be deleted; at least one active platform owner must remain.

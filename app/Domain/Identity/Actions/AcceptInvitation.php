@@ -52,6 +52,7 @@ final readonly class AcceptInvitation
                 'status' => MembershipStatus::Active,
                 'branch_ids' => $invitation->branch_ids,
                 'title' => $invitation->title ?? $membership->title,
+                'is_owner' => $invitation->is_owner || $membership->is_owner,
                 'invited_by' => $invitation->invited_by,
                 'invited_at' => $invitation->created_at,
                 'joined_at' => now(),

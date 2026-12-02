@@ -23,7 +23,7 @@ final readonly class InviteUser
      * @param  list<string>  $roleNames
      * @param  list<string>|null  $branchIds
      */
-    public function handle(Tenant $tenant, ?User $inviter, string $email, array $roleNames, ?array $branchIds, ?string $title = null): Invitation
+    public function handle(Tenant $tenant, ?User $inviter, string $email, array $roleNames, ?array $branchIds, ?string $title = null, bool $asOwner = false, ?string $inviterName = null): Invitation
     {
         $email = Str::lower(trim($email));
         $existing = User::query()->where('email', $email)->first();
@@ -32,16 +32,17 @@ final readonly class InviteUser
             throw ValidationException::withMessages(['email' => __('This person is already a member of the workspace.')]);
         }
 
-        [$invitation, $token] = DB::transaction(function () use ($tenant, $inviter, $email, $roleNames, $branchIds, $title): array {
-            Invitation::query()->where('email', $email)->pending()->update(['revoked_at' => now()]);
+        [$invitation, $token] = DB::transaction(function () use ($tenant, $inviter, $email, $roleNames, $branchIds, $title, $asOwner): array {
+            Invitation::acrossTenants()->where('tenant_id', $tenant->getKey())->where('email', $email)->pending()->update(['revoked_at' => now()]);
 
             $token = Str::random(64);
-            $invitation = Invitation::query()->create([
+            $invitation = Invitation::acrossTenants()->create([
                 'tenant_id' => $tenant->getKey(),
                 'email' => $email,
                 'role_names' => array_values($roleNames),
                 'branch_ids' => $branchIds === null ? null : array_values($branchIds),
                 'title' => $title,
+                'is_owner' => $asOwner,
                 'token_hash' => Invitation::hashToken($token),
                 'expires_at' => now()->addHours($this->settings->invitationTtlHours()),
                 'invited_by' => $inviter?->getKey(),
@@ -52,7 +53,7 @@ final readonly class InviteUser
             return [$invitation, $token];
         });
 
-        $this->send($invitation, $tenant, $token, $inviter);
+        $this->send($invitation, $tenant, $token, $inviterName ?? $inviter?->name);
 
         return $invitation;
     }
@@ -72,18 +73,18 @@ final readonly class InviteUser
             'last_sent_at' => now(),
         ])->save();
 
-        $this->send($invitation, $tenant, $token, $inviter);
+        $this->send($invitation, $tenant, $token, $inviter?->name);
 
         return $invitation;
     }
 
-    private function send(Invitation $invitation, Tenant $tenant, string $token, ?User $inviter): void
+    private function send(Invitation $invitation, Tenant $tenant, string $token, ?string $inviterName): void
     {
         Notification::route('mail', $invitation->email)->notify(new UserInvited(
             $invitation,
             $tenant,
             route('invitations.show', ['token' => $token]),
-            $inviter?->name,
+            $inviterName,
         ));
     }
 }

@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property list<string> $role_names
  * @property list<string>|null $branch_ids
  * @property string|null $title
+ * @property bool $is_owner
  * @property string $token_hash
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $accepted_at
@@ -43,7 +44,7 @@ class Invitation extends Model
     protected $table = 'user_invitations';
 
     protected $fillable = [
-        'tenant_id', 'email', 'role_names', 'branch_ids', 'title', 'token_hash', 'expires_at',
+        'tenant_id', 'email', 'role_names', 'branch_ids', 'title', 'is_owner', 'token_hash', 'expires_at',
         'invited_by', 'send_count', 'last_sent_at',
     ];
 
@@ -51,6 +52,7 @@ class Invitation extends Model
     {
         return [
             'role_names' => 'array',
+            'is_owner' => 'boolean',
             'branch_ids' => 'array',
             'expires_at' => 'immutable_datetime',
             'accepted_at' => 'immutable_datetime',

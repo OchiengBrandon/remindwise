@@ -21,6 +21,13 @@ return [
         'poll_seconds_fallback' => 15,
     ],
 
+    // Fallbacks for platform settings (platform.default_business_type, localisation defaults).
+    'platform' => [
+        'default_business_type' => 'generic',
+        'default_timezone' => 'Africa/Nairobi',
+        'default_currency' => 'KES',
+    ],
+
     // Fallbacks for the platform settings `tenancy.resolution_mode` and `platform.root_domain`.
     'tenancy' => [
         'resolution_mode' => 'path',

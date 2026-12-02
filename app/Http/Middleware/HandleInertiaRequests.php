@@ -6,11 +6,14 @@ namespace App\Http\Middleware;
 
 use App\Domain\Identity\Permissions\PermissionRegistry;
 use App\Domain\Identity\Support\CurrentMembership;
+use App\Domain\Platform\Enums\PlatformAbility;
+use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
 use App\Support\Runtime\RuntimeMode;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -56,6 +59,7 @@ class HandleInertiaRequests extends Middleware
             'tenant' => fn (): ?array => $this->tenant($request),
             'workspaces' => fn (): array => $this->workspaces($request),
             'can' => fn (): array => $this->abilities($request),
+            'operator' => $this->operator(...),
             'map' => fn (): array => [
                 'tile_url' => config()->string('remindwise.map.tile_url'),
                 'attribution' => config()->string('remindwise.map.attribution'),
@@ -104,6 +108,31 @@ class HandleInertiaRequests extends Middleware
             'name' => $tenant->name,
             'timezone' => $tenant->timezone,
             'in_context' => $inContext,
+        ];
+    }
+
+    /**
+     * Signed-in platform operator and the platform abilities they hold.
+     *
+     * @return array{id: string, name: string, email: string, role: string, abilities: list<string>}|null
+     */
+    private function operator(): ?array
+    {
+        $operator = Auth::guard('platform')->user();
+
+        if (! $operator instanceof PlatformUser) {
+            return null;
+        }
+
+        return [
+            'id' => $operator->id,
+            'name' => $operator->name,
+            'email' => $operator->email,
+            'role' => $operator->role->value,
+            'abilities' => array_values(array_map(
+                static fn (PlatformAbility $a): string => $a->value,
+                array_filter(PlatformAbility::cases(), $operator->allows(...)),
+            )),
         ];
     }
 
