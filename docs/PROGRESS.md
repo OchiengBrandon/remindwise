@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M02 — Settings & flags (branch `m02-settings`, stacked on `m01-foundation`, see D-028)
-- **Last completed task:** M02-T05
-- **Next step:** M02-T06 — CoreSettingsSeeder with all spec 02 §6 definitions
+- **Last completed task:** M02-T06
+- **Next step:** M02-T07 — generic settings screen (groups/sections, search, scope switcher, source badges, override/reset, dirty bar, secrets Replace) for tenant and platform
 
 ## Needs human
 - **Merge M01 once CI runs:** after the billing lock is lifted and CI on PR #1 is green, merge `m01-foundation` → `main` (`--no-ff`), tag `v0.1.0` and publish the release (notes in `docs/CHANGELOG.md`). Later milestone PRs stack on it (D-028).
@@ -64,7 +64,7 @@
 - [x] T03 `feat(settings): cache strategy per runtime mode with bust on write`
 - [x] T04 `feat(settings): secret handling (encrypt, mask, never serialise)`
 - [x] T05 `feat(settings): Pennant SettingsFeatureDriver + feature middleware`
-- [ ] T06 `feat(settings): CoreSettingsSeeder with all platform/tenant definitions`
+- [x] T06 `feat(settings): CoreSettingsSeeder with all platform/tenant definitions`
 - [ ] T07 `feat(settings-ui): generic settings screen (groups, search, scope switcher, source badges, override/reset)`
 - [ ] T08 `feat(settings-ui): history drawer, import/export JSON, test-action hooks`
 - [ ] T09 `refactor(core): replace any config/literal usages with Settings reads (branding, locale, timezone, product name)`

@@ -36,7 +36,9 @@ final class SettingValidator
     public function rules(SettingDefinition $definition): array
     {
         $o = $definition->options ?? [];
-        $rules = [($o['nullable'] ?? false) === true ? 'nullable' : 'required'];
+        // Lists may legitimately be empty, so array types only need to be present.
+        $arrayType = in_array($definition->type, [SettingType::MultiEnum, SettingType::Json, SettingType::KeywordList, SettingType::Weekdays], true);
+        $rules = [($o['nullable'] ?? false) === true ? 'nullable' : ($arrayType ? 'present' : 'required')];
 
         $typeRules = match ($definition->type) {
             SettingType::Int => ['integer', ...$this->bounds($o)],
