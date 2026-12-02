@@ -8,5 +8,5 @@ export function useTenant(): CurrentTenant | null {
 
 /** Selected branch id (null = all branches the member may see) and the options. */
 export function useBranch(): { current: string | null; options: { id: string; name: string }[] } {
-    return usePage().props.branches ?? { current: null, options: [] };
+    return usePage().props.branch_switcher ?? { current: null, options: [] };
 }

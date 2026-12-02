@@ -6,9 +6,9 @@ import { branch as branchRoute } from '@/routes/preferences';
 /** Active branch filter for the workspace (only shown when there is more than one branch). */
 export function BranchSwitcher() {
     const __ = useTrans();
-    const { branches } = usePage().props;
+    const { branch_switcher: branches } = usePage().props;
 
-    if (!branches || branches.options.length < 2) return null;
+    if (!branches || !Array.isArray(branches.options) || branches.options.length < 2) return null;
 
     return (
         <label className="hidden items-center gap-1.5 text-sm lg:flex">

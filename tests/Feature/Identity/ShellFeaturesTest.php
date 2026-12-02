@@ -55,11 +55,11 @@ it('selects the active branch within the member\'s allowed branches', function (
 
     $this->actingAs($this->user)->put('/t/shell/preferences/branch', ['branch_id' => $b->id])->assertRedirect();
     $this->get('/t/shell/dashboard')->assertInertia(fn (Assert $page): Assert => $page
-        ->where('branches.current', $b->id)
-        ->has('branches.options', 2));
+        ->where('branch_switcher.current', $b->id)
+        ->has('branch_switcher.options', 2));
 
     $this->actingAs($restricted)->put('/t/shell/preferences/branch', ['branch_id' => $b->id])->assertForbidden();
-    $this->get('/t/shell/dashboard')->assertInertia(fn (Assert $page): Assert => $page->has('branches.options', 1));
+    $this->get('/t/shell/dashboard')->assertInertia(fn (Assert $page): Assert => $page->has('branch_switcher.options', 1));
 });
 
 it('searches the workspace within the user\'s permissions', function (): void {

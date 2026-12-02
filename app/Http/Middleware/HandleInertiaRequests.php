@@ -75,7 +75,7 @@ class HandleInertiaRequests extends Middleware
             'session_lifetime_minutes' => fn (): ?int => Auth::guard('web')->check() || Auth::guard('platform')->check()
                 ? config()->integer('session.lifetime')
                 : null,
-            'branches' => $this->branches(...),
+            'branch_switcher' => $this->branches(...),
             'notifications_unread' => fn (): int => $this->unreadNotifications($request),
             'map' => fn (): array => [
                 'tile_url' => config()->string('remindwise.map.tile_url'),
