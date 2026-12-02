@@ -1,0 +1,25 @@
+# Eye-clinic go-live track
+
+Fast track for the first clinic (single workspace, `eye_clinic` business type). Built in the planned
+architecture (domain modules, tenancy, Settings service, audit) and in the spec's table shapes, but
+without the metadata engine and the visual workflow designer: reminders run on `reminder_rules`,
+recurring sends on `recurring_schedules`. Lists, stages, wording and message bodies are settings or
+seeded rows, editable in the UI.
+
+| # | Feature | Status |
+|---|---|---|
+| 0 | Settings screen (M02-T07), merged to main | done |
+| 1 | Data layer: people, consents, appointment types, appointments, visits, orders, providers, templates, messages, reminder rules, recurring schedules | done |
+| 2 | Patients: list/search, form, profile page, consent, CSV import, export | |
+| 3 | Appointments: types, calendar, Today board, statuses, last/next visit, recall | |
+| 4 | Spectacle orders: form + Kanban (stages from settings) | |
+| 5 | SMS: Onfon + Log drivers, provider screen (credentials, test, balance, sender ID), DLR webhook | |
+| 6 | Templates: variables, segment counter, preview; en/sw seeds | |
+| 7 | Outbox, Quick Send, bulk send with review, log, STOP opt-out, quiet hours | |
+| 8 | Reminder rules engine + Reminders screen | |
+| 9 | Recurring schedules | |
+| 10 | Scheduler (one cron line) + database queue worker | |
+| 11 | Dashboard | |
+| 12 | Demo seeder | |
+| 13 | docs/DEPLOY_CPANEL.md | |
+| 14 | Fresh migrate --seed + click-through | |
