@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('_ops')->middleware([VerifyDeployToken::class, 'throttle:10,1'])->group(function (): void {
     Route::post('deploy', [OpsHookController::class, 'deploy'])->name('ops.deploy');
+    Route::post('rollback', [OpsHookController::class, 'rollback'])->name('ops.rollback');
     Route::post('opcache-reset', [OpsHookController::class, 'opcacheReset'])->name('ops.opcache-reset');
 });
 

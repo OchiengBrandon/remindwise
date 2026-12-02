@@ -5,8 +5,8 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T22 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T23 — `.github/workflows/deploy-cpanel.yml` (tag `v*` / workflow_dispatch staging|production; build, smoke tests, package; ssh | cpanel_git | ftp transports; /up + /health probe; automatic rollback; deployment status)
+- **Last completed task:** M01-T23 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01-T24 — `deploy/cpanel/test-env/Dockerfile` (Apache + PHP-FPM 8.4 + MariaDB, no Redis/Node/Supervisor) + CI job that deploys the built artefact over SSH, runs `remindwise:install`, simulates cron and asserts health; then the M01 review (docs/reviews/M01-review.md), gap fixes, CHANGELOG, merge, tag v0.1.0
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
@@ -49,7 +49,7 @@
 - [x] T20 `docs: ARCHITECTURE.md, RUNBOOK.md, DECISIONS.md, PROGRESS.md`
 - [x] T21 `feat(ops): remindwise:doctor and remindwise:install commands`
 - [x] T22 `build(deploy): cPanel release packaging + remote-deploy.sh (deploy, rollback) + deploy hook endpoint`
-- [ ] T23 `ci(deploy): deploy-cpanel.yml (ssh | cpanel_git | ftp modes) with health check & auto-rollback`
+- [x] T23 `ci(deploy): deploy-cpanel.yml (ssh | cpanel_git | ftp modes) with health check & auto-rollback`
 - [ ] T24 `test(deploy): cPanel-like Docker test env job (no Redis/Node/Supervisor) deploying the artefact`
 
 ## M02 — Settings & flags (`m02-settings`) · spec 02

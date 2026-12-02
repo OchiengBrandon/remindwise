@@ -1,9 +1,10 @@
 # cPanel → Git™ Version Control deployment (CPANEL_DEPLOY_MODE=cpanel_git, spec 24 §3).
-# The repository clone on the server tracks the built `deploy/production` branch; "Deploy HEAD
-# Commit" copies it into a new release and activates it with the same script as SSH deploys.
+# The cPanel repository clone lives at <app path>/repository and tracks the built
+# `deploy/<environment>` branch; "Deploy HEAD Commit" copies it into <app path>/releases/<id> and
+# activates it with the same script as SSH deploys.
 ---
 deployment:
   tasks:
-    - export REMINDWISE_ROOT=$HOME/remindwise
+    - export REMINDWISE_ROOT=$(dirname "$PWD")
     - export RELEASE_ID=$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short HEAD)
     - /bin/bash deploy/cpanel/remote-deploy.sh --dir "$PWD"

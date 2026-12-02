@@ -35,6 +35,37 @@ final readonly class ActivateRelease
             throw new RuntimeException("Release [{$release}] is incomplete or missing.");
         }
 
+        $result = $this->run($root, $script, ['--dir', $path], $release);
+        Audit::record($result['ok'] ? 'release_activated' : 'release_failed', $result['ok'] ? 'Release activated by deploy hook' : 'Deploy hook failed', extra: ['release' => $release]);
+
+        return ['ok' => $result['ok'], 'release' => $release, 'output' => $result['output']];
+    }
+
+    /**
+     * Points `current` back at the previous release (spec 24 §3 step 7 for hosts without SSH).
+     *
+     * @return array{ok: bool, release: string, output: list<string>}
+     */
+    public function rollback(): array
+    {
+        $root = $this->settings->deployRoot();
+        $current = $root === null ? false : realpath($root.'/current');
+        if ($root === null || $current === false || ! is_file($current.'/deploy/cpanel/remote-deploy.sh')) {
+            throw new RuntimeException('No current release to roll back from.');
+        }
+
+        $result = $this->run($root, $current.'/deploy/cpanel/remote-deploy.sh', ['--rollback'], basename($current));
+        Audit::record($result['ok'] ? 'release_rolled_back' : 'release_rollback_failed', $result['ok'] ? 'Release rolled back by deploy hook' : 'Rollback failed', extra: ['from' => basename($current)]);
+
+        return ['ok' => $result['ok'], 'release' => basename((string) realpath($root.'/current')), 'output' => $result['output']];
+    }
+
+    /**
+     * @param  list<string>  $args
+     * @return array{ok: bool, output: list<string>}
+     */
+    private function run(string $root, string $script, array $args, string $release): array
+    {
         $lock = Cache::lock(self::LOCK, $this->settings->deployTimeoutSeconds() + 60);
         if (! $lock->get()) {
             throw new RuntimeException('Another deploy is running.');
@@ -43,14 +74,13 @@ final readonly class ActivateRelease
         try {
             $result = Process::timeout($this->settings->deployTimeoutSeconds())
                 ->env(['REMINDWISE_ROOT' => $root, 'PHP_BIN' => $this->settings->phpCliBinary(), 'RELEASE_ID' => $release])
-                ->run(['bash', $script, '--dir', $path]);
+                ->run(['bash', $script, ...$args]);
         } finally {
             $lock->release();
         }
 
         $output = array_values(array_filter(explode("\n", trim($result->output()."\n".$result->errorOutput())), static fn (string $l): bool => $l !== ''));
-        Audit::record($result->successful() ? 'release_activated' : 'release_failed', $result->successful() ? 'Release activated by deploy hook' : 'Deploy hook failed', extra: ['release' => $release, 'exit_code' => $result->exitCode()]);
 
-        return ['ok' => $result->successful(), 'release' => $release, 'output' => $output];
+        return ['ok' => $result->successful(), 'output' => $output];
     }
 }

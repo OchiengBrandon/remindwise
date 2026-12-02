@@ -40,6 +40,8 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: cp .env.example .env && php artisan key:generate
       - run: composer lint
+      - name: Shell scripts (shellcheck)
+        run: pip install --quiet shellcheck-py && shellcheck scripts/*.sh deploy/*.sh deploy/cpanel/*.sh
 
   tests:
     name: Pest · PHP ${{ matrix.php }} · ${{ matrix.db.name }}

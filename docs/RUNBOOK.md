@@ -218,14 +218,17 @@ Menu names are as they appear in cPanel (Jupiter theme).
 5. **Domains → Domains → Manage**: set the document root to `remindwise/current/public` (or
    symlink `public_html` to it). **Security → SSL/TLS Status**: run **AutoSSL** — HTTPS is required
    for provider webhooks, passkeys and payment callbacks.
-6. Run the first deploy from GitHub: **Actions → Deploy (cPanel) → Run workflow** and choose the
-   environment.
+6. Run the first deploy from GitHub: **Actions → Deploy (cPanel) → Run workflow**, choose the
+   environment and tick **First deploy** (the app is not installed yet, so the health gate and
+   automatic rollback are skipped for this run).
 7. Install over SSH (**Advanced → Terminal** works too):
    ```bash
    cd ~/remindwise/current && php artisan remindwise:install
    ```
-   It generates `APP_KEY` if empty, migrates, seeds the core catalogue, creates the platform
-   owner, sets the root domain and prints the cron line.
+   It generates `APP_KEY` if empty, migrates, seeds the core catalogue, links public storage,
+   creates the platform owner and prints the cron line. Non-interactive form:
+   `php artisan remindwise:install --owner-name=… --owner-email=… --owner-password=…`.
+   The root domain (for subdomain-per-workspace) is set in Platform → Settings.
 8. **Advanced → Cron Jobs → Add New Cron Job**, *Once Per Minute*, with the command printed by the
    installer. Then open `/platform/system` and confirm the scheduler check turns green within a
    minute.
@@ -244,8 +247,12 @@ php artisan remindwise:doctor
 ## 7. cPanel — deploys and rollback
 
 Deploys are built once in GitHub Actions (`.github/workflows/deploy-cpanel.yml`) and shipped as a
-tarball; the server never needs Node. Transport is chosen by the repository variable
-`CPANEL_DEPLOY_MODE`: `ssh` (preferred), `cpanel_git`, or `ftp` (calls the deploy hook).
+tarball; the server never needs Node. Pushing a `v*` tag deploys to *production*; **Run workflow**
+deploys to *staging* or *production*. Create the environments under **Settings → Environments**
+(add required reviewers to *production* if wanted). Transport is chosen by the variable
+`CPANEL_DEPLOY_MODE` (repository or environment): `ssh` (preferred), `cpanel_git` (cPanel →
+Git™ Version Control clone at `<app path>/repository` tracking `deploy/<environment>`), or `ftp`
+(FTPS upload, then the deploy hook).
 
 Secrets per GitHub environment: `CPANEL_HOST`, `CPANEL_USER`, `CPANEL_SSH_KEY`,
 `CPANEL_SSH_PORT`, `CPANEL_APP_PATH`, `CPANEL_API_TOKEN`, `FTP_SERVER`, `FTP_USERNAME`,
@@ -254,8 +261,10 @@ Secrets per GitHub environment: `CPANEL_HOST`, `CPANEL_USER`, `CPANEL_SSH_KEY`,
 On the server `deploy/cpanel/remote-deploy.sh` extracts the release, links the shared `.env` and
 `storage`, migrates (maintenance mode only when migrations are pending), syncs permissions and core
 catalogue rows, caches config/routes/views, switches the `current` symlink atomically, restarts
-queue workers and keeps the last five releases. The pipeline then probes `/up` and `/health` and
-rolls back automatically on failure.
+queue workers and keeps the last five releases. The pipeline then probes `/up` and `/health`
+(up to six attempts) and rolls back automatically on failure — over SSH, or through
+`POST /_ops/rollback` for the cPanel Git and FTP transports. Each run records a GitHub deployment
+status; tag runs also create the GitHub release with generated notes.
 
 Build a release locally (needs `composer install --no-dev` and `npm run build` first):
 

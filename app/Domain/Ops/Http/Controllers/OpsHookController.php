@@ -29,6 +29,17 @@ final class OpsHookController extends Controller
         return response()->json($result, $result['ok'] ? 200 : 500);
     }
 
+    public function rollback(ActivateRelease $activate): JsonResponse
+    {
+        try {
+            $result = $activate->rollback();
+        } catch (RuntimeException $e) {
+            return response()->json(['ok' => false, 'output' => [$e->getMessage()]], 422);
+        }
+
+        return response()->json($result, $result['ok'] ? 200 : 500);
+    }
+
     /** CLI cannot clear PHP-FPM's OPcache on shared hosts; the web process can. */
     public function opcacheReset(): JsonResponse
     {

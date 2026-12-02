@@ -81,6 +81,17 @@ it('refuses to run two deploys at once', function (): void {
     Process::assertNothingRan();
 });
 
+it('rolls back from the current release', function (): void {
+    $this->postJson('/_ops/rollback', [], ['Authorization' => 'Bearer hook-secret'])->assertStatus(422);
+
+    symlink($this->root.'/releases/20261202-abc', $this->root.'/current');
+    Process::fake(['*' => Process::result(output: 'rolled back to 20261201-old')]);
+
+    $this->postJson('/_ops/rollback', [], ['Authorization' => 'Bearer hook-secret'])->assertOk()->assertJsonPath('ok', true);
+    Process::assertRan(fn (PendingProcess $p): bool => $p->command === ['bash', $this->root.'/releases/20261202-abc/deploy/cpanel/remote-deploy.sh', '--rollback']);
+    expect(Activity::query()->where('event', 'release_rolled_back')->exists())->toBeTrue();
+});
+
 it('resets OPcache through the web process', function (): void {
     $this->postJson('/_ops/opcache-reset', [], ['Authorization' => 'Bearer hook-secret'])->assertOk()->assertJsonStructure(['reset']);
 });
