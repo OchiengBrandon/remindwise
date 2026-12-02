@@ -78,6 +78,11 @@ return [
         'writable' => ['storage/app', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'],
     ],
 
+    // Settings cache (spec 02 §3): lifetime of cached scope maps and definitions. Writes bust it.
+    'settings' => [
+        'cache_ttl_seconds' => 86400,
+    ],
+
     // Queue names in priority order (spec 20 §3). Engine wiring, not business data.
     'queues' => ['critical', 'workflows', 'sms', 'email', 'default', 'integrations', 'imports', 'reports'],
 
