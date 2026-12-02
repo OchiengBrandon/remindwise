@@ -5,18 +5,20 @@
 
 ## Current position
 - **Milestone:** M01 — Foundation (branch `m01-foundation`)
-- **Last completed task:** M01-T23 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
-- **Next step:** M01-T24 — `deploy/cpanel/test-env/Dockerfile` (Apache + PHP-FPM 8.4 + MariaDB, no Redis/Node/Supervisor) + CI job that deploys the built artefact over SSH, runs `remindwise:install`, simulates cron and asserts health; then the M01 review (docs/reviews/M01-review.md), gap fixes, CHANGELOG, merge, tag v0.1.0
+- **Last completed task:** M01-T24 (draft PR https://github.com/OchiengBrandon/remindwise/pull/1)
+- **Next step:** M01 review — walk specs 01, 18, 20, 23, 24 line by line into `docs/reviews/M01-review.md` (requirement → file → test), implement gaps, CHANGELOG, then merge `m01-foundation` → `main`, tag `v0.1.0`, release
 
 ## Needs human
 - **GitHub Actions cannot start**: every CI job fails before its first step with "The job was not started because your account is locked due to a billing issue." Fix billing on the GitHub account owning `OchiengBrandon/remindwise`, then re-run CI on PR #1. All gates (`composer lint`, `composer test`, `npm run check`, `npm run build`) are run locally before every commit meanwhile (`scripts/check-all.sh`).
 
 ## Carried forward (depends on later modules)
+- `deploy/cpanel/test-env/run-e2e.sh` gains the remaining spec 24 §9 assertions as their modules land: a scheduled SMS sent through the `log` driver (M06/M08), a workflow wake-up fired (M11), a DLR webhook processed (M06).
 - `WalletChip` in the top bar lands with the wallet (M14-T04); sidebar/quick-create/mobile tab bar switch to DB `menus` in M03-T13 (same `NavEntry` shape).
 - `remindwise:install` sets `platform.root_domain` (option `--root-domain`) once the Settings service exists (M02-T09); until then the root domain is the `remindwise.tenancy.root_domain` fallback.
 - Settings/flag hooks (`useSetting`, `useFeature`, `FeatureGate`) land with the Settings service and Pennant driver (M02-T05/T07); terminology (`Term`, `useTerm`) with the terminology table (M03-T02) — both read data that does not exist before those tasks.
 
 ## Environment notes (cloud sessions)
+- The cloud network policy blocks Debian mirrors, so `deploy/cpanel/test-env` cannot be built in a cloud session; the same flow (real release tarball → remote-deploy.sh → install → schedule:run → /health → deploy hook → rollback) was exercised on the VM with `php -S` + MySQL. The Docker job runs in GitHub Actions.
 - The egress proxy blocks GitHub zipball downloads; `scripts/composer-install.sh` falls back to git sources automatically.
 - MySQL 8 + bcmath are installed by `scripts/session-start.sh` when the environment image lacks them.
 
@@ -50,7 +52,7 @@
 - [x] T21 `feat(ops): remindwise:doctor and remindwise:install commands`
 - [x] T22 `build(deploy): cPanel release packaging + remote-deploy.sh (deploy, rollback) + deploy hook endpoint`
 - [x] T23 `ci(deploy): deploy-cpanel.yml (ssh | cpanel_git | ftp modes) with health check & auto-rollback`
-- [ ] T24 `test(deploy): cPanel-like Docker test env job (no Redis/Node/Supervisor) deploying the artefact`
+- [x] T24 `test(deploy): cPanel-like Docker test env job (no Redis/Node/Supervisor) deploying the artefact`
 
 ## M02 — Settings & flags (`m02-settings`) · spec 02
 - [ ] T01 `feat(settings): setting_definitions/values/history migrations + models`

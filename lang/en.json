@@ -554,5 +554,6 @@
     "Sign in at :url and enable two-factor authentication.": "Sign in at :url and enable two-factor authentication.",
     "Some checks failed. Apply the fixes above and run the doctor again.": "Some checks failed. Apply the fixes above and run the doctor again.",
     "Ready, with warnings.": "Ready, with warnings.",
-    "Everything looks good.": "Everything looks good."
+    "Everything looks good.": "Everything looks good.",
+    "Refresh configuration cache": "Refresh configuration cache"
 }

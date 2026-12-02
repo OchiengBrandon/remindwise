@@ -56,6 +56,12 @@ final class InstallCommand extends Command
             return self::FAILURE;
         }
 
+        // Deploys cache configuration before the first install; refresh it so a key generated
+        // above (and any other .env edit) is what the web process sees.
+        if ($this->laravel->configurationIsCached()) {
+            $this->step(__('Refresh configuration cache'), fn (): bool => $this->callSilently('optimize') === self::SUCCESS);
+        }
+
         $this->newLine();
         $this->components->info(__('Add this cron entry (cPanel → Cron Jobs → Once Per Minute):'));
         $this->line('  '.CronLine::make());

@@ -46,7 +46,8 @@ it('deploys, migrates without downtime when nothing is pending, and links shared
         ->and(is_dir($this->dir.'/root/shared/storage/framework/views'))->toBeTrue();
 
     $log = File::get($this->dir.'/log');
-    expect($log)->toContain('001 artisan migrate --force --isolated')
+    expect($log)->toContain("001 artisan migrate --force\n")
+        ->not->toContain('--isolated')
         ->toContain('001 artisan remindwise:seed --mode=core --only-missing')
         ->toContain('current artisan queue:restart')
         ->not->toContain('artisan down');
@@ -59,6 +60,7 @@ it('uses maintenance mode only while migrations are pending', function (): void 
     runDeploy($this->dir, [$this->dir.'/r.tgz'], ['RELEASE_ID' => '002', 'FAKE_PENDING' => '1']);
 
     expect(File::get($this->dir.'/log'))->toContain('current artisan down')->toContain('current artisan up')
+        ->toContain('002 artisan migrate --force --isolated')
         ->and(currentRelease($this->dir))->toBe('002');
 });
 

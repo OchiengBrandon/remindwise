@@ -62,7 +62,11 @@ log "building"
 (cd "$TARGET" && composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction)
 (cd "$TARGET" && npm ci --no-audit --no-fund && npm run build && rm -rf node_modules)
 
-artisan "$TARGET" migrate --force --isolated
+if [[ -L "$CURRENT" ]]; then
+  artisan "$TARGET" migrate --force --isolated
+else
+  artisan "$TARGET" migrate --force # first deploy: no cache lock table yet
+fi
 artisan "$TARGET" remindwise:permissions-sync
 artisan "$TARGET" remindwise:seed --mode=core --only-missing
 artisan "$TARGET" optimize

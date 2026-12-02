@@ -294,6 +294,25 @@ Manual rollback to the previous release:
 ~/remindwise/current/deploy/cpanel/remote-deploy.sh --rollback
 ```
 
+### End-to-end deploy test
+
+`.github/workflows/cpanel-e2e.yml` builds the artefact and `deploy/cpanel/test-env` (Apache +
+PHP-FPM 8.4 + MariaDB + SSH; no Redis, Node or Supervisor), then `run-e2e.sh` deploys over SSH,
+runs `remindwise:install`, simulates cron for five minutes, checks `/up`, `/health` and the doctor,
+deploys a second release through the FTP hook and rolls back in under 30 s. Run it locally with
+Docker:
+
+```bash
+docker build -t remindwise-cpanel-test deploy/cpanel/test-env
+```
+
+```bash
+deploy/cpanel/test-env/run-e2e.sh dist/release.tar.gz
+```
+
+On networks that intercept TLS, build a base image that trusts the proxy CA and pass it with
+`--build-arg BASE_IMAGE=…`.
+
 ## 8. VPS — setup and deploy
 
 Ubuntu 24.04 with Nginx, PHP-FPM 8.4, MySQL 8, Redis and Supervisor.

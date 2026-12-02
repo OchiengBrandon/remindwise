@@ -11,9 +11,10 @@ OUT="${1:-dist}"
 [[ -f vendor/autoload.php ]] || { echo "vendor/ is missing: run composer install --no-dev first" >&2; exit 1; }
 
 mkdir -p "$OUT"
+trap 'rm -f REVISION' EXIT
 git rev-parse --short HEAD > REVISION 2>/dev/null || echo unknown > REVISION
 
-tar -czf "$OUT/release.tar.gz" \
+tar -czf "$OUT/release.tar.gz" --exclude-vcs \
   --exclude=./node_modules --exclude=./tests --exclude=./.git --exclude=./.github \
   --exclude=./docs --exclude=./resources/js --exclude=./dist --exclude="./$OUT" \
   --exclude=./storage --exclude=./.env --exclude=./public/storage --exclude=./public/hot \
@@ -21,5 +22,4 @@ tar -czf "$OUT/release.tar.gz" \
   .
 
 (cd "$OUT" && sha256sum release.tar.gz > release.tar.gz.sha256)
-rm -f REVISION
 echo "$OUT/release.tar.gz ($(du -h "$OUT/release.tar.gz" | cut -f1)) $(cut -d' ' -f1 "$OUT/release.tar.gz.sha256")"

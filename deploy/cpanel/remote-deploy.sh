@@ -74,7 +74,12 @@ activate() { # activate <release dir>
     down=1
   fi
 
-  artisan "$release" migrate --force --isolated
+  # --isolated needs the cache lock table, which a fresh database does not have yet.
+  if [[ -L "$CURRENT" ]]; then
+    artisan "$release" migrate --force --isolated
+  else
+    artisan "$release" migrate --force
+  fi
   artisan "$release" remindwise:permissions-sync
   artisan "$release" remindwise:seed --mode=core --only-missing
   artisan "$release" optimize

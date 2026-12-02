@@ -554,5 +554,6 @@
     "Sign in at :url and enable two-factor authentication.": "Ingia kwenye :url na uwashe uthibitishaji wa hatua mbili.",
     "Some checks failed. Apply the fixes above and run the doctor again.": "Baadhi ya ukaguzi umeshindwa. Tumia marekebisho hapo juu kisha endesha doctor tena.",
     "Ready, with warnings.": "Tayari, pamoja na maonyo.",
-    "Everything looks good.": "Kila kitu kiko sawa."
+    "Everything looks good.": "Kila kitu kiko sawa.",
+    "Refresh configuration cache": "Onyesha upya akiba ya usanidi"
 }

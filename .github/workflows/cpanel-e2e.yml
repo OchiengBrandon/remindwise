@@ -1,0 +1,60 @@
+name: cPanel e2e
+
+# Deploys the real release artefact into a cPanel-like container (Apache + PHP-FPM 8.4 + MariaDB,
+# no Redis/Node/Supervisor), installs, simulates cron for five minutes and checks health, the FTP
+# deploy hook and a sub-30-second rollback (spec 24 §9).
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'deploy/**'
+      - 'app/Domain/Ops/**'
+      - 'app/Console/Commands/**'
+      - 'routes/ops.php'
+      - '.github/workflows/cpanel-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpanel-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_EXTENSIONS: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, tokenizer, xml, zip, exif
+
+jobs:
+  e2e:
+    name: Deploy into cPanel-like host
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build release artefact
+        run: |
+          composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+          npm ci --no-audit --no-fund && npm run build
+          deploy/cpanel/package.sh dist
+
+      - name: Build hosting image
+        run: docker build -t remindwise-cpanel-test deploy/cpanel/test-env
+
+      - name: Deploy, install, cron, health, hook, rollback
+        run: deploy/cpanel/test-env/run-e2e.sh dist/release.tar.gz
