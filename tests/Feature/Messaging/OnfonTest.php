@@ -10,6 +10,7 @@ use App\Domain\Messaging\Support\SmsDispatcher;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use Database\Seeders\Core\CoreSeeder;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function (): void {
@@ -18,7 +19,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::factory()->create(['slug' => 'eye']);
     $this->provider = resolve(CurrentTenant::class)->runAs($this->tenant, fn () => ChannelProvider::factory()->create([
         'driver_key' => 'onfon', 'name' => 'Onfon', 'default_sender_id' => 'EYECLINIC',
-        'credentials' => ['api_key' => 'k', 'client_id' => 'c', 'access_key' => 'a'], 'config' => (new OnfonDriver(app('Illuminate\Http\Client\Factory')))->defaultConfig(),
+        'credentials' => ['api_key' => 'k', 'client_id' => 'c', 'access_key' => 'a'], 'config' => (new OnfonDriver(resolve(Factory::class)))->defaultConfig(),
     ]));
 });
 

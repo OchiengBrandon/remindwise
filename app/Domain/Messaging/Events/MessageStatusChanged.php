@@ -8,9 +8,9 @@ use App\Domain\Messaging\Models\Message;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /** message.delivered / message.failed … (spec 08 §6 step 4). */
-final class MessageStatusChanged
+final readonly class MessageStatusChanged
 {
     use Dispatchable;
 
-    public function __construct(public readonly Message $message) {}
+    public function __construct(public Message $message) {}
 }

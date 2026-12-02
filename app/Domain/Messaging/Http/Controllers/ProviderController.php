@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Messaging\Http\Controllers;
 
 use App\Domain\Messaging\Actions\QueueMessage;
+use App\Domain\Messaging\Contracts\SmsDriver;
 use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Support\DriverRegistry;
 use App\Http\Controllers\Controller;
@@ -36,7 +37,7 @@ final class ProviderController extends Controller
                 'dlr_url' => route('webhooks.sms.dlr', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
                 'inbound_url' => route('webhooks.sms.inbound', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
             ])->all(),
-            'drivers' => array_map(fn ($d): array => ['key' => $d->key(), 'fields' => $d->credentialFields(), 'config' => $d->defaultConfig()], $drivers->all()),
+            'drivers' => array_map(fn (SmsDriver $d): array => ['key' => $d->key(), 'fields' => $d->credentialFields(), 'config' => $d->defaultConfig()], $drivers->all()),
         ]);
     }
 
@@ -106,7 +107,7 @@ final class ProviderController extends Controller
         Gate::authorize('providers.manage');
 
         return $request->validate([
-            'driver_key' => ['required', Rule::in(array_map(fn ($d): string => $d->key(), $drivers->all()))],
+            'driver_key' => ['required', Rule::in(array_map(fn (SmsDriver $d): string => $d->key(), $drivers->all()))],
             'name' => ['required', 'string', 'max:100'],
             'default_sender_id' => ['nullable', 'string', 'max:11', 'regex:/^[A-Za-z0-9 ._-]+$/'],
             'credentials' => ['nullable', 'array'],

@@ -24,7 +24,7 @@ final class DeliveryReportController extends Controller
 
         $input = $request->all();
         Log::info('sms dlr received', ['provider' => $row->id, 'driver' => $row->driver_key, 'message_id' => $input['messageId'] ?? $input['MessageId'] ?? null, 'status' => $input['status'] ?? null]);
-        ProcessDeliveryReports::dispatch($row->id, $input)->onQueue('critical');
+        dispatch(new ProcessDeliveryReports($row->id, $input))->onQueue('critical');
 
         return response('OK');
     }

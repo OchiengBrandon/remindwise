@@ -8,6 +8,7 @@ use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Models\ReminderRule;
 use App\Domain\Messaging\Models\SmsTemplate;
 use App\Domain\Messaging\Support\ReminderPlanner;
+use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Http\Controllers\Controller;
 use App\Support\Facades\Settings;
 use Illuminate\Http\RedirectResponse;
@@ -73,7 +74,7 @@ final class ReminderRuleController extends Controller
             'trigger' => ['required', Rule::in(ReminderPlanner::triggers())],
             'offset_minutes' => ['required', 'integer', 'between:-525600,525600'],
             'send_time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
-            'template_key' => ['required', Rule::exists('sms_templates', 'key')->where('tenant_id', resolve(\App\Domain\Tenancy\Support\CurrentTenant::class)->id())],
+            'template_key' => ['required', Rule::exists('sms_templates', 'key')->where('tenant_id', resolve(CurrentTenant::class)->id())],
             'category' => ['required', Rule::in(array_keys(Settings::get('privacy.consent.defaults')->array()))],
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],

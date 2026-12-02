@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Messaging\Actions;
 
 use App\Domain\Messaging\Jobs\DispatchDueMessages;
+use App\Domain\Messaging\Models\SmsTemplate;
 use App\Domain\Messaging\Support\Audience;
 use App\Domain\Messaging\Support\MessageContext;
 use App\Domain\Messaging\Support\SegmentCalculator;
@@ -118,7 +119,7 @@ final readonly class SendBulk
     {
         $body = $input['body'];
         if ($body === null && $input['template_key'] !== null) {
-            $body = \App\Domain\Messaging\Models\SmsTemplate::query()->where('key', $input['template_key'])
+            $body = SmsTemplate::query()->where('key', $input['template_key'])
                 ->orderByRaw('case when language = ? then 0 else 1 end', [$person?->preferred_language ?: ''])->value('body');
         }
 

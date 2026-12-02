@@ -7,6 +7,7 @@ use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Records\Models\Person;
 use App\Domain\Scheduling\Models\Appointment;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\Support\BusinessPacks;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
 use Database\Seeders\Core\CoreSeeder;
@@ -14,7 +15,7 @@ use Database\Seeders\Core\CoreSeeder;
 it('renders the pack templates in the person language and previews with sample data', function (): void {
     $this->seed(CoreSeeder::class);
     $tenant = Tenant::factory()->ofType('eye_clinic')->create(['slug' => 'eye']);
-    App\Domain\Tenancy\Support\BusinessPacks::apply($tenant);
+    BusinessPacks::apply($tenant);
     $owner = User::factory()->memberOf($tenant, owner: true)->create();
 
     $message = resolve(CurrentTenant::class)->runAs($tenant, function () {

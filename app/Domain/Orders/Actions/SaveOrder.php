@@ -23,7 +23,7 @@ final readonly class SaveOrder
     public function handle(array $data, ?Order $order = null): Order
     {
         return DB::transaction(function () use ($data, $order): Order {
-            if ($order === null) {
+            if (! $order instanceof Order) {
                 $user = Auth::guard('web')->user();
                 $order = new Order([
                     'number' => $this->numbers->next('order', Settings::get('orders.number_format')->string(), Settings::get('orders.number_prefix')->string()),
@@ -57,7 +57,7 @@ final readonly class SaveOrder
                 $order->collected_at = $now;
             }
             $order->save();
-            OrderStageChanged::dispatch($order, (string) $stage);
+            event(new OrderStageChanged($order, (string) $stage));
 
             return $order;
         });

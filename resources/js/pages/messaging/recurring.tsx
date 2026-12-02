@@ -61,11 +61,13 @@ export default function Recurring({
     audiences,
     templates,
     categories,
+    default_send_time,
 }: {
     schedules: Schedule[];
     audiences: string[];
     templates: { key: string; name: string; category: string }[];
     categories: string[];
+    default_send_time: string;
 }) {
     const __ = useTrans();
     const term = useTerm();
@@ -161,6 +163,7 @@ export default function Recurring({
                             audienceLabel={audienceLabel}
                             templates={templates}
                             categories={categories}
+                            defaultSendTime={default_send_time}
                             onDone={() => setEditing(null)}
                         />
                     )}
@@ -176,6 +179,7 @@ function ScheduleForm({
     audienceLabel,
     templates,
     categories,
+    defaultSendTime,
     onDone,
 }: {
     schedule: Schedule | null;
@@ -183,6 +187,7 @@ function ScheduleForm({
     audienceLabel: (a: string) => string;
     templates: { key: string; name: string; category: string }[];
     categories: string[];
+    defaultSendTime: string;
     onDone: () => void;
 }) {
     const __ = useTrans();
@@ -194,7 +199,7 @@ function ScheduleForm({
     const [next, setNext] = useState<string[]>([]);
     const form = useForm({
         name: schedule?.name ?? '',
-        send_time: schedule?.send_time ?? '09:00',
+        send_time: schedule?.send_time ?? defaultSendTime,
         audience: schedule?.audience ?? audiences[0],
         template_key: schedule?.template_key ?? templates[0]?.key ?? '',
         category: schedule?.category ?? categories[0],

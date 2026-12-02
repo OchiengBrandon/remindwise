@@ -60,7 +60,7 @@ final readonly class ChangeAppointmentStatus
             }
 
             $this->schedule->refresh(Person::query()->findOrFail($appointment->person_id));
-            AppointmentChanged::dispatch($appointment, $stage === 'open' ? 'status_changed' : $stage);
+            event(new AppointmentChanged($appointment, $stage === 'open' ? 'status_changed' : $stage));
 
             return $appointment;
         });

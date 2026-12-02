@@ -27,8 +27,8 @@ final class OrderController extends Controller
         $closed = [...OrderStages::keys('collected'), ...OrderStages::keys('cancelled')];
 
         $orders = Order::query()->with('person')
-            ->when(! $showClosed, fn ($q) => $q->where(fn ($w) => $w->whereNotIn('stage', $closed)->orWhere('stage_changed_at', '>=', now()->subDays(7))))
-            ->orderBy('promised_date')->orderBy('created_at')->limit(500)->get()
+            ->unless($showClosed, fn ($q) => $q->where(fn ($w) => $w->whereNotIn('stage', $closed)->orWhere('stage_changed_at', '>=', now()->subDays(7))))
+            ->oldest('promised_date')->oldest()->limit(500)->get()
             ->map(fn (Order $o): array => [
                 'id' => $o->id, 'number' => $o->number, 'stage' => $o->stage, 'person_id' => $o->person_id,
                 'person_name' => $o->person?->display_name, 'attributes' => (object) ($o->attributes ?? []),

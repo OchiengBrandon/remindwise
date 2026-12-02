@@ -8,6 +8,7 @@ use App\Domain\Identity\Models\Membership;
 use App\Domain\Scheduling\Models\Appointment;
 use App\Domain\Scheduling\Models\AppointmentType;
 use App\Models\User;
+use App\Support\Facades\Settings;
 
 final class AppointmentPresenter
 {
@@ -46,7 +47,7 @@ final class AppointmentPresenter
             'statuses' => StatusPipeline::all(),
             'practitioners' => User::query()->whereIn('id', Membership::query()->where('status', 'active')->select('user_id'))->orderBy('name')->get(['id', 'name'])
                 ->map(fn (User $u): array => ['id' => $u->id, 'name' => $u->name])->all(),
-            'cancellation_reasons' => \App\Support\Facades\Settings::get('scheduling.cancellation_reasons')->array(),
+            'cancellation_reasons' => Settings::get('scheduling.cancellation_reasons')->array(),
         ];
     }
 }

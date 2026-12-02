@@ -35,28 +35,28 @@ final class MessageContext
                 'date_format' => Settings::get('localisation.date_format')->string(),
                 'time_format' => Settings::get('localisation.time_format')->string(),
             ],
-            'person' => $person === null ? [] : [
+            'person' => $person instanceof Person ? [
                 'first_name' => $person->first_name,
                 'last_name' => $person->last_name,
                 'name' => $person->display_name,
                 'number' => $person->number,
                 'recall_due_at' => $person->recall_due_at?->toDateString(),
-            ],
-            'appointment' => $appointment === null ? [] : [
+            ] : [],
+            'appointment' => $appointment instanceof Appointment ? [
                 'date' => $appointment->starts_at->toIso8601String(),
                 'time' => $appointment->starts_at->toIso8601String(),
                 'starts_at' => $appointment->starts_at->toIso8601String(),
                 'type' => $appointment->type?->label($locale),
                 'prep' => $appointment->type?->prep_instructions[$locale] ?? $appointment->type?->prep_instructions['en'] ?? '',
                 'practitioner' => $appointment->practitioner?->name,
-            ],
-            'order' => $order === null ? [] : [
+            ] : [],
+            'order' => $order instanceof Order ? [
                 'number' => $order->number,
                 'total' => number_format($order->total_minor / 100, 2),
                 'balance' => number_format($order->balanceMinor() / 100, 2),
                 'currency' => $order->currency,
                 ...array_filter((array) ($order->attributes ?? []), is_scalar(...)),
-            ],
+            ] : [],
             'reply_keywords' => [
                 'confirm' => Settings::get('messaging.confirm.keywords')->list()[0] ?? '',
                 'decline' => Settings::get('messaging.decline.keywords')->list()[0] ?? '',

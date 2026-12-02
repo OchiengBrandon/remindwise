@@ -123,6 +123,7 @@ return [
     'sms' => [
         'sms.default_sender_id' => ['string', null, 'TB', 'Default sender ID', 'Kitambulisho cha mtumaji', ['options' => ['nullable' => true, 'max_length' => 11]]],
         'sms.max_segments' => ['int', 3, 'PT', 'Maximum SMS parts', 'Sehemu za SMS za juu', ['options' => ['min' => 1, 'max' => 10]]],
+        'sms.segment_limits' => ['json', ['gsm' => ['single' => 160, 'multi' => 153], 'ucs2' => ['single' => 70, 'multi' => 67]], 'P', 'SMS part sizes (single / multi-part)', 'Ukubwa wa sehemu za SMS', []],
         'sms.allow_unicode' => ['bool', true, 'PT', 'Allow Unicode SMS', 'Ruhusu SMS za Unicode', []],
         'sms.gsm_fix_on_save' => ['bool', true, 'PT', 'Replace non-GSM characters when saving', 'Badilisha herufi zisizo za GSM', []],
         'sms.flash_allowed' => ['bool', false, 'PT', 'Allow flash SMS', 'Ruhusu SMS za ghafla', []],
@@ -141,6 +142,7 @@ return [
     'recurring' => [
         'recurring.skip_public_holidays' => ['bool', true, 'PTB', 'Skip public holidays', 'Ruka sikukuu', ['requires_feature' => 'recurring']],
         'recurring.holiday_calendar' => ['string', 'KE', 'PT', 'Holiday calendar', 'Kalenda ya sikukuu', ['requires_feature' => 'recurring']],
+        'recurring.default_send_time' => ['time', '09:00', 'PT', 'Default send time for new schedules', 'Muda wa kawaida wa kutuma', ['requires_feature' => 'recurring']],
         'recurring.max_occurrences_preview' => ['int', 20, 'P', 'Occurrences shown in previews', 'Matukio katika hakikisho', ['options' => ['min' => 5, 'max' => 100]]],
     ],
     'scheduling' => [

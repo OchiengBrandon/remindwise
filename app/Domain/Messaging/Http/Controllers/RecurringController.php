@@ -12,6 +12,7 @@ use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Http\Controllers\Controller;
 use App\Support\Clock\Clock;
 use App\Support\Facades\Settings;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -40,6 +41,7 @@ final class RecurringController extends Controller
             'templates' => SmsTemplate::query()->orderBy('name')->get(['key', 'name', 'category'])->unique('key')->values()->all(),
             'categories' => array_keys(Settings::get('privacy.consent.defaults')->array()),
             'preview_limit' => Settings::get('recurring.max_occurrences_preview')->int(),
+            'default_send_time' => Settings::get('recurring.default_send_time')->time()->format(),
         ]);
     }
 
@@ -48,7 +50,7 @@ final class RecurringController extends Controller
         Gate::authorize('recurring.manage');
         $data = $request->validate(['rrule' => ['required', 'string', 'max:255'], 'send_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/']]);
 
-        return response()->json(array_map(static fn ($d): string => $d->toIso8601String(), $runner->occurrences($data['rrule'], $data['send_time'], $clock->now(), 5)));
+        return response()->json(array_map(static fn (CarbonImmutable $d): string => $d->toIso8601String(), $runner->occurrences($data['rrule'], $data['send_time'], $clock->now(), 5)));
     }
 
     public function store(Request $request, RecurringRunner $runner): RedirectResponse

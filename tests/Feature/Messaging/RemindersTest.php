@@ -6,12 +6,14 @@ use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Records\Models\Person;
+use App\Domain\Scheduling\Models\Appointment;
 use App\Domain\Scheduling\Models\AppointmentType;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\BusinessPacks;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
 use Database\Seeders\Core\CoreSeeder;
+use Illuminate\Support\Collection;
 
 beforeEach(function (): void {
     $this->seed(CoreSeeder::class);
@@ -26,7 +28,7 @@ beforeEach(function (): void {
     ]);
 });
 
-function reminders(): Illuminate\Support\Collection
+function reminders(): Collection
 {
     return Message::acrossTenants()->where('source_type', 'reminder_rule')->orderBy('scheduled_for')->get();
 }
@@ -40,7 +42,7 @@ it('confirms the booking, schedules reminders, and replans on reschedule and can
         ->and($all->where('template_key', 'appt_reminder_2d')->first()?->scheduled_for->setTimezone('Africa/Nairobi')->format('Y-m-d H:i'))->toBe($start->subDays(2)->format('Y-m-d').' 09:00')
         ->and($all->where('template_key', 'appt_reminder_same_day')->first()?->status)->toBe('scheduled');
 
-    $appointment = App\Domain\Scheduling\Models\Appointment::acrossTenants()->sole();
+    $appointment = Appointment::acrossTenants()->sole();
     $this->put("/t/eye/appointments/{$appointment->id}", ['person_id' => $this->person->id, 'appointment_type_id' => $this->type->id, 'starts_at' => $start->addDays(2)->toIso8601String()]);
     expect(reminders()->where('template_key', 'appt_reminder_2d')->pluck('status')->sort()->values()->all())->toBe(['cancelled', 'scheduled'])
         ->and(reminders()->where('template_key', 'appt_reschedule_ack')->count())->toBe(1);

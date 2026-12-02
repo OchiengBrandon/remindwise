@@ -6,6 +6,7 @@ namespace App\Domain\Messaging\Drivers;
 
 use App\Domain\Messaging\Contracts\SmsDriver;
 use App\Domain\Messaging\Data\ConnectionTest;
+use App\Domain\Messaging\Data\OutboundSms;
 use App\Domain\Messaging\Data\SendResult;
 use App\Domain\Messaging\Models\ChannelProvider;
 use Illuminate\Http\Client\ConnectionException;
@@ -60,7 +61,7 @@ final readonly class OnfonDriver implements SmsDriver
             'SenderId' => $senderId,
             'IsUnicode' => collect($batch)->contains(fn ($m): bool => $m->unicode),
             'IsFlash' => false,
-            'MessageParameters' => array_map(fn ($m): array => ['Number' => ltrim($m->to, '+'), 'Text' => $m->text], $batch),
+            'MessageParameters' => array_map(fn (OutboundSms $m): array => ['Number' => ltrim($m->to, '+'), 'Text' => $m->text], $batch),
             'ApiKey' => $creds['api_key'] ?? '',
             'ClientId' => $creds['client_id'] ?? '',
         ];
@@ -176,10 +177,10 @@ final readonly class OnfonDriver implements SmsDriver
         $config = $provider->config ?? [];
         $defaults = $this->defaultConfig();
 
-        return rtrim((string) ($config['base_url'] ?? $defaults['base_url']), '/').(string) ($config['paths'][$path] ?? $defaults['paths'][$path]);
+        return rtrim((string) ($config['base_url'] ?? $defaults['base_url']), '/').($config['paths'][$path] ?? $defaults['paths'][$path]);
     }
 
-    /** @param list<\App\Domain\Messaging\Data\OutboundSms> $batch */
+    /** @param list<OutboundSms> $batch */
     private function allFailed(array $batch, string $code, string $message, bool $retryable): SendResult
     {
         $failed = [];

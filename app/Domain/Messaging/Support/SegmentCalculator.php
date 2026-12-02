@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Support;
 
+use App\Support\Facades\Settings;
+
 /**
  * SMS encoding and part count (spec 06 §3): GSM-7 (extension characters count twice) or UCS-2.
- * Part sizes are the standard 160/153 and 70/67 limits.
+ * Part sizes (single / multi-part, per encoding) come from the sms.segment_limits setting.
  */
 final class SegmentCalculator
 {
@@ -22,23 +24,22 @@ final class SegmentCalculator
         $length = 0;
 
         foreach ($chars as $char) {
-            if (mb_strpos(self::GSM_BASIC, $char) !== false) {
+            if (str_contains(self::GSM_BASIC, $char)) {
                 $length++;
-            } elseif (mb_strpos(self::GSM_EXTENDED, $char) !== false) {
+            } elseif (str_contains(self::GSM_EXTENDED, $char)) {
                 $length += 2;
             } else {
                 $offending[$char] = $char;
             }
         }
 
-        if ($offending !== []) {
+        $encoding = $offending === [] ? 'GSM' : 'UCS2';
+        if ($encoding === 'UCS2') {
             $length = count($chars);
-            [$single, $multi] = [70, 67];
-            $encoding = 'UCS2';
-        } else {
-            [$single, $multi] = [160, 153];
-            $encoding = 'GSM';
         }
+        /** @var array<string, array{single: int, multi: int}> $limits */
+        $limits = Settings::get('sms.segment_limits')->array();
+        ['single' => $single, 'multi' => $multi] = $limits[strtolower($encoding)];
 
         $segments = $length <= $single ? 1 : (int) ceil($length / $multi);
         $perSegment = $segments === 1 ? $single : $multi;

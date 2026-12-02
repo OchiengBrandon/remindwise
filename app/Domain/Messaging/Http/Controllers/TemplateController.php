@@ -32,7 +32,7 @@ final class TemplateController extends Controller
                 ->map(fn (SmsTemplate $t): array => $t->only(['id', 'key', 'language', 'name', 'category', 'body', 'is_active', 'version']))->all(),
             'languages' => array_values(array_filter([Settings::get('localisation.locale')->string(), Settings::get('localisation.secondary_locale')->stringOrNull()])),
             'categories' => array_keys(Settings::get('privacy.consent.defaults')->array()),
-            'variables' => self::variables(MessageContext::sample()),
+            'variables' => $this->variables(MessageContext::sample()),
             'max_segments' => Settings::get('sms.max_segments')->int(),
         ]);
     }
@@ -96,7 +96,7 @@ final class TemplateController extends Controller
      * @param  array<string, mixed>  $sample
      * @return list<array{path: string, sample: string}>
      */
-    private static function variables(array $sample): array
+    private function variables(array $sample): array
     {
         $out = [];
         foreach (Arr::dot(Arr::except($sample, ['locale'])) as $path => $value) {

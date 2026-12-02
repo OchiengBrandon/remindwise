@@ -31,7 +31,7 @@ final readonly class SaveAppointment
         $user = Auth::guard('web')->user();
 
         return DB::transaction(function () use ($data, $appointment, $type, $start, $end, $user): Appointment {
-            $isNew = $appointment === null;
+            $isNew = ! $appointment instanceof Appointment;
             $moved = ! $isNew && ! $appointment->starts_at->equalTo($start);
 
             $appointment ??= new Appointment([
@@ -56,7 +56,7 @@ final readonly class SaveAppointment
 
             $this->schedule->refresh(Person::query()->findOrFail($appointment->person_id));
             if ($isNew || $moved) {
-                AppointmentChanged::dispatch($appointment, $isNew ? 'booked' : 'rescheduled');
+                event(new AppointmentChanged($appointment, $isNew ? 'booked' : 'rescheduled'));
             }
 
             return $appointment;

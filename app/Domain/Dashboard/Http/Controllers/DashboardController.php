@@ -29,7 +29,7 @@ final class DashboardController extends Controller
         $open = StatusPipeline::keys('open');
         $ready = OrderStages::keys('ready');
 
-        $todays = Appointment::query()->with(['person', 'type', 'practitioner'])->whereBetween('starts_at', [$today->utc(), $today->endOfDay()->utc()])->orderBy('starts_at')->get();
+        $todays = Appointment::query()->with(['person', 'type', 'practitioner'])->whereBetween('starts_at', [$today->utc(), $today->endOfDay()->utc()])->oldest('starts_at')->get();
         $week = Message::query()->where('created_at', '>=', $clock->now()->subDays(7));
         $sent = (clone $week)->whereIn('status', ['submitted', 'sent', 'delivered', 'failed', 'rejected', 'expired'])->count();
         $delivered = (clone $week)->where('status', 'delivered')->count();

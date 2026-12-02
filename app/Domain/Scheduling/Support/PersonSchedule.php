@@ -20,7 +20,7 @@ final readonly class PersonSchedule
             ->where('starts_at', '>=', $this->clock->now())
             ->whereIn('status', StatusPipeline::keys('open'))
             ->min('starts_at');
-        $lastVisit = Visit::query()->where('person_id', $person->id)->orderByDesc('visited_at')->first();
+        $lastVisit = Visit::query()->where('person_id', $person->id)->latest('visited_at')->first();
 
         $person->forceFill([
             'next_appointment_at' => $next,

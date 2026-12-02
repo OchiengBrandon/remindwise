@@ -93,7 +93,7 @@ final class AppointmentController extends Controller
     {
         return Appointment::query()->with(['person', 'type', 'practitioner'])
             ->whereBetween('starts_at', [$from, $to])
-            ->orderBy('starts_at')
+            ->oldest('starts_at')
             ->get()
             ->map(fn (Appointment $a): array => AppointmentPresenter::row($a))
             ->values()->all();

@@ -36,8 +36,7 @@ final class OutboxController extends Controller
             ->when($f['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($f['category'] ?? null, fn ($q, $c) => $q->where('category', $c))
             ->when($f['batch'] ?? null, fn ($q, $b) => $q->where('batch_id', $b))
-            ->when($phone !== null, fn ($q) => $q->where('to_address_hash', BlindIndex::of($phone)))
-            ->orderByDesc('created_at')
+            ->when($phone !== null, fn ($q) => $q->where('to_address_hash', BlindIndex::of($phone)))->latest()
             ->paginate(50)->withQueryString()
             ->through(fn (Message $m): array => [
                 'id' => $m->id, 'to' => $m->to_address, 'person_id' => $m->recipient_type === 'person' ? $m->recipient_id : null,

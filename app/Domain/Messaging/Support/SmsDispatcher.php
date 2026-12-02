@@ -126,7 +126,7 @@ final readonly class SmsDispatcher
             'last_error_code' => $error,
         ], static fn (mixed $v): bool => $v !== null))->save();
         $this->event($message, 'dlr', ['status' => $status, 'raw' => $raw, 'error' => $error]);
-        MessageStatusChanged::dispatch($message);
+        event(new MessageStatusChanged($message));
     }
 
     private function fail(Message $message, string $code, string $error, bool $retryable): void
@@ -145,7 +145,7 @@ final readonly class SmsDispatcher
 
         $message->forceFill(['status' => 'failed', 'attempts' => $attempts, 'failed_at' => $this->clock->now(), 'last_error_code' => $code, 'last_error_message' => mb_substr($error, 0, 500)])->save();
         $this->event($message, 'failed', ['code' => $code, 'error' => $error]);
-        MessageStatusChanged::dispatch($message);
+        event(new MessageStatusChanged($message));
     }
 
     /** @param array<string, mixed> $data */
