@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Messaging\Http\Controllers\DeliveryReportController;
+use App\Domain\Messaging\Http\Controllers\InboundController;
 use App\Domain\Ops\Http\Controllers\OpsHookController;
 use App\Domain\Ops\Http\Middleware\VerifyDeployToken;
 use Illuminate\Support\Facades\Route;
@@ -24,3 +25,7 @@ Route::get('storage/{path}', [OpsHookController::class, 'storage'])->where('path
 // SMS delivery reports (spec 06 §4): per-provider secret in the path, answered immediately.
 Route::match(['get', 'post'], 'webhooks/sms/dlr/{provider}/{secret}', DeliveryReportController::class)
     ->middleware('throttle:600,1')->name('webhooks.sms.dlr');
+
+// Inbound SMS (opt-out / opt-in keywords), same per-provider secret.
+Route::match(['get', 'post'], 'webhooks/sms/inbound/{provider}/{secret}', InboundController::class)
+    ->middleware('throttle:600,1')->name('webhooks.sms.inbound');

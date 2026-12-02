@@ -1,5 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { formatMinor } from '@/lib/money';
@@ -20,6 +20,7 @@ import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
 import { useTerm } from '@/lib/terms';
 import { consent as consentRoute, destroy, index } from '@/routes/people';
+import { create as sendCreate } from '@/routes/send';
 
 type Person = PersonData & {
     id: string;
@@ -76,6 +77,18 @@ export default function PersonShow({
                     description={[person.number, person.phone_primary].filter(Boolean).join(' · ')}
                     actions={
                         <>
+                            {can('messages.send') && person.phone_primary && (
+                                <Button size="sm" asChild>
+                                    <Link
+                                        href={sendCreate.url(undefined, {
+                                            query: { person: person.id },
+                                        })}
+                                    >
+                                        <MessageSquare className="size-4" />
+                                        {__('Send SMS')}
+                                    </Link>
+                                </Button>
+                            )}
                             {can('records.edit') && (
                                 <Button
                                     size="sm"

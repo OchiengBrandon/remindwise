@@ -111,6 +111,7 @@ return [
         'messaging.frequency_cap.daily' => ['int', 3, 'PT', 'Messages per person per day', 'Ujumbe kwa mtu kwa siku', ['section' => 'frequency_cap', 'options' => ['min' => 0, 'max' => 50]]],
         'messaging.frequency_cap.weekly_marketing' => ['int', 2, 'PT', 'Marketing messages per week', 'Ujumbe wa matangazo kwa wiki', ['section' => 'frequency_cap', 'options' => ['min' => 0, 'max' => 50]]],
         'messaging.opt_out.keywords' => ['keyword_list', ['STOP', 'UNSUBSCRIBE', 'ACHA'], 'PT', 'Opt-out keywords', 'Maneno ya kujiondoa', ['section' => 'keywords']],
+        'messaging.opt_out.categories' => ['multi_enum', ['marketing', 'survey', 'reminder'], 'PT', 'What an opt-out keyword stops', 'Kinachozuiwa na neno la kujiondoa', ['section' => 'keywords', 'options' => ['choices' => ['transactional', 'reminder', 'marketing', 'survey']]]],
         'messaging.opt_in.keywords' => ['keyword_list', ['START', 'SUBSCRIBE', 'ANZA'], 'PT', 'Opt-in keywords', 'Maneno ya kujiunga', ['section' => 'keywords']],
         'messaging.confirm.keywords' => ['keyword_list', ['YES', 'Y', 'NDIO', 'CONFIRM'], 'PT', 'Confirm keywords', 'Maneno ya kuthibitisha', ['section' => 'keywords']],
         'messaging.decline.keywords' => ['keyword_list', ['NO', 'N', 'HAPANA'], 'PT', 'Decline keywords', 'Maneno ya kukataa', ['section' => 'keywords']],

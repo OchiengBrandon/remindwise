@@ -1,6 +1,8 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Building2,
+    Inbox,
+    Send,
     FileText,
     RadioTower,
     Glasses,
@@ -29,7 +31,9 @@ import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
 import { index as ordersIndex } from '@/routes/orders';
+import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
+import { create as sendCreate } from '@/routes/send';
 import { index as providersIndex } from '@/routes/providers';
 import { index as templatesIndex } from '@/routes/templates';
 import { index as rolesIndex } from '@/routes/roles';
@@ -110,6 +114,20 @@ export function useNavigation(): NavEntry[] {
             href: branchesIndex(),
             icon: Building2,
             shortcut: 'b',
+        },
+        can('messages.send') && {
+            key: 'send',
+            title: __('Send SMS'),
+            href: sendCreate(),
+            icon: Send,
+            shortcut: 'm',
+        },
+        can('messages.view_log') && {
+            key: 'outbox',
+            title: __('Message log'),
+            href: outboxIndex(),
+            icon: Inbox,
+            shortcut: 'l',
         },
         can('templates.manage') && {
             key: 'templates',

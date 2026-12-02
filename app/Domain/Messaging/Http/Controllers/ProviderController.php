@@ -34,6 +34,7 @@ final class ProviderController extends Controller
                 'last_balance' => $p->last_balance,
                 'last_balance_at' => $p->last_balance_at?->toIso8601String(),
                 'dlr_url' => route('webhooks.sms.dlr', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
+                'inbound_url' => route('webhooks.sms.inbound', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
             ])->all(),
             'drivers' => array_map(fn ($d): array => ['key' => $d->key(), 'fields' => $d->credentialFields(), 'config' => $d->defaultConfig()], $drivers->all()),
         ]);

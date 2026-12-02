@@ -8,7 +8,9 @@ use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Messaging\Http\Controllers\OutboxController;
 use App\Domain\Messaging\Http\Controllers\ProviderController;
+use App\Domain\Messaging\Http\Controllers\SendController;
 use App\Domain\Messaging\Http\Controllers\TemplateController;
 use App\Domain\Notifications\Http\Controllers\NotificationController;
 use App\Domain\Orders\Http\Controllers\OrderController;
@@ -68,6 +70,13 @@ Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->n
 Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
 Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
 
+Route::get('sms/send', [SendController::class, 'create'])->name('send.create');
+Route::post('sms/send/review', [SendController::class, 'review'])->name('send.review');
+Route::post('sms/send', [SendController::class, 'store'])->name('send.store');
+Route::get('sms/outbox', [OutboxController::class, 'index'])->name('outbox.index');
+Route::get('sms/outbox/{message}/events', [OutboxController::class, 'events'])->name('outbox.events');
+Route::post('sms/outbox/{message}/retry', [OutboxController::class, 'retry'])->name('outbox.retry');
+Route::post('sms/outbox/{message}/cancel', [OutboxController::class, 'cancel'])->name('outbox.cancel');
 Route::get('sms/templates', [TemplateController::class, 'index'])->name('templates.index');
 Route::post('sms/templates', [TemplateController::class, 'store'])->name('templates.store');
 Route::post('sms/templates/preview', [TemplateController::class, 'preview'])->name('templates.preview');

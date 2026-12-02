@@ -40,6 +40,7 @@ type Provider = {
     last_balance: { amount: string } | null;
     last_balance_at: string | null;
     dlr_url: string;
+    inbound_url: string;
 };
 
 export default function Providers({
@@ -150,6 +151,12 @@ export default function Providers({
                                     </dt>
                                     <dd className="flex min-w-0 items-center gap-1 font-mono text-xs break-all">
                                         {p.dlr_url} <CopyButton value={p.dlr_url} />
+                                    </dd>
+                                    <dt className="text-muted-foreground">
+                                        {__('Replies URL (STOP / START)')}
+                                    </dt>
+                                    <dd className="flex min-w-0 items-center gap-1 font-mono text-xs break-all">
+                                        {p.inbound_url} <CopyButton value={p.inbound_url} />
                                     </dd>
                                 </dl>
                             </li>
