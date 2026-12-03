@@ -129,7 +129,7 @@ final readonly class ImportPeople
     {
         if (ctype_digit($value) && strlen($value) <= 5) {
             // Excel day 1 is 1900-01-01; counting from 1899-12-30 absorbs its 1900 leap-year bug.
-            return CarbonImmutable::create(1899, 12, 30)->addDays((int) $value)->toDateString();
+            return CarbonImmutable::parse('1899-12-30')->addDays((int) $value)->toDateString();
         }
 
         return CarbonImmutable::parse($value)->toDateString();
