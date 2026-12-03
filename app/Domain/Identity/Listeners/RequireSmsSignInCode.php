@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Identity\Listeners;
 
 use App\Domain\Identity\Support\SmsSignInCode;
+use App\Domain\Identity\Support\TrustedDevices;
 use App\Domain\Platform\Support\ImpersonationSession;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
@@ -18,14 +19,14 @@ use Illuminate\Http\Request;
  */
 final readonly class RequireSmsSignInCode
 {
-    public function __construct(private SmsSignInCode $codes, private Request $request, private ImpersonationSession $impersonation) {}
+    public function __construct(private SmsSignInCode $codes, private Request $request, private ImpersonationSession $impersonation, private TrustedDevices $devices) {}
 
     public function handle(Login $event): void
     {
         $user = $event->user;
         if ($event->guard !== 'web' || ! $user instanceof User || $user->two_factor_confirmed_at !== null
             || $this->impersonation->active() || $this->request->routeIs('passkey.*')
-            || $this->codes->trusts($user, $this->request->cookies->getString(SmsSignInCode::TRUST_COOKIE))) {
+            || $this->devices->recognises($user, $this->request)) {
             return;
         }
         $tenant = $this->codes->tenantFor($user);

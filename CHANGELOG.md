@@ -6,7 +6,7 @@ New
 - Inbox. Replies from patients now show up in one place. You can answer them, hand a conversation to a colleague, or mark it done. The menu shows how many are unread.
 - Patients can reply YES to confirm, NO to decline or R to ask for another time. The system updates the appointment and sends a short reply in their language.
 - Groups. Make a list of patients by hand, or a group that fills itself (for example, everyone due for a check-up this month). You can send an SMS to a group or use it for recurring messages.
-- Sign-in code by SMS. After the password, staff type a code sent to their phone. Anyone without a phone number on their account is asked to add one first. A browser is remembered for 30 days (you can change this in Settings).
+- Sign-in code by SMS. After the password, staff type a code sent to their phone. Anyone without a phone number on their account is asked to add one first. On your own computer you can tick "Trust this browser" to skip the code for 7 days. Trusted browsers are listed under Settings, Security, where you can remove them. Changing your password removes them all.
 - This page, so you can see what changed.
 
 Changes

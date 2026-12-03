@@ -4,6 +4,8 @@ import SecurityController from '@/actions/App/Http/Controllers/Settings/Security
 import type { BrowserSession } from '@/components/browser-sessions';
 import BrowserSessions from '@/components/browser-sessions';
 import Heading from '@/components/heading';
+import type { TrustedDevice } from '@/components/trusted-devices';
+import TrustedDevices from '@/components/trusted-devices';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -17,6 +19,7 @@ import ManageTwoFactor from '@/components/manage-two-factor';
 type Props = {
     passwordRules: string;
     sessions: BrowserSession[];
+    trustedDevices: TrustedDevice[];
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
@@ -121,6 +124,8 @@ export default function Security(props: Props) {
             />
 
             <ManagePasskeys canManagePasskeys={props.canManagePasskeys} passkeys={props.passkeys} />
+
+            <TrustedDevices devices={props.trustedDevices} locale={locale} />
 
             <BrowserSessions sessions={props.sessions} locale={locale} />
         </>

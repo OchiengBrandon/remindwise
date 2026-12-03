@@ -1074,5 +1074,14 @@
     "Use a different number": "Use a different number",
     "That code is wrong or has expired. Check the SMS or send a new code.": "That code is wrong or has expired. Check the SMS or send a new code.",
     "Please wait :seconds seconds before asking for another code.": "Please wait :seconds seconds before asking for another code.",
-    "Used to sign in with a code sent by SMS.": "Used to sign in with a code sent by SMS."
+    "Used to sign in with a code sent by SMS.": "Used to sign in with a code sent by SMS.",
+    "Trusted browsers": "Trusted browsers",
+    "These browsers can sign in without an SMS code until the date shown. Remove any you do not recognise.": "These browsers can sign in without an SMS code until the date shown. Remove any you do not recognise.",
+    "No trusted browsers. Every sign-in asks for an SMS code.": "No trusted browsers. Every sign-in asks for an SMS code.",
+    "until :date": "until :date",
+    "Remove all": "Remove all",
+    "This browser will be asked for a code again.": "This browser will be asked for a code again.",
+    "All browsers will be asked for a code again.": "All browsers will be asked for a code again.",
+    "Trust this browser for :days days": "Trust this browser for :days days",
+    "Only on your own device. Leave unticked on shared or public computers.": "Only on your own device. Leave unticked on shared or public computers."
 }

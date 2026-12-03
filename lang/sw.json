@@ -1074,5 +1074,14 @@
     "Use a different number": "Tumia namba nyingine",
     "That code is wrong or has expired. Check the SMS or send a new code.": "Nambari si sahihi au muda wake umeisha. Angalia SMS au tuma nambari mpya.",
     "Please wait :seconds seconds before asking for another code.": "Tafadhali subiri sekunde :seconds kabla ya kuomba nambari nyingine.",
-    "Used to sign in with a code sent by SMS.": "Inatumika kuingia kwa nambari inayotumwa kwa SMS."
+    "Used to sign in with a code sent by SMS.": "Inatumika kuingia kwa nambari inayotumwa kwa SMS.",
+    "Trusted browsers": "Vivinjari vinavyoaminika",
+    "These browsers can sign in without an SMS code until the date shown. Remove any you do not recognise.": "Vivinjari hivi vinaweza kuingia bila nambari ya SMS hadi tarehe iliyoonyeshwa. Ondoa usivyovitambua.",
+    "No trusted browsers. Every sign-in asks for an SMS code.": "Hakuna kivinjari kinachoaminika. Kila kuingia kunaomba nambari ya SMS.",
+    "until :date": "hadi :date",
+    "Remove all": "Ondoa vyote",
+    "This browser will be asked for a code again.": "Kivinjari hiki kitaombwa nambari tena.",
+    "All browsers will be asked for a code again.": "Vivinjari vyote vitaombwa nambari tena.",
+    "Trust this browser for :days days": "Amini kivinjari hiki kwa siku :days",
+    "Only on your own device. Leave unticked on shared or public computers.": "Kwenye kifaa chako tu. Usichague kwenye kompyuta ya pamoja au ya umma."
 }

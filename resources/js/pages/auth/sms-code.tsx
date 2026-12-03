@@ -3,6 +3,7 @@ import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useEffect, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Label } from '@/components/ui/label';
@@ -17,6 +18,7 @@ type Props = {
     phone: string | null;
     resend_in: number;
     length: number;
+    trust_days: number;
 };
 
 function useCountdown(seconds: number): number {
@@ -37,6 +39,7 @@ export default function SmsCode({
     phone,
     resend_in,
     length,
+    trust_days,
 }: Props) {
     const __ = useTrans();
     const [code, setCode] = useState('');
@@ -117,6 +120,23 @@ export default function SmsCode({
                             </InputOTP>
                             <InputError message={errors.code} />
                         </div>
+                        {trust_days > 0 && (
+                            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+                                <Checkbox name="trust" value="1" className="mt-0.5" />
+                                <span>
+                                    <span className="font-medium">
+                                        {__('Trust this browser for :days days', {
+                                            days: trust_days,
+                                        })}
+                                    </span>
+                                    <span className="block text-muted-foreground">
+                                        {__(
+                                            'Only on your own device. Leave unticked on shared or public computers.',
+                                        )}
+                                    </span>
+                                </span>
+                            </label>
+                        )}
                         <Button
                             type="submit"
                             className="w-full"

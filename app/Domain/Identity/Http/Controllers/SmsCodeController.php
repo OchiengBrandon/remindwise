@@ -6,6 +6,7 @@ namespace App\Domain\Identity\Http\Controllers;
 
 use App\Domain\Audit\Support\Audit;
 use App\Domain\Identity\Support\SmsSignInCode;
+use App\Domain\Identity\Support\TrustedDevices;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -22,7 +23,7 @@ use Inertia\Response;
 /** Second sign-in step: add a mobile number when missing, then enter the code sent to it by SMS. */
 final class SmsCodeController extends Controller
 {
-    public function __construct(private readonly SmsSignInCode $codes) {}
+    public function __construct(private readonly SmsSignInCode $codes, private readonly TrustedDevices $devices) {}
 
     public function show(Request $request): Response
     {
@@ -35,6 +36,8 @@ final class SmsCodeController extends Controller
             'phone' => $phone === null ? null : SmsSignInCode::mask($phone),
             'resend_in' => $this->codes->resendIn($user),
             'length' => Settings::get('security.sms_code.length')->int(),
+            'trust_days' => ($tenant = Tenant::query()->whereKey($request->session()->get(SmsSignInCode::TENANT))->first()) instanceof Tenant
+                ? Settings::for($tenant)->get('security.sms_code.trust_days')->int() : 0,
         ]);
     }
 
@@ -74,7 +77,7 @@ final class SmsCodeController extends Controller
     {
         $user = $this->user($request);
         $phone = $this->currentPhone($request, $user);
-        $data = $request->validate(['code' => ['required', 'string', 'max:12']]);
+        $data = $request->validate(['code' => ['required', 'string', 'max:12'], 'trust' => ['sometimes', 'boolean']]);
         if ($phone === null || ! $this->codes->verify($user, $phone, $data['code'])) {
             throw ValidationException::withMessages(['code' => __('That code is wrong or has expired. Check the SMS or send a new code.')]);
         }
@@ -88,10 +91,9 @@ final class SmsCodeController extends Controller
         $session->forget([SmsSignInCode::PENDING, SmsSignInCode::TENANT, SmsSignInCode::PHONE]);
         Audit::record('auth.sms_code_verified', 'Sign-in confirmed with an SMS code', $user, $user);
 
-        $trust = $tenant instanceof Tenant ? $this->codes->trustValue($user, $tenant) : null;
-        if ($trust !== null) {
-            $days = Settings::for($tenant)->get('security.sms_code.trust_days')->int();
-            Cookie::queue(SmsSignInCode::TRUST_COOKIE, $trust, $days * 24 * 60);
+        $days = $tenant instanceof Tenant ? Settings::for($tenant)->get('security.sms_code.trust_days')->int() : 0;
+        if ($days > 0 && ($data['trust'] ?? false)) {
+            Cookie::queue($this->devices->trust($user, $request, $days));
         }
 
         return redirect()->intended(route('workspaces.index'));

@@ -168,7 +168,7 @@ return [
         'security.sms_code.ttl_minutes' => ['int', 10, 'PT', 'SMS code valid for (minutes)', 'Msimbo unadumu (dakika)', ['section' => 'sms_code', 'options' => ['min' => 2, 'max' => 30]]],
         'security.sms_code.max_attempts' => ['int', 5, 'P', 'Wrong codes before a new one is needed', 'Makosa kabla ya msimbo mpya', ['section' => 'sms_code', 'options' => ['min' => 3, 'max' => 10]]],
         'security.sms_code.resend_seconds' => ['int', 60, 'P', 'Wait before resending a code (seconds)', 'Subiri kabla ya kutuma tena (sekunde)', ['section' => 'sms_code', 'options' => ['min' => 30, 'max' => 600]]],
-        'security.sms_code.trust_days' => ['int', 30, 'PT', 'Remember a confirmed device for (days, 0 = always ask)', 'Kumbuka kifaa (siku, 0 = uliza kila mara)', ['section' => 'sms_code', 'options' => ['min' => 0, 'max' => 90]]],
+        'security.sms_code.trust_days' => ['int', 7, 'PT', 'Let staff trust a browser for (days, 0 = ask at every sign-in)', 'Ruhusu kuamini kivinjari kwa (siku, 0 = uliza kila mara)', ['section' => 'sms_code', 'options' => ['min' => 0, 'max' => 30]]],
         'security.sms_code.message' => ['text', 'Your sign-in code is :code. It expires in :minutes minutes. Do not share it with anyone.', 'PT', 'SMS code message (:code, :minutes)', 'Ujumbe wa msimbo (:code, :minutes)', ['section' => 'sms_code']],
         'security.login_max_attempts' => ['int', 5, 'P', 'Sign-in attempts before lockout', 'Majaribio ya kuingia', ['options' => ['min' => 3, 'max' => 20]]],
         'security.login_decay_seconds' => ['int', 60, 'P', 'Lockout length (seconds)', 'Muda wa kufungiwa (sekunde)', ['options' => ['min' => 30, 'max' => 3600]]],

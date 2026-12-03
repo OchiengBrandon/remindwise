@@ -49,7 +49,7 @@ final class BrowserSessions
         return DB::table('sessions')->where('user_id', $user->getKey())->where('id', '!=', $currentSessionId)->delete();
     }
 
-    private function browser(string $agent): string
+    public function browser(string $agent): string
     {
         return match (true) {
             str_contains($agent, 'Edg/') => 'Edge',
@@ -61,7 +61,7 @@ final class BrowserSessions
         };
     }
 
-    private function platform(string $agent): string
+    public function platform(string $agent): string
     {
         return match (true) {
             str_contains($agent, 'Android') => 'Android',

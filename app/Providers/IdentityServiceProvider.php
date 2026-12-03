@@ -13,6 +13,7 @@ use App\Domain\Identity\Policies\RolePolicy;
 use App\Domain\Identity\Support\ConfigSecuritySettings;
 use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Identity\Support\PasswordPolicy;
+use App\Domain\Identity\Support\TrustedDevices;
 use App\Domain\Platform\Support\ImpersonationSession;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
@@ -76,6 +77,13 @@ class IdentityServiceProvider extends ServiceProvider
         });
 
         Event::listen(Login::class, RequireSmsSignInCode::class);
+
+        // A new password ends every browser's trust: the SMS code is asked again everywhere.
+        User::updated(function (User $user): void {
+            if ($user->wasChanged('password')) {
+                $this->app->make(TrustedDevices::class)->revoke($user);
+            }
+        });
 
         Event::listen(function (Login $event): void {
             // An operator signing in as the user is not the user's own sign-in.

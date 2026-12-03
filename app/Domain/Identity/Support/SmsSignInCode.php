@@ -31,8 +31,6 @@ final readonly class SmsSignInCode
 
     public const string PHONE = 'sms_code.phone';
 
-    public const string TRUST_COOKIE = 'rw_trusted_device';
-
     public function __construct(private QueueMessage $queue, private CurrentTenant $current, private Clock $clock, private SmsDispatcher $dispatcher) {}
 
     /** The workspace whose SMS provider sends the user's codes, or null when no code is required. */
@@ -113,21 +111,6 @@ final readonly class SmsSignInCode
         $row->forceFill(['consumed_at' => $now])->save();
 
         return true;
-    }
-
-    /** Cookie value marking this browser as trusted for $user, or null when trust is switched off. */
-    public function trustValue(User $user, Tenant $tenant): ?string
-    {
-        $days = Settings::for($tenant)->get('security.sms_code.trust_days')->int();
-
-        return $days > 0 ? $user->id.'|'.$this->clock->now()->addDays($days)->getTimestamp() : null;
-    }
-
-    public function trusts(User $user, ?string $cookie): bool
-    {
-        [$id, $until] = array_pad(explode('|', (string) $cookie, 2), 2, '0');
-
-        return $id === $user->id && (int) $until > $this->clock->now()->getTimestamp();
     }
 
     /** The user's saved mobile number in E.164, or null when missing or unusable. */

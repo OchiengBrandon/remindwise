@@ -28,6 +28,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::delete('settings/sessions', [BrowserSessionController::class, 'destroyOthers'])
         ->middleware('throttle:6,1')
         ->name('browser-sessions.destroy-others');
+    Route::delete('settings/trusted-devices', [BrowserSessionController::class, 'forgetAllDevices'])->name('trusted-devices.destroy-all');
+    Route::delete('settings/trusted-devices/{device}', [BrowserSessionController::class, 'forgetDevice'])->name('trusted-devices.destroy');
     Route::delete('settings/sessions/{session}', [BrowserSessionController::class, 'destroy'])
         ->name('browser-sessions.destroy');
 

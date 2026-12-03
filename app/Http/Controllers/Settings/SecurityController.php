@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Settings;
 
 use App\Domain\Identity\Support\BrowserSessions;
+use App\Domain\Identity\Support\TrustedDevices;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
@@ -19,7 +20,7 @@ class SecurityController extends Controller
     /**
      * Show the user's security settings page.
      */
-    public function edit(TwoFactorAuthenticationRequest $request, BrowserSessions $sessions): Response
+    public function edit(TwoFactorAuthenticationRequest $request, BrowserSessions $sessions, TrustedDevices $devices): Response
     {
         $user = $this->authUser($request);
 
@@ -44,6 +45,7 @@ class SecurityController extends Controller
                 : [],
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
             'sessions' => $sessions->for($user, $request->session()->getId()),
+            'trustedDevices' => $devices->for($user),
         ];
 
         if (Features::canManageTwoFactorAuthentication()) {
