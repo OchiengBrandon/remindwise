@@ -2,6 +2,11 @@
 
 ## 3 December 2026
 
+Menu
+- The full menu is back on the left, with every page listed by name under Workspace, Messaging and Administration. The page you are on is highlighted.
+- The button at the top left (or Ctrl+B) folds the menu down to icons to give pages more room; it stays that way next time.
+- What's new, the light/dark switch and your account are at the bottom of the menu.
+
 Email
 - New Email page (Messaging → Email). Connect your own mail server (SMTP) or Postmark, Mailgun, Resend, SendGrid or Amazon SES, with a "Test connection" and a "Send test email" button.
 - Add the domain you send from and the page lists the DNS records to add (SPF, DKIM, DMARC, bounce address), each with a copy button. It shows which ones are in place and checks again on its own every few hours.
@@ -10,9 +15,6 @@ Email
 
 New look
 - Fresh design across the whole app: rounded cards, round buttons and bold headings, in teal and saffron by default.
-- The menu is now a slim bar of round icons on the left (Workspace, Messaging, Administration). The pages of each section sit as buttons along the top.
-- Pages you pin show as extra icons on the left bar.
-- A sun/moon button on the left bar switches between light and dark.
 - New dashboard: today's appointments on a timeline, messages per day for the week (delivered, failed, waiting), bookings for the next 7 days (confirmed or not) and a trend line on the main figures.
 
 Changes

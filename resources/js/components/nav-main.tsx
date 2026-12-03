@@ -36,11 +36,11 @@ function NavList({
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
-        <SidebarGroup className="px-2 py-1">
+        <SidebarGroup className="px-3 py-1">
             <SidebarGroupLabel className="text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase">
                 {label}
             </SidebarGroupLabel>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1">
                 {items.map((item) => {
                     const pinned = favourites.includes(item.key);
                     return (
@@ -48,6 +48,7 @@ function NavList({
                             <SidebarMenuButton
                                 asChild
                                 isActive={isCurrentUrl(item.href)}
+                                className="h-10 rounded-xl px-3 text-sidebar-foreground/75 group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!p-3 hover:text-sidebar-foreground data-[active=true]:bg-primary/12 data-[active=true]:font-semibold data-[active=true]:text-primary dark:data-[active=true]:bg-primary/20 [&>svg]:size-[18px]"
                                 tooltip={{
                                     children: item.shortcut
                                         ? `${item.title} (G ${item.shortcut.toUpperCase()})`
@@ -60,12 +61,13 @@ function NavList({
                                 </Link>
                             </SidebarMenuButton>
                             {item.badge !== undefined && item.badge > 0 && (
-                                <SidebarMenuBadge className="bg-primary text-primary-foreground group-hover/menu-item:opacity-0 peer-hover/menu-button:text-primary-foreground">
+                                <SidebarMenuBadge className="top-2.5 rounded-full bg-brand-accent text-brand-accent-foreground group-hover/menu-item:opacity-0 peer-hover/menu-button:text-brand-accent-foreground">
                                     {item.badge}
                                 </SidebarMenuBadge>
                             )}
                             <SidebarMenuAction
                                 showOnHover
+                                className="top-2.5 max-md:hidden"
                                 onClick={() => onToggle(item.key)}
                                 aria-label={
                                     pinned

@@ -31,7 +31,7 @@ seeded rows, editable in the UI.
 - [x] Google Calendar + Outlook two-way appointment sync (push on change, pull every 5 min or push notifications on vps, conflict policy, private titles by default).
 - [x] UI redesign: icon rail + section pills shell, rounded/pill components, display heading font, branding settings wired to the theme (light default, teal/saffron), dashboard charts (stat trends, capsule chart, dot matrix, pill timeline).
 - [x] Email step 1: providers (SMTP, Postmark, Mailgun, Resend, SendGrid, SES, log), sending domains with DNS check + scheduled re-check, sender identities, email through `QueueMessage` + `EmailDispatcher`.
-- [ ] Back to a full labelled sidebar (owner feedback: the rail + pills shell is hard to use).
+- [x] Back to a full labelled sidebar (owner feedback: the rail + pills shell was hard to use); folds to icons.
 - [ ] Email step 2: templates, layouts, block designer, preview, lint, .ics.
 - [ ] Email step 3: tracking, unsubscribe + preference centre, provider webhooks, auto-suppression.
 - [ ] Email step 4: email in reminders/recurring/send, SMS fallback, system emails, platform provider.

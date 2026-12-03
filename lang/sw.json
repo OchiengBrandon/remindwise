@@ -1346,5 +1346,6 @@
     "dns.status.unknown": "Haijulikani",
     "dns.status.not_needed": "Haihitajiki",
     "health.unknown": "Haijajaribiwa",
-    "skip.no_sender": ":count bila mtumaji"
+    "skip.no_sender": ":count bila mtumaji",
+    "Show or hide the menu": "Onyesha au ficha menyu"
 }

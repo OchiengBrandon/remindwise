@@ -1346,5 +1346,6 @@
     "dns.status.unknown": "Unknown",
     "dns.status.not_needed": "Not needed",
     "health.unknown": "Not tested",
-    "skip.no_sender": ":count without a sender"
+    "skip.no_sender": ":count without a sender",
+    "Show or hide the menu": "Show or hide the menu"
 }

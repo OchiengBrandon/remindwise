@@ -167,3 +167,6 @@ staff (plain language, no product name; the UI shows the name from settings).
 - DKIM values differ per provider and can't be derived, so the page shows the DKIM host and asks the user to copy the key from their provider; the status still checks the record exists.
 - Sending domains are re-checked by `remindwise:email-domains-check` (hourly schedule, acts on domains older than `email.dns.recheck_hours`).
 - The consent endpoint takes an optional `channel` (sms|email), default sms.
+
+## Sidebar instead of the icon rail
+- The owner found the icon rail + section pills hard to use, so the shell is back to the shadcn sidebar on every screen size: labelled groups, soft-tinted active item, collapsible to icons (`collapsible="icon"`, state kept in the `sidebar_state` cookie). The top bar shows the menu toggle and "Section / Page" instead of pills. Pinned favourites stay as a group at the top of the menu.
