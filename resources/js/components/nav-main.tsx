@@ -13,7 +13,13 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTrans } from '@/lib/i18n';
 import type { NavEntry } from '@/lib/navigation';
-import { NAV_GROUPS, readFavourites, toggleFavourite, writeFavourites } from '@/lib/navigation';
+import {
+    NAV_GROUP_META,
+    NAV_GROUPS,
+    readFavourites,
+    toggleFavourite,
+    writeFavourites,
+} from '@/lib/navigation';
 
 function NavList({
     label,
@@ -77,12 +83,6 @@ function NavList({
     );
 }
 
-const groupLabels: Record<(typeof NAV_GROUPS)[number], string> = {
-    workspace: 'Workspace',
-    messaging: 'Messaging',
-    admin: 'Administration',
-};
-
 /** Sidebar navigation with pinned favourites on top (spec 23 §2). */
 export function NavMain({ items }: { items: NavEntry[] }) {
     const __ = useTrans();
@@ -111,7 +111,7 @@ export function NavMain({ items }: { items: NavEntry[] }) {
                 return entries.length === 0 ? null : (
                     <NavList
                         key={group}
-                        label={__(groupLabels[group])}
+                        label={__(NAV_GROUP_META[group].label)}
                         items={entries}
                         favourites={favourites}
                         onToggle={toggle}

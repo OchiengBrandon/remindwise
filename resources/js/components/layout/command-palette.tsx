@@ -115,17 +115,19 @@ export function CommandPalette() {
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="hidden h-9 w-56 items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground hover:bg-accent md:flex"
+                className="hidden h-10 w-44 items-center gap-2 rounded-full bg-card px-4 text-sm text-muted-foreground transition-colors hover:bg-accent md:flex xl:w-64"
                 aria-label={__('Search')}
             >
                 <Search className="size-4" aria-hidden />
                 <span className="flex-1 text-start">{__('Search…')}</span>
-                <kbd className="rounded border px-1 font-mono text-[10px]">⌘K</kbd>
+                <kbd className="hidden rounded-full border px-1.5 font-mono text-[10px] xl:inline">
+                    ⌘K
+                </kbd>
             </button>
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="rounded-md p-2 hover:bg-accent md:hidden"
+                className="flex size-10 items-center justify-center rounded-full bg-card hover:bg-accent md:hidden"
                 aria-label={__('Search')}
             >
                 <Search className="size-5" />

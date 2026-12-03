@@ -121,7 +121,7 @@ export default function SmsCode({
                             <InputError message={errors.code} />
                         </div>
                         {trust_days > 0 && (
-                            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+                            <label className="flex items-start gap-3 rounded-2xl border p-3 text-sm">
                                 <Checkbox name="trust" value="1" className="mt-0.5" />
                                 <span>
                                     <span className="font-medium">

@@ -18,6 +18,12 @@ export function sparklinePath(values: number[]): string {
         .join(' ');
 }
 
+/** Closed area under the sparkline (same box), for the soft fill. */
+export function sparklineArea(values: number[]): string {
+    const line = sparklinePath(values);
+    return line === '' ? '' : `${line} L100,28 L0,28 Z`;
+}
+
 export function Sparkline({ values, className }: { values: number[]; className?: string }) {
     const path = sparklinePath(values);
     if (path === '') return null;
@@ -25,9 +31,10 @@ export function Sparkline({ values, className }: { values: number[]; className?:
         <svg
             viewBox="0 0 100 28"
             preserveAspectRatio="none"
-            className={cn('h-7 w-24 text-primary', className)}
+            className={cn('h-10 w-28 text-primary', className)}
             aria-hidden
         >
+            <path d={sparklineArea(values)} fill="currentColor" opacity="0.15" />
             <path
                 d={path}
                 fill="none"
@@ -35,6 +42,7 @@ export function Sparkline({ values, className }: { values: number[]; className?:
                 strokeWidth="2"
                 vectorEffect="non-scaling-stroke"
                 strokeLinejoin="round"
+                strokeLinecap="round"
             />
         </svg>
     );
@@ -61,6 +69,7 @@ export function StatCard({
     hint,
     icon: Icon_,
     tone = 'primary',
+    highlight = false,
 }: {
     label: string;
     value: React.ReactNode;
@@ -72,12 +81,14 @@ export function StatCard({
     /** Optional icon chip in the tile corner. */
     icon?: LucideIcon;
     tone?: keyof typeof tones;
+    /** Brand-filled tile for the headline figure. */
+    highlight?: boolean;
 }) {
     const __ = useTrans();
 
     if (loading) {
         return (
-            <div className="grid gap-2 rounded-xl border bg-card p-5 shadow-xs" aria-busy>
+            <div className="grid gap-2 rounded-3xl bg-card p-5" aria-busy>
                 <Skeleton className="h-3 w-24" />
                 <Skeleton className="h-7 w-20" />
                 <Skeleton className="h-3 w-16" />
@@ -91,46 +102,88 @@ export function StatCard({
 
     return (
         <div
-            className="group grid h-full gap-1 rounded-xl border bg-card p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+            className={cn(
+                'group flex h-full flex-col gap-3 rounded-3xl p-5 transition hover:-translate-y-0.5',
+                highlight
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border/70 bg-card dark:border-transparent',
+            )}
             title={hint}
         >
             <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-medium text-muted-foreground">{label}</p>
+                <p
+                    className={cn(
+                        'text-xs font-semibold tracking-wider uppercase',
+                        highlight ? 'text-primary-foreground/70' : 'text-muted-foreground',
+                    )}
+                >
+                    {label}
+                </p>
                 {Icon_ && (
                     <span
                         className={cn(
-                            'flex size-9 shrink-0 items-center justify-center rounded-lg',
-                            tones[tone],
+                            'flex size-10 shrink-0 items-center justify-center rounded-full',
+                            highlight ? 'bg-primary-foreground text-primary' : tones[tone],
                         )}
                     >
                         <Icon_ className="size-[18px]" aria-hidden />
                     </span>
                 )}
             </div>
-            <div className="flex items-end justify-between gap-2">
-                <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
-                {sparkline && <Sparkline values={sparkline} />}
+            <div className="mt-auto flex items-end justify-between gap-2">
+                <p className="font-display text-4xl leading-none tabular-nums md:text-5xl">
+                    {value}
+                </p>
+                {sparkline && (
+                    <Sparkline
+                        values={sparkline}
+                        className={highlight ? 'text-primary-foreground' : undefined}
+                    />
+                )}
             </div>
             {delta !== undefined && delta !== null && (
-                <p
-                    className={cn(
-                        'inline-flex items-center gap-0.5 text-xs font-medium',
-                        good === true && 'text-success',
-                        good === false && 'text-destructive',
-                        good === null && 'text-muted-foreground',
-                    )}
-                >
-                    <Icon className="size-3.5" aria-hidden />
-                    {`${delta > 0 ? '+' : ''}${delta.toFixed(1)}%`}
-                    <span className="sr-only">
-                        {good === null ? __('No change') : good ? __('Improving') : __('Worsening')}
+                <p className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span
+                        className={cn(
+                            'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-semibold',
+                            highlight
+                                ? 'bg-primary-foreground text-primary'
+                                : good === true
+                                  ? 'bg-success/15 text-success'
+                                  : good === false
+                                    ? 'bg-destructive/15 text-destructive-foreground'
+                                    : 'bg-muted text-muted-foreground',
+                        )}
+                    >
+                        <Icon className="size-3.5" aria-hidden />
+                        {`${delta > 0 ? '+' : ''}${delta.toFixed(1)}%`}
+                        <span className="sr-only">
+                            {good === null
+                                ? __('No change')
+                                : good
+                                  ? __('Improving')
+                                  : __('Worsening')}
+                        </span>
                     </span>
-                    <span className="ms-1 font-normal text-muted-foreground">
+                    <span
+                        className={
+                            highlight ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                        }
+                    >
                         {__('vs previous period')}
                     </span>
                 </p>
             )}
-            {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
+            {hint && (
+                <p
+                    className={cn(
+                        'truncate text-xs',
+                        highlight ? 'text-primary-foreground/70' : 'text-muted-foreground',
+                    )}
+                >
+                    {hint}
+                </p>
+            )}
         </div>
     );
 }

@@ -8,6 +8,7 @@ use App\Support\Theme\ThemeTokens;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
+use Illuminate\View\View as BladeView;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -25,9 +26,14 @@ class HandleAppearance
     {
         $cookie = $request->cookie('appearance');
 
-        View::share('appearance', in_array($cookie, ['light', 'dark', 'system'], true) ? $cookie : $this->theme->appearanceDefault());
-        View::share('themeCss', fn (): string => $this->theme->stylesheet());
-        View::share('density', $this->theme->density());
+        // Resolved when the page renders, after the workspace is known, so its branding applies.
+        View::composer('app', function (BladeView $view) use ($cookie): void {
+            $view->with([
+                'appearance' => in_array($cookie, ['light', 'dark', 'system'], true) ? $cookie : $this->theme->appearanceDefault(),
+                'themeCss' => $this->theme->stylesheet(),
+                'density' => $this->theme->density(),
+            ]);
+        });
 
         return $next($request);
     }

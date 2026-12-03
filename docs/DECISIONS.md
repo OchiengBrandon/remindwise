@@ -150,3 +150,10 @@ staff (plain language, no product name; the UI shows the name from settings).
 - All outbound calls go through `IntegrationHttp`: settings-driven timeout/retries/backoff, a circuit breaker (`integrations.circuit.*`), SSRF guard (private/reserved IPs refused unless `integrations.http.allow_private_hosts`), and a masked log (`integrations.logs.mask_keys` + every stored credential value is replaced in URLs and errors).
 - OAuth2 uses authorisation code + PKCE with a fixed redirect `/integrations/oauth/{definition}/callback`; client id/secret are platform settings (`integrations.google.*`, `integrations.microsoft.*`) so one registered app serves every workspace.
 - Staff alerts (Slack, Teams, Telegram) receive every in-app staff notification once (deduplicated by notification id) when "Send staff notifications here" is on.
+
+## UI redesign (shell and theme)
+- Desktop navigation is a rail of section icons (Workspace, Messaging, Administration) plus pinned favourites; the active section's pages are pills in the top bar. Phones keep the slide-in full menu and the bottom tab bar.
+- The theme now reads `branding.*` from the Settings service (`SettingsThemeSettings`, config fallback when settings are unavailable) and is resolved when the page renders, so a workspace's own colours apply inside it.
+- Defaults: light appearance, teal `#00897B` primary, saffron `#E0A526` accent, 16px radius, new `branding.heading_font` (Oswald). The pair passes the colour-blind separation check for charts. A data migration moves only defaults that were never changed.
+- Mid-tone brand colours get white text (deepened until 4.5:1); very light ones keep dark text.
+- Earlier builds stored "system" as everyone's appearance in the browser; that stale value is cleared once so the workspace default applies. A choice the user makes is kept.

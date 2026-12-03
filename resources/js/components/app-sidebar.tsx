@@ -11,19 +11,24 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTrans } from '@/lib/i18n';
 import { useNavigation } from '@/lib/navigation';
 import { changelog } from '@/routes';
 
+/** Full menu as a slide-in panel on phones; on larger screens the rail and top pills take over. */
 export function AppSidebar() {
     const nav = useNavigation();
     const __ = useTrans();
     const { isCurrentUrl } = useCurrentUrl();
+    const { isMobile } = useSidebar();
+
+    if (!isMobile) return null;
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="offcanvas">
             <SidebarHeader>
                 <TenantSwitcher />
             </SidebarHeader>
@@ -35,11 +40,7 @@ export function AppSidebar() {
             <SidebarFooter>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={isCurrentUrl(changelog().url)}
-                            tooltip={{ children: __("What's new") }}
-                        >
+                        <SidebarMenuButton asChild isActive={isCurrentUrl(changelog().url)}>
                             <Link href={changelog()} prefetch>
                                 <Sparkles />
                                 <span>{__("What's new")}</span>

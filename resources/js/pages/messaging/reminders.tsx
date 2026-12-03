@@ -102,7 +102,7 @@ export default function Reminders({
                 {rules.length === 0 ? (
                     <EmptyState icon={<Bell className="size-6" />} title={__('No reminders yet')} />
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y rounded-2xl border">
                         {rules.map((r) => (
                             <li
                                 key={r.id}

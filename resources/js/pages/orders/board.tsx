@@ -103,7 +103,7 @@ export default function OrdersBoard({
                             <section
                                 key={s.key}
                                 className={cn(
-                                    'flex w-72 shrink-0 flex-col rounded-lg border bg-muted/20',
+                                    'flex w-72 shrink-0 flex-col rounded-2xl border bg-muted/20',
                                     dragging && 'ring-1 ring-primary/30',
                                 )}
                                 onDragOver={(e) => e.preventDefault()}

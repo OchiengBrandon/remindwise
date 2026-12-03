@@ -102,7 +102,7 @@ export function GroupForm({
                         {(['static', 'dynamic'] as const).map((t) => (
                             <label
                                 key={t}
-                                className="flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm has-checked:border-primary has-checked:bg-primary/5"
+                                className="flex cursor-pointer flex-col gap-1 rounded-2xl border p-3 text-sm has-checked:border-primary has-checked:bg-primary/5"
                             >
                                 <span className="flex items-center gap-2 font-medium">
                                     <input

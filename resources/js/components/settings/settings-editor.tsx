@@ -170,7 +170,7 @@ export function SettingsEditor({
                         {sections.map((section) => (
                             <section
                                 key={section || 'main'}
-                                className="flex flex-col divide-y rounded-lg border"
+                                className="flex flex-col divide-y rounded-2xl border"
                             >
                                 {section && (
                                     <h3 className="bg-muted/40 px-4 py-2 text-sm font-medium">
@@ -286,7 +286,7 @@ export function SettingsEditor({
                 <div
                     role="region"
                     aria-label={__('Unsaved changes')}
-                    className="fixed inset-x-0 bottom-16 z-40 mx-auto flex w-[min(40rem,calc(100%-2rem))] items-center gap-3 rounded-lg border bg-background p-3 shadow-lg md:bottom-4"
+                    className="fixed inset-x-0 bottom-16 z-40 mx-auto flex w-[min(40rem,calc(100%-2rem))] items-center gap-3 rounded-3xl border border-border/70 bg-card p-3 shadow-lg md:bottom-4 dark:border-transparent"
                 >
                     <span className="flex-1 text-sm">
                         {__(':count unsaved changes', { count: dirty })}

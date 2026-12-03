@@ -73,7 +73,7 @@ export default function BrowserSessions({
                 )}
             />
 
-            <ul className="divide-y rounded-lg border" aria-label={__('Browser sessions')}>
+            <ul className="divide-y rounded-2xl border" aria-label={__('Browser sessions')}>
                 {sessions.map((session) => {
                     const Icon = session.is_mobile ? Smartphone : Monitor;
 

@@ -1236,5 +1236,18 @@
     "Appointment ID": "Appointment ID",
     "Delete the event for an appointment": "Delete the event for an appointment",
     "Use \"primary\" for the main calendar, or a calendar ID from \"List my calendars\".": "Use \"primary\" for the main calendar, or a calendar ID from \"List my calendars\".",
-    "Leave blank for the main calendar, or paste a calendar ID from \"List my calendars\".": "Leave blank for the main calendar, or paste a calendar ID from \"List my calendars\"."
+    "Leave blank for the main calendar, or paste a calendar ID from \"List my calendars\".": "Leave blank for the main calendar, or paste a calendar ID from \"List my calendars\".",
+    "Messages this week": "Messages this week",
+    "Messages sent per day": "Messages sent per day",
+    "SMS sent in the last 7 days": "SMS sent in the last 7 days",
+    "Failed": "Failed",
+    "Waiting for report": "Waiting for report",
+    "Next 7 days": "Next 7 days",
+    ":count :term booked": ":count :term booked",
+    "Bookings per day for the next 7 days": "Bookings per day for the next 7 days",
+    "1 dot = 1 booking": "1 dot = 1 booking",
+    "1 dot = :n bookings": "1 dot = :n bookings",
+    "Not confirmed yet": "Not confirmed yet",
+    "Open today": "Open today",
+    "Main menu": "Main menu"
 }

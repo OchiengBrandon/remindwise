@@ -100,7 +100,7 @@ export default function Recurring({
                         }
                     />
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y rounded-2xl border">
                         {schedules.map((s) => (
                             <li
                                 key={s.id}

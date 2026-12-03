@@ -86,7 +86,7 @@ export default function Providers({
                 ) : (
                     <ul className="grid gap-3">
                         {providers.map((p) => (
-                            <li key={p.id} className="flex flex-col gap-3 rounded-lg border p-4">
+                            <li key={p.id} className="flex flex-col gap-3 rounded-2xl border p-4">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span className="font-medium">{p.name}</span>
                                     <Badge variant="outline">{p.driver_key}</Badge>

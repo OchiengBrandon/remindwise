@@ -10,6 +10,7 @@ export type UseAppearanceReturn = {
 };
 
 const listeners = new Set<() => void>();
+const CHOSEN_KEY = 'appearance.chosen';
 let currentAppearance: Appearance = 'system';
 
 const prefersDark = (): boolean => {
@@ -48,7 +49,12 @@ const getStoredAppearance = (): Appearance => {
         return 'system';
     }
 
-    const stored = localStorage.getItem('appearance');
+    let stored: string | null = null;
+    try {
+        stored = localStorage.getItem('appearance');
+    } catch {
+        stored = null;
+    }
 
     return isAppearance(stored) ? stored : brandingDefault();
 };
@@ -91,9 +97,15 @@ export function initializeTheme(): void {
         return;
     }
 
-    if (!localStorage.getItem('appearance')) {
-        localStorage.setItem('appearance', 'system');
-        setCookie('appearance', 'system');
+    // Older builds stored "system" for everyone, which hid the workspace default. Only a choice the
+    // user actually made (marked below) is kept; otherwise the workspace default applies.
+    try {
+        if (localStorage.getItem(CHOSEN_KEY) !== '1') {
+            localStorage.removeItem('appearance');
+            setCookie('appearance', '', -1);
+        }
+    } catch {
+        // Storage unavailable: the server-rendered default stays in place.
     }
 
     currentAppearance = getStoredAppearance();
@@ -116,7 +128,12 @@ export function useAppearance(): UseAppearanceReturn {
         currentAppearance = mode;
 
         // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', mode);
+        try {
+            localStorage.setItem('appearance', mode);
+            localStorage.setItem(CHOSEN_KEY, '1');
+        } catch {
+            // Private mode: the cookie below still carries the choice.
+        }
 
         // Store in cookie for SSR...
         setCookie('appearance', mode);

@@ -99,7 +99,7 @@ export default function Branches({
 
                 {branches.length === 0 ? (
                     <div
-                        className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center"
+                        className="flex flex-col items-center gap-3 rounded-2xl border border-dashed p-10 text-center"
                         role="status"
                     >
                         <Building2 className="size-10 text-muted-foreground" aria-hidden />
@@ -114,7 +114,7 @@ export default function Branches({
                         {branches.map((branch) => (
                             <li
                                 key={branch.id}
-                                className="flex flex-col gap-2 rounded-lg border p-4"
+                                className="flex flex-col gap-2 rounded-2xl border p-4"
                             >
                                 <div className="flex items-start gap-2">
                                     <div className="min-w-0 flex-1">
@@ -294,7 +294,7 @@ function BranchForm({
                     <Label htmlFor="timezone">{__('Time zone')}</Label>
                     <select
                         id="timezone"
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        className="h-9 rounded-full border bg-background px-3 text-sm"
                         value={form.data.timezone ?? ''}
                         onChange={(e) =>
                             form.setData('timezone', e.target.value === '' ? null : e.target.value)

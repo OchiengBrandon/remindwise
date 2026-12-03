@@ -117,7 +117,10 @@ function SystemHooksDemo() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <section className="space-y-4 rounded-xl border bg-card p-5" aria-labelledby={title}>
+        <section
+            className="space-y-4 rounded-3xl border border-border/70 bg-card p-5 dark:border-transparent"
+            aria-labelledby={title}
+        >
             <h2 id={title} className="text-lg font-semibold">
                 {title}
             </h2>

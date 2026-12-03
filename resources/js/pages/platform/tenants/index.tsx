@@ -171,7 +171,7 @@ export default function PlatformTenants({
                     </div>
                     <select
                         aria-label={__('Status')}
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        className="h-9 rounded-full border bg-background px-3 text-sm"
                         value={filters.status}
                         onChange={(e) =>
                             router.get(
@@ -192,7 +192,7 @@ export default function PlatformTenants({
 
                 {tenants.data.length === 0 ? (
                     <div
-                        className="flex flex-col items-center gap-3 rounded-lg border border-dashed bg-background p-10 text-center"
+                        className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-background p-10 text-center"
                         role="status"
                     >
                         <Building className="size-10 text-muted-foreground" aria-hidden />
@@ -203,7 +203,7 @@ export default function PlatformTenants({
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto rounded-lg border bg-background">
+                    <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
                         <table className="w-full min-w-[720px] text-sm">
                             <thead className="bg-muted/50 text-xs text-muted-foreground">
                                 <tr>
@@ -536,7 +536,7 @@ function CreateTenantForm({
                     <Label htmlFor="t-timezone">{__('Time zone')}</Label>
                     <select
                         id="t-timezone"
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        className="h-9 rounded-full border bg-background px-3 text-sm"
                         value={form.data.timezone}
                         onChange={(e) => form.setData('timezone', e.target.value)}
                     >
@@ -552,7 +552,7 @@ function CreateTenantForm({
                     <Label htmlFor="t-plan">{__('Plan')}</Label>
                     <select
                         id="t-plan"
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        className="h-9 rounded-full border bg-background px-3 text-sm"
                         value={form.data.plan_id}
                         onChange={(e) => form.setData('plan_id', e.target.value)}
                     >
@@ -637,7 +637,7 @@ function ImpersonateForm({ tenant, onCancel }: { tenant: TenantRow; onCancel: ()
                     <select
                         id="imp-user"
                         required
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        className="h-9 rounded-full border bg-background px-3 text-sm"
                         value={form.data.user_id}
                         onChange={(e) => form.setData('user_id', e.target.value)}
                     >

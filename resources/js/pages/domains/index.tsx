@@ -114,7 +114,7 @@ export default function Domains({ domains, cname_target }: Props) {
                 ) : (
                     <ul className="flex flex-col gap-4">
                         {domains.map((d) => (
-                            <li key={d.id} className="flex flex-col gap-3 rounded-lg border p-4">
+                            <li key={d.id} className="flex flex-col gap-3 rounded-2xl border p-4">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span className="font-medium break-all">{d.domain}</span>
                                     {d.verified_at ? (

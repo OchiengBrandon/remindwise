@@ -54,7 +54,7 @@ export default function Today({
                         return (
                             <section
                                 key={col.key}
-                                className="flex w-64 shrink-0 flex-col rounded-lg border bg-muted/20"
+                                className="flex w-64 shrink-0 flex-col rounded-2xl border bg-muted/20"
                             >
                                 <header className="flex items-center gap-2 border-b px-3 py-2 text-sm font-medium">
                                     <span

@@ -169,17 +169,17 @@ export default function IntegrationShow({
                 />
 
                 {connection.status === 'error' && connection.last_error && (
-                    <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                    <p className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
                         {connection.last_error}
                     </p>
                 )}
                 {connection.status === 'pending_auth' && (
-                    <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
+                    <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
                         {__('Sign in to finish connecting this account.')}
                     </p>
                 )}
 
-                <dl className="grid gap-x-6 gap-y-2 rounded-xl border p-4 text-sm sm:grid-cols-[12rem_1fr]">
+                <dl className="grid gap-x-6 gap-y-2 rounded-2xl border p-4 text-sm sm:grid-cols-[12rem_1fr]">
                     <dt className="text-muted-foreground">{__('Last success')}</dt>
                     <dd>{when(connection.last_success_at)}</dd>
                     <dt className="text-muted-foreground">{__('Last error')}</dt>
@@ -260,7 +260,7 @@ export default function IntegrationShow({
                                     description={__('Syncs run automatically every few minutes.')}
                                 />
                             ) : (
-                                <ul className="divide-y rounded-xl border text-sm">
+                                <ul className="divide-y rounded-2xl border text-sm">
                                     {runs.map((r) => (
                                         <li
                                             key={r.id}
@@ -307,7 +307,7 @@ export default function IntegrationShow({
                                 )}
                             />
                         ) : (
-                            <ul className="divide-y rounded-xl border text-sm">
+                            <ul className="divide-y rounded-2xl border text-sm">
                                 {logs.map((l) => (
                                     <li key={l.id}>
                                         <details className="group p-3">
@@ -402,7 +402,7 @@ function SettingsForm({
                 onChange={(k, v) => form.setData('config', { ...form.data.config, [k]: v })}
             />
             {definition.credentials_schema.length > 0 && (
-                <fieldset className="grid gap-3 rounded-lg border p-3">
+                <fieldset className="grid gap-3 rounded-2xl border p-3">
                     <legend className="px-1 text-sm font-medium">{__('Keys')}</legend>
                     <SchemaFields
                         fields={definition.credentials_schema}
@@ -447,7 +447,7 @@ function ActionTester({
 
     return (
         <form
-            className="grid gap-4 rounded-xl border p-4"
+            className="grid gap-4 rounded-2xl border p-4"
             onSubmit={(e) => {
                 e.preventDefault();
                 form.post(execute.url({ connection: connectionId, action: actionKey }), {

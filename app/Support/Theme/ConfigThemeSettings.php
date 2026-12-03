@@ -26,6 +26,11 @@ final class ConfigThemeSettings implements ThemeSettings
         return config()->string('remindwise.branding.font_family');
     }
 
+    public function headingFont(): string
+    {
+        return config()->string('remindwise.branding.heading_font');
+    }
+
     public function density(): string
     {
         return config()->string('remindwise.branding.density');

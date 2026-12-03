@@ -45,7 +45,7 @@ export function EmptyState({
         <div
             role="status"
             className={cn(
-                'flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center',
+                'flex flex-col items-center gap-3 rounded-2xl border border-dashed p-10 text-center',
                 className,
             )}
         >
@@ -76,7 +76,7 @@ export function ErrorState({
         <div
             role="alert"
             className={cn(
-                'flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-8 text-center',
+                'flex flex-col items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center',
                 className,
             )}
         >
@@ -144,7 +144,7 @@ export function Banner({
     return (
         <div
             role={tone === 'danger' ? 'alert' : 'status'}
-            className={cn('flex items-start gap-3 rounded-lg border p-3 text-sm', styles[tone])}
+            className={cn('flex items-start gap-3 rounded-2xl border p-3 text-sm', styles[tone])}
         >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
@@ -192,7 +192,7 @@ export const Skeletons = {
         </div>
     ),
     Card: () => (
-        <div className="grid gap-3 rounded-lg border p-4" aria-hidden>
+        <div className="grid gap-3 rounded-2xl border p-4" aria-hidden>
             <Skeleton className="h-4 w-1/3" />
             <Skeleton className="h-8 w-1/2" />
             <Skeleton className="h-3 w-full" />

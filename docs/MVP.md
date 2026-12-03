@@ -29,3 +29,4 @@ seeded rows, editable in the UI.
 - [x] Sign-in code by SMS after the password (phone required; prompt to add one; trusted browser for `security.sms_code.trust_days`).
 - [x] Integrations hub core: catalogue, connect form from schema, test, actions tester, sync runs, masked logs, circuit breaker, SSRF guard, OAuth2+PKCE; HTTP, Slack, Teams, Telegram connectors.
 - [x] Google Calendar + Outlook two-way appointment sync (push on change, pull every 5 min or push notifications on vps, conflict policy, private titles by default).
+- [x] UI redesign: icon rail + section pills shell, rounded/pill components, display heading font, branding settings wired to the theme (light default, teal/saffron), dashboard charts (stat trends, capsule chart, dot matrix, pill timeline).

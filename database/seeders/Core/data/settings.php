@@ -12,6 +12,7 @@ $langs = ['choices' => [['value' => 'en', 'label' => 'English'], ['value' => 'sw
 $density = ['choices' => [['value' => 'comfortable', 'label' => 'Comfortable'], ['value' => 'compact', 'label' => 'Compact']]];
 $appearance = ['choices' => [['value' => 'system', 'label' => 'System'], ['value' => 'light', 'label' => 'Light'], ['value' => 'dark', 'label' => 'Dark']]];
 $fonts = ['choices' => [['value' => 'Inter', 'label' => 'Inter'], ['value' => 'Geist', 'label' => 'Geist']]];
+$headingFonts = ['choices' => [['value' => 'Oswald', 'label' => 'Oswald'], ['value' => 'Inter', 'label' => 'Inter'], ['value' => 'Geist', 'label' => 'Geist']]];
 $quietBehaviour = ['choices' => [['value' => 'defer', 'label' => 'Defer to the end of quiet hours'], ['value' => 'skip', 'label' => 'Skip the message']]];
 $reentry = ['choices' => [['value' => 'once_per_context', 'label' => 'Once per record'], ['value' => 'always', 'label' => 'Every time'], ['value' => 'never_while_active', 'label' => 'Not while a run is active']]];
 $channels = ['choices' => [['value' => 'in_app', 'label' => 'In-app'], ['value' => 'email', 'label' => 'Email'], ['value' => 'sms', 'label' => 'SMS']]];
@@ -53,12 +54,13 @@ return [
         'localisation.number_format' => ['enum', 'en-KE', 'PTU', 'Number format', 'Muundo wa namba', ['options' => ['choices' => ['en-KE', 'en-US', 'en-GB', 'fr-FR', 'de-DE']], ...$public]],
     ],
     'branding' => [
-        'branding.primary_color' => ['color', '#0EA5E9', 'PT', 'Primary colour', 'Rangi kuu', $public],
-        'branding.accent_color' => ['color', '#8B5CF6', 'PT', 'Accent colour', 'Rangi ya pili', $public],
-        'branding.radius' => ['int', 12, 'PT', 'Corner radius', 'Mviringo wa pembe', ['options' => ['min' => 0, 'max' => 24], 'ui_hint' => ['unit' => 'px'], ...$public]],
+        'branding.primary_color' => ['color', '#00897B', 'PT', 'Primary colour', 'Rangi kuu', $public],
+        'branding.accent_color' => ['color', '#E0A526', 'PT', 'Accent colour', 'Rangi ya pili', $public],
+        'branding.radius' => ['int', 16, 'PT', 'Corner radius', 'Mviringo wa pembe', ['options' => ['min' => 0, 'max' => 24], 'ui_hint' => ['unit' => 'px'], ...$public]],
         'branding.font_family' => ['enum', 'Inter', 'PT', 'Font', 'Fonti', ['options' => $fonts, ...$public]],
+        'branding.heading_font' => ['enum', 'Oswald', 'PT', 'Heading font', 'Fonti ya vichwa', ['options' => $headingFonts, ...$public]],
         'branding.density' => ['enum', 'comfortable', 'PTU', 'Density', 'Msongamano', ['options' => $density, ...$public]],
-        'branding.dark_mode_default' => ['enum', 'system', 'PTU', 'Default appearance', 'Mwonekano chaguo-msingi', ['options' => $appearance, ...$public]],
+        'branding.dark_mode_default' => ['enum', 'light', 'PTU', 'Default appearance', 'Mwonekano chaguo-msingi', ['options' => $appearance, ...$public]],
         'branding.login_background' => ['image', null, 'PT', 'Sign-in background', 'Mandhari ya kuingia', ['options' => ['nullable' => true], ...$public]],
     ],
     'records' => [

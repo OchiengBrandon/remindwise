@@ -91,7 +91,7 @@ export default function Plans({
                 </div>
                 {plans.length === 0 ? (
                     <div
-                        className="flex flex-col items-center gap-3 rounded-lg border border-dashed bg-background p-10 text-center"
+                        className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-background p-10 text-center"
                         role="status"
                     >
                         <CreditCard className="size-10 text-muted-foreground" aria-hidden />
@@ -103,7 +103,7 @@ export default function Plans({
                         {plans.map((plan) => (
                             <li
                                 key={plan.id}
-                                className="flex flex-col gap-3 rounded-lg border bg-background p-4"
+                                className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
@@ -331,7 +331,7 @@ function PlanForm({
                         <Label htmlFor="p-period">{__('Billing period')}</Label>
                         <select
                             id="p-period"
-                            className="h-9 rounded-md border bg-background px-2 text-sm"
+                            className="h-9 rounded-full border bg-background px-3 text-sm"
                             value={form.data.billing_period}
                             onChange={(e) =>
                                 form.setData(

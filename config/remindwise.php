@@ -116,12 +116,13 @@ return [
 
     // Fallbacks for the `branding.*` settings (spec 02 §6).
     'branding' => [
-        'primary_color' => '#0EA5E9',
-        'accent_color' => '#8B5CF6',
-        'radius' => 12,
+        'primary_color' => '#00897B',
+        'accent_color' => '#E0A526',
+        'radius' => 16,
         'font_family' => 'Inter',
+        'heading_font' => 'Oswald',
         'density' => 'comfortable',
-        'dark_mode_default' => 'system',
+        'dark_mode_default' => 'light',
     ],
 
     // Fallbacks for the map settings used by location pickers (tile server is replaceable).

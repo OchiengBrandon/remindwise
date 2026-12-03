@@ -117,7 +117,7 @@ export function FileDropzone({
                 }}
                 onPaste={(e) => !disabled && add([...e.clipboardData.files])}
                 className={cn(
-                    'flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    'flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     dragging ? 'border-primary bg-primary/5' : 'hover:bg-accent/40',
                     disabled && 'cursor-not-allowed opacity-50',
                 )}

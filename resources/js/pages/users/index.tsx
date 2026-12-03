@@ -117,14 +117,14 @@ export default function UsersIndex({ members, invitations, roles, branches }: Pr
                     </h2>
                     {members.length === 0 ? (
                         <div
-                            className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center"
+                            className="flex flex-col items-center gap-2 rounded-2xl border border-dashed p-8 text-center"
                             role="status"
                         >
                             <UsersIcon className="size-8 text-muted-foreground" aria-hidden />
                             <p className="text-sm text-muted-foreground">{__('No members yet.')}</p>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto rounded-lg border">
+                        <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
                             <table className="w-full min-w-[640px] text-sm">
                                 <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
                                     <tr>
@@ -280,7 +280,7 @@ export default function UsersIndex({ members, invitations, roles, branches }: Pr
                             {__('No pending invitations.')}
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y rounded-2xl border">
                             {invitations.map((inv) => (
                                 <li
                                     key={inv.id}

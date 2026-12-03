@@ -35,12 +35,12 @@ export default function TrustedDevices({
                 )}
             />
             {devices.length === 0 ? (
-                <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
                     {__('No trusted browsers. Every sign-in asks for an SMS code.')}
                 </p>
             ) : (
                 <>
-                    <ul className="divide-y rounded-lg border" aria-label={__('Trusted browsers')}>
+                    <ul className="divide-y rounded-2xl border" aria-label={__('Trusted browsers')}>
                         {devices.map((device) => (
                             <li key={device.id} className="flex items-center gap-3 p-3">
                                 <ShieldCheck

@@ -20,6 +20,9 @@ interface ThemeSettings
     /** One of the bundled families (Inter, Geist). */
     public function fontFamily(): string;
 
+    /** Display font for page titles and figures (Oswald, Inter, Geist). */
+    public function headingFont(): string;
+
     /** comfortable | compact */
     public function density(): string;
 

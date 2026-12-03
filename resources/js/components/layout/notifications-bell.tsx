@@ -64,7 +64,7 @@ export function NotificationsBell() {
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="relative"
+                    className="relative size-10 bg-card hover:bg-accent"
                     aria-label={
                         unread > 0
                             ? __(':count unread notifications', { count: unread })
@@ -73,7 +73,7 @@ export function NotificationsBell() {
                 >
                     <Bell className="size-5" />
                     {unread > 0 && (
-                        <span className="absolute end-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
+                        <span className="absolute -end-0.5 -top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[10px] leading-5 font-semibold text-brand-accent-foreground">
                             {unread > 99 ? '99+' : unread}
                         </span>
                     )}

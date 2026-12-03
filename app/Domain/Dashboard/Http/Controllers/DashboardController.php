@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Dashboard\Http\Controllers;
 
+use App\Domain\Dashboard\Support\DashboardSeries;
 use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Orders\Models\Order;
@@ -22,7 +23,7 @@ use Inertia\Response;
 /** Workspace dashboard (spec 19 C9, owner/reception view). */
 final class DashboardController extends Controller
 {
-    public function __invoke(Clock $clock, CurrentTenant $tenant): Response
+    public function __invoke(Clock $clock, CurrentTenant $tenant, DashboardSeries $series): Response
     {
         $tz = $tenant->timezone();
         $today = $clock->now($tz)->startOfDay();
@@ -31,7 +32,7 @@ final class DashboardController extends Controller
 
         $todays = Appointment::query()->with(['person', 'type', 'practitioner'])->whereBetween('starts_at', [$today->utc(), $today->endOfDay()->utc()])->oldest('starts_at')->get();
         $week = Message::query()->where('created_at', '>=', $clock->now()->subDays(7));
-        $sent = (clone $week)->whereIn('status', ['submitted', 'sent', 'delivered', 'failed', 'rejected', 'expired'])->count();
+        $sent = (clone $week)->whereIn('status', DashboardSeries::SENT)->count();
         $delivered = (clone $week)->where('status', 'delivered')->count();
         $readyOrders = Order::query()->whereIn('stage', $ready);
         $provider = ChannelProvider::query()->where('channel', 'sms')->orderByDesc('is_default')->first();
@@ -47,11 +48,13 @@ final class DashboardController extends Controller
                 'messages_7d' => $sent,
                 'delivery_rate_7d' => $sent > 0 ? round($delivered / $sent * 100) : null,
                 'scheduled_messages' => Message::query()->where('status', 'scheduled')->count(),
-                'failed_7d' => (clone $week)->whereIn('status', ['failed', 'rejected'])->count(),
+                'failed_7d' => (clone $week)->whereIn('status', DashboardSeries::FAILED)->count(),
                 'people' => Person::query()->count(),
             ],
             'today' => $todays->map(fn (Appointment $a): array => AppointmentPresenter::row($a))->all(),
             'statuses' => StatusPipeline::all(),
+            'trend' => $series->trend($today, $tz),
+            'ahead' => $series->ahead($today, $tz),
             'provider' => $provider === null ? null : ['name' => $provider->name, 'balance' => $provider->last_balance['amount'] ?? null, 'health' => $provider->health_status],
         ]);
     }

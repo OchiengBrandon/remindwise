@@ -148,7 +148,7 @@ export default function Outbox({
                         description={__('Messages you send and reminders appear here.')}
                     />
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y rounded-2xl border">
                         {messages.data.map((m) => (
                             <li key={m.id}>
                                 <button

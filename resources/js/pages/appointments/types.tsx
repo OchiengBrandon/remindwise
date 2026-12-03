@@ -70,7 +70,7 @@ export default function AppointmentTypes({
                         action={<Button onClick={() => setEditing('new')}>{__('New type')}</Button>}
                     />
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y rounded-2xl border">
                         {types.map((t) => (
                             <li
                                 key={t.id}

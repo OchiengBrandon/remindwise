@@ -1236,5 +1236,18 @@
     "Appointment ID": "Kitambulisho cha miadi",
     "Delete the event for an appointment": "Futa tukio la miadi",
     "Use \"primary\" for the main calendar, or a calendar ID from \"List my calendars\".": "Tumia \"primary\" kwa kalenda kuu, au kitambulisho kutoka \"Orodhesha kalenda zangu\".",
-    "Leave blank for the main calendar, or paste a calendar ID from \"List my calendars\".": "Acha wazi kwa kalenda kuu, au bandika kitambulisho kutoka \"Orodhesha kalenda zangu\"."
+    "Leave blank for the main calendar, or paste a calendar ID from \"List my calendars\".": "Acha wazi kwa kalenda kuu, au bandika kitambulisho kutoka \"Orodhesha kalenda zangu\".",
+    "Messages this week": "Ujumbe wiki hii",
+    "Messages sent per day": "Ujumbe uliotumwa kila siku",
+    "SMS sent in the last 7 days": "SMS zilizotumwa siku 7 zilizopita",
+    "Failed": "Imeshindwa",
+    "Waiting for report": "Inasubiri ripoti",
+    "Next 7 days": "Siku 7 zijazo",
+    ":count :term booked": ":count :term zimepangwa",
+    "Bookings per day for the next 7 days": "Miadi kwa siku kwa siku 7 zijazo",
+    "1 dot = 1 booking": "Nukta 1 = miadi 1",
+    "1 dot = :n bookings": "Nukta 1 = miadi :n",
+    "Not confirmed yet": "Bado haijathibitishwa",
+    "Open today": "Fungua ya leo",
+    "Main menu": "Menyu kuu"
 }

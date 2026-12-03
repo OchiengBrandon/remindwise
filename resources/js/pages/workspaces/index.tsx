@@ -51,7 +51,7 @@ export default function Workspaces({ workspaces }: { workspaces: Workspace[] }) 
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="flex min-h-11 w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+                                        className="flex min-h-11 w-full items-center gap-3 rounded-2xl border p-3 text-start transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
                                     >
                                         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-semibold text-primary">
                                             {workspace.name.slice(0, 2).toUpperCase()}

@@ -32,7 +32,7 @@ export function QuickCreate() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={__('Create new')}>
+                <Button size="icon" className="size-10" aria-label={__('Create new')}>
                     <Plus className="size-5" />
                 </Button>
             </DropdownMenuTrigger>

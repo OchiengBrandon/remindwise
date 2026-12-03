@@ -1,5 +1,18 @@
 # What's new
 
+## 3 December 2026
+
+New look
+- Fresh design across the whole app: rounded cards, round buttons and bold headings, in teal and saffron by default.
+- The menu is now a slim bar of round icons on the left (Workspace, Messaging, Administration). The pages of each section sit as buttons along the top.
+- Pages you pin show as extra icons on the left bar.
+- A sun/moon button on the left bar switches between light and dark.
+- New dashboard: today's appointments on a timeline, messages per day for the week (delivered, failed, waiting), bookings for the next 7 days (confirmed or not) and a trend line on the main figures.
+
+Changes
+- Your workspace's colours, font and light or dark setting (Settings → Branding) now apply everywhere. Before, some of them were ignored.
+- New "Heading font" setting for page titles.
+
 ## 2 December 2026
 
 New

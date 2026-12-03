@@ -11,11 +11,11 @@ export function BranchSwitcher() {
     if (!branches || !Array.isArray(branches.options) || branches.options.length < 2) return null;
 
     return (
-        <label className="hidden items-center gap-1.5 text-sm lg:flex">
+        <label className="hidden items-center gap-1.5 text-sm xl:flex">
             <MapPin className="size-4 text-muted-foreground" aria-hidden />
             <span className="sr-only">{__('Branch')}</span>
             <select
-                className="h-8 max-w-40 rounded-md border bg-background px-2 text-sm"
+                className="h-10 max-w-44 rounded-full border-0 bg-card px-4 text-sm"
                 value={branches.current ?? ''}
                 onChange={(e) =>
                     router.put(

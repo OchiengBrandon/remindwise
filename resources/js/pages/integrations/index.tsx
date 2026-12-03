@@ -101,7 +101,7 @@ export default function Integrations({
                                     <li key={c.id}>
                                         <Link
                                             href={show({ connection: c.id })}
-                                            className="flex items-center gap-3 rounded-xl border bg-card p-4 transition hover:border-primary/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                            className="flex items-center gap-3 rounded-3xl border border-border/70 bg-card p-4 transition hover:border-primary/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border-transparent"
                                         >
                                             <IntegrationIcon
                                                 icon={d?.icon ?? 'plug'}
@@ -157,7 +157,7 @@ export default function Integrations({
                                     .map((d) => (
                                         <li
                                             key={d.key}
-                                            className="flex flex-col gap-3 rounded-xl border bg-card p-4"
+                                            className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
                                         >
                                             <div className="flex items-start gap-3">
                                                 <IntegrationIcon
@@ -266,7 +266,7 @@ function ConnectForm({ definition, onDone }: { definition: Definition; onDone: (
                 />
             )}
             {definition.credentials_schema.length > 0 && (
-                <fieldset className="grid gap-3 rounded-lg border p-3">
+                <fieldset className="grid gap-3 rounded-2xl border p-3">
                     <legend className="px-1 text-sm font-medium">{__('Keys')}</legend>
                     <p className="text-xs text-muted-foreground">
                         {__('Stored encrypted. Nobody can read them back, including you.')}

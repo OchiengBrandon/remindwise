@@ -102,7 +102,7 @@ export default function RolesIndex({ roles, groups }: Props) {
 
                 {roles.length === 0 ? (
                     <div
-                        className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center"
+                        className="flex flex-col items-center gap-3 rounded-2xl border border-dashed p-10 text-center"
                         role="status"
                     >
                         <ShieldCheck className="size-10 text-muted-foreground" aria-hidden />
@@ -119,7 +119,10 @@ export default function RolesIndex({ roles, groups }: Props) {
                 ) : view === 'list' ? (
                     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {roles.map((role) => (
-                            <li key={role.id} className="flex flex-col gap-3 rounded-lg border p-4">
+                            <li
+                                key={role.id}
+                                className="flex flex-col gap-3 rounded-2xl border p-4"
+                            >
                                 <div className="flex items-start gap-2">
                                     <div className="min-w-0 flex-1">
                                         <h3

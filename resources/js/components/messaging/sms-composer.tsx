@@ -115,7 +115,7 @@ export function SmsComposer({
             {rendered && (
                 <div
                     className={cn(
-                        'rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-wrap',
+                        'rounded-2xl border bg-muted/40 p-3 text-sm whitespace-pre-wrap',
                         rendered.unknown.length > 0 && 'border-warning',
                     )}
                 >

@@ -18,6 +18,7 @@ import {
     History,
     LayoutGrid,
     Settings,
+    SlidersHorizontal,
     ShieldCheck,
     MessagesSquare,
     Users,
@@ -27,6 +28,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
 import { useTerm } from '@/lib/terms';
+import { toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { index as appointmentTypesIndex } from '@/routes/appointment-types';
 import {
@@ -54,6 +56,31 @@ import { index as workspaceSettingsIndex } from '@/routes/workspace-settings';
 /** Sidebar section an entry belongs to; sections render in this order. */
 export const NAV_GROUPS = ['workspace', 'messaging', 'admin'] as const;
 export type NavGroup = (typeof NAV_GROUPS)[number];
+
+/** Label (translated at render) and rail icon of each section. */
+export const NAV_GROUP_META: Record<NavGroup, { label: string; icon: LucideIcon }> = {
+    workspace: { label: 'Workspace', icon: LayoutGrid },
+    messaging: { label: 'Messaging', icon: MessagesSquare },
+    admin: { label: 'Administration', icon: SlidersHorizontal },
+};
+
+/**
+ * The entry the current page belongs to: an exact match, else the entry whose path is the longest
+ * prefix of the current path (so /people/123 belongs to People).
+ */
+export function activeEntry(entries: NavEntry[], currentPath: string): NavEntry | undefined {
+    let best: NavEntry | undefined;
+    let bestLength = -1;
+    for (const entry of entries) {
+        const path = new URL(toUrl(entry.href), 'http://x').pathname.replace(/\/$/, '');
+        const matches = currentPath === path || currentPath.startsWith(`${path}/`);
+        if (matches && path.length > bestLength) {
+            best = entry;
+            bestLength = path.length;
+        }
+    }
+    return best;
+}
 
 export type NavEntry = {
     key: string;

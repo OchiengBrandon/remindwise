@@ -128,7 +128,7 @@ export default function Calendar({ view, from, to, appointments, options }: Prop
                             <section
                                 key={day}
                                 className={cn(
-                                    'flex min-h-40 flex-col rounded-lg border',
+                                    'flex min-h-40 flex-col rounded-2xl border',
                                     day === today && 'border-primary',
                                 )}
                             >

@@ -93,7 +93,7 @@ export default function Templates({
                 ) : (
                     <ul className="grid gap-3 lg:grid-cols-2">
                         {groups.map(([key, variants]) => (
-                            <li key={key} className="flex flex-col gap-2 rounded-lg border p-3">
+                            <li key={key} className="flex flex-col gap-2 rounded-2xl border p-3">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span className="font-medium">{variants[0].name}</span>
                                     <code className="text-xs text-muted-foreground">{key}</code>

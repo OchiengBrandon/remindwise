@@ -279,7 +279,7 @@ export default function PersonShow({
                         {appointments.length === 0 ? (
                             <EmptyState title={__('None yet')} />
                         ) : (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y rounded-2xl border">
                                 {appointments.map((a) => (
                                     <li
                                         key={a.id}
@@ -299,7 +299,7 @@ export default function PersonShow({
                         {orders.length === 0 ? (
                             <EmptyState title={__('None yet')} />
                         ) : (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y rounded-2xl border">
                                 {orders.map((o) => (
                                     <li
                                         key={o.id}
@@ -323,7 +323,7 @@ export default function PersonShow({
                         {messages.length === 0 ? (
                             <EmptyState title={__('No messages yet')} />
                         ) : (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y rounded-2xl border">
                                 {messages.map((m) => (
                                     <li key={m.id} className="grid gap-1 p-3 text-sm">
                                         <div className="flex items-center gap-2 text-xs text-muted-foreground">

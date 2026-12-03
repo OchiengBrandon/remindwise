@@ -83,7 +83,7 @@ export function AuditLog({
     ) => (
         <select
             aria-label={label}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 rounded-full border bg-background px-3 text-sm"
             value={value}
             onChange={(e) => apply({ [key]: e.target.value })}
         >
@@ -143,7 +143,7 @@ export function AuditLog({
 
             {entries.data.length === 0 ? (
                 <div
-                    className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center"
+                    className="flex flex-col items-center gap-2 rounded-2xl border border-dashed p-10 text-center"
                     role="status"
                 >
                     <History className="size-8 text-muted-foreground" aria-hidden />
@@ -152,7 +152,7 @@ export function AuditLog({
                     </p>
                 </div>
             ) : (
-                <div className="overflow-x-auto rounded-lg border bg-background">
+                <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
                     <table className="w-full min-w-[720px] text-sm">
                         <thead className="bg-muted/50 text-xs text-muted-foreground">
                             <tr>

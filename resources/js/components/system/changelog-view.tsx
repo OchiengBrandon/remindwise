@@ -21,7 +21,7 @@ export function ChangelogView({ html }: { html: string }) {
                     description={__('Changes and improvements in each release.')}
                 />
                 <article
-                    className="changelog rounded-xl border bg-card p-5 shadow-xs md:p-8"
+                    className="changelog rounded-3xl border border-border/70 bg-card p-5 shadow-xs md:p-8 dark:border-transparent"
                     dangerouslySetInnerHTML={{ __html: html }}
                 />
             </div>

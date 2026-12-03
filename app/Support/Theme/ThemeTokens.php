@@ -21,10 +21,20 @@ final readonly class ThemeTokens
     /** Minimum WCAG contrast for text on the primary colour. */
     public const float MIN_CONTRAST = 4.5;
 
+    /** Colours darker than this lightness get white text (deepened if needed); lighter ones dark text. */
+    public const float LIGHT_TEXT_BELOW = 0.72;
+
     /** Bundled font stacks (self-hosted, see D-003). */
     public const array FONTS = [
         'Inter' => "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
         'Geist' => "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
+    ];
+
+    /** Display fonts for headings and big numbers. */
+    public const array HEADING_FONTS = [
+        'Oswald' => "'Oswald Variable', 'Arial Narrow', ui-sans-serif, sans-serif",
+        'Inter' => self::FONTS['Inter'],
+        'Geist' => self::FONTS['Geist'],
     ];
 
     public function __construct(private ThemeSettings $settings) {}
@@ -45,11 +55,14 @@ final readonly class ThemeTokens
         return $scale;
     }
 
-    /** Readable foreground for text on `$background` (white or near-black, whichever passes). */
+    /** Readable foreground for text on `$background`: white on mid/dark colours when it passes, else the stronger of white and near-black. */
     public function foregroundFor(Oklch $background): Oklch
     {
         $light = new Oklch(0.985, 0.0, 0.0);
         $dark = new Oklch(0.145, 0.0, 0.0);
+        if ($background->l < self::LIGHT_TEXT_BELOW && $background->contrastWith($light) >= self::MIN_CONTRAST) {
+            return $light;
+        }
 
         return $background->contrastWith($light) >= $background->contrastWith($dark) ? $light : $dark;
     }
@@ -60,6 +73,16 @@ final readonly class ThemeTokens
     public function accessible(Oklch $color): Oklch
     {
         $candidate = $color->clampToGamut();
+        $white = new Oklch(0.985, 0.0, 0.0);
+
+        // Mid-tone colours (teal, blue, green…) read better with white text: deepen them until it passes.
+        if ($candidate->l < self::LIGHT_TEXT_BELOW) {
+            for ($i = 0; $i < 40 && $candidate->contrastWith($white) < self::MIN_CONTRAST; $i++) {
+                $candidate = $candidate->withLightness($candidate->l - 0.015)->clampToGamut();
+            }
+
+            return $candidate;
+        }
 
         for ($i = 0; $i < 40 && $candidate->contrastWith($this->foregroundFor($candidate)) < self::MIN_CONTRAST; $i++) {
             $towardsDark = $this->foregroundFor($candidate)->l > 0.5;
@@ -78,7 +101,8 @@ final readonly class ThemeTokens
         $accentScale = $this->scale($accent);
 
         $lightPrimary = $this->accessible($primary);
-        $darkPrimary = $this->accessible($primaryScale[400]);
+        // On dark surfaces use the brighter of the brand colour and its 400 step, so a vivid lime stays vivid.
+        $darkPrimary = $this->accessible($primary->l >= $primaryScale[400]->l ? $primary : $primaryScale[400]);
 
         $light = ['--primary' => $lightPrimary->css(), '--primary-foreground' => $this->foregroundFor($lightPrimary)->css(), '--ring' => $primaryScale[300]->css(), '--sidebar-primary' => $lightPrimary->css(), '--sidebar-primary-foreground' => $this->foregroundFor($lightPrimary)->css(), '--brand-accent' => $accent->clampToGamut()->css(), '--brand-accent-foreground' => $this->foregroundFor($accent)->css()];
         $dark = ['--primary' => $darkPrimary->css(), '--primary-foreground' => $this->foregroundFor($darkPrimary)->css(), '--ring' => $primaryScale[600]->css(), '--sidebar-primary' => $darkPrimary->css(), '--sidebar-primary-foreground' => $this->foregroundFor($darkPrimary)->css(), '--brand-accent' => $accentScale[400]->css(), '--brand-accent-foreground' => $this->foregroundFor($accentScale[400])->css()];
@@ -96,6 +120,7 @@ final readonly class ThemeTokens
         $radius = max(0, min(24, $this->settings->radius()));
         $root['--radius'] = ($radius / 16).'rem';
         $root['--app-font'] = self::FONTS[$this->settings->fontFamily()] ?? self::FONTS['Inter'];
+        $root['--app-heading-font'] = self::HEADING_FONTS[$this->settings->headingFont()] ?? self::HEADING_FONTS['Oswald'];
 
         return ['root' => $root, 'light' => $light, 'dark' => $dark];
     }

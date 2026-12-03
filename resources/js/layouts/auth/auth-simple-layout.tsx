@@ -49,7 +49,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
         <div className="grid min-h-svh bg-background lg:grid-cols-[1.05fr_1fr]">
             <aside className="relative hidden overflow-hidden bg-zinc-950 p-10 text-white lg:flex lg:flex-col">
                 <div className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-primary/40 blur-3xl" />
-                <div className="pointer-events-none absolute -right-24 bottom-0 size-[24rem] rounded-full bg-violet-500/25 blur-3xl" />
+                <div className="pointer-events-none absolute -right-24 bottom-0 size-[24rem] rounded-full bg-brand-accent/25 blur-3xl" />
                 <div
                     className="pointer-events-none absolute inset-0 opacity-[0.07]"
                     style={{
@@ -69,7 +69,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
 
                 <div className="relative z-10 my-auto max-w-md space-y-10 py-12">
                     <div className="animate-in space-y-4 duration-500 fill-mode-both fade-in slide-in-from-bottom-3">
-                        <h2 className="text-4xl leading-tight font-semibold tracking-tight text-balance">
+                        <h2 className="font-display text-5xl leading-[1.05] text-balance">
                             {__('Every appointment remembered. Every customer back on time.')}
                         </h2>
                         <p className="text-base text-white/65">
@@ -157,9 +157,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
 
                 <div className="mx-auto flex w-full max-w-[400px] flex-1 animate-in flex-col justify-center gap-8 py-10 duration-300 fill-mode-both fade-in slide-in-from-bottom-2">
                     <div className="space-y-2">
-                        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                            {title}
-                        </h1>
+                        <h1 className="font-display text-3xl sm:text-4xl">{title}</h1>
                         {description && (
                             <p className="text-sm text-muted-foreground">{description}</p>
                         )}

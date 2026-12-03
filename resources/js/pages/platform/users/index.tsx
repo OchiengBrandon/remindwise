@@ -68,7 +68,7 @@ export default function PlatformUsers({
                         {__('Add platform user')}
                     </Button>
                 </div>
-                <div className="overflow-x-auto rounded-lg border bg-background">
+                <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
                     <table className="w-full min-w-[640px] text-sm">
                         <thead className="bg-muted/50 text-xs text-muted-foreground">
                             <tr>
@@ -110,7 +110,7 @@ export default function PlatformUsers({
                                         <select
                                             aria-label={__('Role for :name', { name: op.name })}
                                             disabled={op.is_me}
-                                            className="h-8 rounded-md border bg-background px-2 text-sm"
+                                            className="h-8 rounded-full border bg-background px-3 text-sm"
                                             value={op.role}
                                             onChange={(e) =>
                                                 change(op, {
@@ -130,7 +130,7 @@ export default function PlatformUsers({
                                         <select
                                             aria-label={__('Status for :name', { name: op.name })}
                                             disabled={op.is_me}
-                                            className="h-8 rounded-md border bg-background px-2 text-sm"
+                                            className="h-8 rounded-full border bg-background px-3 text-sm"
                                             value={op.status}
                                             onChange={(e) =>
                                                 change(op, {
@@ -215,7 +215,7 @@ function AddOperator({ roles, onDone }: { roles: string[]; onDone: () => void })
                     <Label htmlFor="op-role">{__('Role')}</Label>
                     <select
                         id="op-role"
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                        className="h-9 rounded-full border bg-background px-3 text-sm"
                         value={form.data.role}
                         onChange={(e) => form.setData('role', e.target.value)}
                     >

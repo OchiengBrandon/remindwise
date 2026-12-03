@@ -1,4 +1,4 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, Link, usePage, usePoll } from '@inertiajs/react';
 import {
     AlertTriangle,
     BellRing,
@@ -7,13 +7,16 @@ import {
     PackageCheck,
     RadioTower,
 } from 'lucide-react';
+import { CapsuleChart } from '@/components/charts/capsule-chart';
+import { DotMatrix } from '@/components/charts/dot-matrix';
+import { PillTimeline } from '@/components/charts/pill-timeline';
 import { EmptyState } from '@/components/foundation/states';
 import { StatCard } from '@/components/foundation/stat-card';
 import { PageHeader } from '@/components/layout/page-header';
 import type { AppointmentRow, StatusDef } from '@/components/scheduling/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTrans } from '@/lib/i18n';
 import { useCan } from '@/lib/permissions';
 import { useTerm } from '@/lib/terms';
@@ -23,6 +26,26 @@ import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex, show as personShow } from '@/routes/people';
 import { index as providersIndex } from '@/routes/providers';
 import { create as sendCreate } from '@/routes/send';
+
+type TrendDay = {
+    date: string;
+    appointments: number;
+    sent: number;
+    delivered: number;
+    failed: number;
+};
+type AheadDay = { date: string; confirmed: number; pending: number };
+
+/** Percentage change of the latest half of a series against the half before (null when no base). */
+export function halfDelta(values: number[]): number | null {
+    const half = Math.floor(values.length / 2);
+    const previous = values.slice(0, half).reduce((a, b) => a + b, 0);
+    const latest = values.slice(half).reduce((a, b) => a + b, 0);
+    return previous === 0 ? null : ((latest - previous) / previous) * 100;
+}
+
+const dayLabel = (date: string, locale: string) =>
+    new Date(`${date}T00:00:00`).toLocaleDateString(locale, { weekday: 'short' });
 
 type Stats = {
     appointments_today: number;
@@ -42,25 +65,33 @@ export default function Dashboard({
     today,
     statuses,
     provider,
+    trend,
+    ahead,
 }: {
     stats: Stats;
     today: AppointmentRow[];
     statuses: StatusDef[];
+    trend: TrendDay[];
+    ahead: AheadDay[];
     provider: { name: string; balance: string | null; health: string } | null;
 }) {
     const __ = useTrans();
     const term = useTerm();
     const can = useCan();
     usePoll(60_000);
+    const { locale } = usePage().props;
     const status = (key: string) => statuses.find((s) => s.key === key);
+    const appointmentsTrend = trend.map((d) => d.appointments);
+    const sentTrend = trend.map((d) => d.sent);
+    const week = trend.slice(-7);
 
     return (
         <>
             <Head title={__('Dashboard')} />
-            <div className="flex flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-col gap-4 p-4 md:p-6">
                 <PageHeader
                     title={__('Dashboard')}
-                    description={new Date().toLocaleDateString([], { dateStyle: 'full' })}
+                    description={new Date().toLocaleDateString(locale, { dateStyle: 'full' })}
                     actions={
                         can('messages.send') && (
                             <Button size="sm" asChild>
@@ -73,7 +104,7 @@ export default function Dashboard({
                     }
                 />
                 {!provider && can('providers.manage') && (
-                    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning bg-warning/10 p-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-warning bg-warning/10 p-4 text-sm">
                         <AlertTriangle className="size-4 text-warning-foreground" />
                         {__('No SMS provider is connected yet, so messages cannot be sent.')}
                         <Button size="sm" variant="outline" asChild className="ms-auto">
@@ -81,22 +112,42 @@ export default function Dashboard({
                         </Button>
                     </div>
                 )}
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Link
                         href={todayRoute.url()}
-                        className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="rounded-3xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <StatCard
+                            highlight
                             label={__(':term today', { term: term('appointment', true) })}
                             value={String(stats.appointments_today)}
                             icon={CalendarCheck}
-                            tone="primary"
+                            sparkline={appointmentsTrend}
+                            delta={halfDelta(appointmentsTrend)}
                             hint={__(':count unconfirmed tomorrow', {
                                 count: stats.unconfirmed_tomorrow,
                             })}
                         />
                     </Link>
-                    <Link href={ordersIndex.url()}>
+                    <Link href={outboxIndex.url()} className="rounded-3xl">
+                        <StatCard
+                            label={__('SMS last 7 days')}
+                            value={String(stats.messages_7d)}
+                            icon={MessageSquare}
+                            tone="info"
+                            sparkline={sentTrend}
+                            delta={halfDelta(sentTrend)}
+                            hint={[
+                                stats.delivery_rate_7d !== null
+                                    ? __(':rate% delivered', { rate: stats.delivery_rate_7d })
+                                    : null,
+                                __(':count scheduled', { count: stats.scheduled_messages }),
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        />
+                    </Link>
+                    <Link href={ordersIndex.url()} className="rounded-3xl">
                         <StatCard
                             label={__('Ready for collection')}
                             value={String(stats.ready_orders)}
@@ -109,7 +160,10 @@ export default function Dashboard({
                             }
                         />
                     </Link>
-                    <Link href={peopleIndex.url(undefined, { query: { filter: 'recall_due' } })}>
+                    <Link
+                        href={peopleIndex.url(undefined, { query: { filter: 'recall_due' } })}
+                        className="rounded-3xl"
+                    >
                         <StatCard
                             label={__('Recalls due (30 days)')}
                             value={String(stats.recalls_due_30d)}
@@ -121,80 +175,145 @@ export default function Dashboard({
                             })}
                         />
                     </Link>
-                    <Link href={outboxIndex.url()}>
-                        <StatCard
-                            label={__('SMS last 7 days')}
-                            value={String(stats.messages_7d)}
-                            icon={MessageSquare}
-                            tone="info"
-                            hint={[
-                                stats.delivery_rate_7d !== null
-                                    ? __(':rate% delivered', { rate: stats.delivery_rate_7d })
-                                    : null,
-                                __(':count scheduled', { count: stats.scheduled_messages }),
-                            ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                        />
-                    </Link>
                 </div>
-                <div className="grid gap-4 lg:grid-cols-3">
-                    <Card className="gap-2 py-4 lg:col-span-2">
-                        <CardHeader className="px-4">
-                            <CardTitle className="text-base">
+                <div className="grid gap-4 lg:grid-cols-5">
+                    <Card className="gap-4 py-5 lg:col-span-3">
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-5">
+                            <CardTitle>{__('Messages this week')}</CardTitle>
+                            <Button
+                                size="sm"
+                                variant="secondary"
+                                className="hidden sm:inline-flex"
+                                asChild
+                            >
+                                <Link href={outboxIndex.url()}>{__('Message log')}</Link>
+                            </Button>
+                        </CardHeader>
+                        <CardContent className="px-5">
+                            <CapsuleChart
+                                caption={__('Messages sent per day')}
+                                total={week.reduce((sum, d) => sum + d.sent, 0)}
+                                totalLabel={__('SMS sent in the last 7 days')}
+                                highlight={week[week.length - 1]?.date}
+                                series={[
+                                    {
+                                        key: 'delivered',
+                                        label: __('Delivered'),
+                                        color: 'var(--chart-1)',
+                                    },
+                                    {
+                                        key: 'failed',
+                                        label: __('Failed'),
+                                        color: 'var(--chart-2)',
+                                    },
+                                    {
+                                        key: 'waiting',
+                                        label: __('Waiting for report'),
+                                        color: 'var(--chart-4)',
+                                    },
+                                ]}
+                                columns={week.map((d) => ({
+                                    key: d.date,
+                                    label: dayLabel(d.date, locale),
+                                    values: {
+                                        delivered: d.delivered,
+                                        failed: d.failed,
+                                        waiting: Math.max(0, d.sent - d.delivered - d.failed),
+                                    },
+                                }))}
+                            />
+                        </CardContent>
+                    </Card>
+                    <Card className="gap-4 py-5 lg:col-span-2">
+                        <CardHeader className="px-5">
+                            <CardTitle>{__('Next 7 days')}</CardTitle>
+                            <CardDescription>
+                                {__(':count :term booked', {
+                                    count: ahead.reduce((s, d) => s + d.confirmed + d.pending, 0),
+                                    term: term('appointment', true).toLowerCase(),
+                                })}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="px-5">
+                            <DotMatrix
+                                caption={__('Bookings per day for the next 7 days')}
+                                unitLabel={(unit) =>
+                                    unit === 1
+                                        ? __('1 dot = 1 booking')
+                                        : __('1 dot = :n bookings', { n: unit })
+                                }
+                                series={[
+                                    {
+                                        key: 'confirmed',
+                                        label: __('Confirmed'),
+                                        color: 'var(--chart-1)',
+                                    },
+                                    {
+                                        key: 'pending',
+                                        label: __('Not confirmed yet'),
+                                        color: 'var(--chart-2)',
+                                    },
+                                ]}
+                                columns={ahead.map((d) => ({
+                                    key: d.date,
+                                    label: dayLabel(d.date, locale),
+                                    values: { confirmed: d.confirmed, pending: d.pending },
+                                }))}
+                            />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="grid gap-4 lg:grid-cols-5">
+                    <Card className="gap-4 py-5 lg:col-span-3">
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-5">
+                            <CardTitle>
                                 {__(':term today', { term: term('appointment', true) })}
                             </CardTitle>
+                            <Button size="sm" variant="secondary" asChild>
+                                <Link href={todayRoute.url()}>{__('Open today')}</Link>
+                            </Button>
                         </CardHeader>
-                        <CardContent className="px-4">
+                        <CardContent className="px-5">
                             {today.length === 0 ? (
                                 <EmptyState title={__('Nothing booked today')} />
                             ) : (
-                                <ul className="divide-y">
-                                    {today.map((a) => (
-                                        <li
-                                            key={a.id}
-                                            className="flex flex-wrap items-center gap-2 py-2.5 text-sm"
-                                        >
-                                            <span className="w-20 font-semibold whitespace-nowrap tabular-nums">
-                                                {new Date(a.starts_at).toLocaleTimeString([], {
-                                                    hour: '2-digit',
-                                                    minute: '2-digit',
-                                                })}
-                                            </span>
-                                            <Link
-                                                href={personShow.url({ person: a.person_id })}
-                                                className="hover:underline"
-                                            >
-                                                {a.person_name}
-                                            </Link>
-                                            <span className="text-muted-foreground">{a.type}</span>
-                                            <Badge
-                                                variant="outline"
-                                                className="ms-auto"
-                                                style={{
-                                                    borderColor: status(a.status)?.color,
-                                                    color: status(a.status)?.color,
-                                                }}
-                                            >
-                                                {__(status(a.status)?.label ?? a.status)}
-                                            </Badge>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <PillTimeline
+                                    now={new Date()}
+                                    className="max-h-96 overflow-y-auto"
+                                    items={today.map((a) => ({
+                                        id: a.id,
+                                        label: a.person_name ?? '—',
+                                        detail: [a.type, __(status(a.status)?.label ?? a.status)]
+                                            .filter(Boolean)
+                                            .join(' · '),
+                                        start: new Date(a.starts_at),
+                                        end: new Date(a.ends_at),
+                                        color: status(a.status)?.color,
+                                        href: personShow.url({ person: a.person_id }),
+                                    }))}
+                                />
                             )}
                         </CardContent>
                     </Card>
-                    <Card className="gap-2 py-4">
-                        <CardHeader className="px-4">
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <RadioTower className="size-4" />
-                                {__('SMS account')}
-                            </CardTitle>
+                    <Card className="gap-4 py-5 lg:col-span-2">
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-5">
+                            <CardTitle>{__('SMS account')}</CardTitle>
+                            <span className="flex size-10 items-center justify-center rounded-full bg-accent">
+                                <RadioTower className="size-4" aria-hidden />
+                            </span>
                         </CardHeader>
-                        <CardContent className="grid gap-2 px-4 text-sm">
+                        <CardContent className="grid gap-3 px-5 text-sm">
                             {provider ? (
                                 <>
-                                    <div className="flex justify-between">
+                                    <div>
+                                        <p className="text-xs text-muted-foreground">
+                                            {__('Balance')}
+                                        </p>
+                                        <p className="font-display text-4xl leading-tight tabular-nums">
+                                            {provider.balance ?? '—'}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center justify-between rounded-full bg-accent px-4 py-2">
                                         <span className="text-muted-foreground">
                                             {provider.name}
                                         </span>
@@ -208,23 +327,15 @@ export default function Dashboard({
                                             {__(`health.${provider.health}`)}
                                         </Badge>
                                     </div>
-                                    <div className="flex justify-between">
-                                        <span className="text-muted-foreground">
-                                            {__('Balance')}
-                                        </span>
-                                        <span className="font-medium">
-                                            {provider.balance ?? '—'}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between">
+                                    <div className="flex items-center justify-between rounded-full bg-accent px-4 py-2">
                                         <span className="text-muted-foreground">
                                             {__('Failed (7 days)')}
                                         </span>
                                         <span
                                             className={
                                                 stats.failed_7d > 0
-                                                    ? 'font-medium text-destructive'
-                                                    : ''
+                                                    ? 'font-semibold text-destructive-foreground'
+                                                    : 'font-semibold'
                                             }
                                         >
                                             {stats.failed_7d}
