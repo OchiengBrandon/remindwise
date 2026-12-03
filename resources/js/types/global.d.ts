@@ -17,6 +17,7 @@ declare module '@inertiajs/core' {
             brand: { logo: string | null; support_email: string | null };
             auth: Auth;
             sidebarOpen: boolean;
+            pwa: { enabled: boolean; update_minutes: number };
             runtime: RuntimeInfo;
             locale: string;
             translations: Translations;

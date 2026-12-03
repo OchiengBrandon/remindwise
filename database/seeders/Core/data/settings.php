@@ -141,6 +141,12 @@ return [
         'email.dns.dmarc_record' => ['string', 'v=DMARC1; p=none;', 'PT', 'Suggested DMARC record', 'Rekodi ya DMARC inayopendekezwa', ['options' => ['max_length' => 255]]],
         'email.dns.recheck_hours' => ['int', 6, 'P', 'Re-check sending domains every (hours)', 'Kagua vikoa vya kutuma kila (saa)', ['options' => ['min' => 1, 'max' => 168]]],
     ],
+    'pwa' => [
+        'pwa.enabled' => ['bool', true, 'P', 'Installable app and offline page', 'Programu inayosakinishwa na ukurasa wa nje ya mtandao', []],
+        'pwa.short_name' => ['string', null, 'PT', 'App name on the home screen', 'Jina la programu kwenye skrini ya mwanzo', ['options' => ['nullable' => true, 'max_length' => 30]]],
+        'pwa.background_color' => ['color', '#F3F3F0', 'PT', 'Splash screen background', 'Rangi ya skrini ya kufungua', []],
+        'pwa.update_check_minutes' => ['int', 30, 'P', 'Look for a new version every (minutes)', 'Tafuta toleo jipya kila (dakika)', ['options' => ['min' => 5, 'max' => 1440]]],
+    ],
     'workflows' => [
         'workflows.max_steps_per_run' => ['int', 200, 'PT', 'Maximum steps per run', 'Hatua za juu kwa kila mzunguko', ['options' => ['min' => 10, 'max' => 2000], 'requires_feature' => 'workflows']],
         'workflows.date_scan_interval' => ['int', 5, 'P', 'Date trigger scan interval (minutes)', 'Muda wa kukagua tarehe (dakika)', ['options' => ['min' => 1, 'max' => 60]]],

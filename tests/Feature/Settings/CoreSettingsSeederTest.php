@@ -14,7 +14,7 @@ it('seeds every spec 02 group with valid defaults', function (): void {
 
     expect($definitions->pluck('group')->unique()->sort()->values()->all())->toEqual(collect([
         'api', 'billing', 'branding', 'email', 'features', 'general', 'integrations', 'lists', 'localisation', 'messaging', 'notifications', 'ops',
-        'platform', 'privacy', 'records', 'recurring', 'scheduling', 'security', 'sms', 'terminology', 'workflows',
+        'platform', 'privacy', 'pwa', 'records', 'recurring', 'scheduling', 'security', 'sms', 'terminology', 'workflows',
     ])->sort()->values()->all());
 
     $validator = resolve(SettingValidator::class);

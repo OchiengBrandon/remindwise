@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Moon, Sparkles, Sun } from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { InstallAppItem } from '@/components/system/install-app';
 import { TenantSwitcher } from '@/components/tenant-switcher';
 import {
     Sidebar,
@@ -43,6 +44,7 @@ export function AppSidebar() {
 
             <SidebarFooter className="gap-2 p-3">
                 <SidebarMenu className="gap-1">
+                    <InstallAppItem className="h-10 rounded-xl px-3 group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!p-3" />
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             asChild

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Ops\Support\PwaPresenter;
 use App\Support\Theme\ThemeTokens;
 use Closure;
 use Illuminate\Http\Request;
@@ -32,6 +33,8 @@ class HandleAppearance
                 'appearance' => in_array($cookie, ['light', 'dark', 'system'], true) ? $cookie : $this->theme->appearanceDefault(),
                 'themeCss' => $this->theme->stylesheet(),
                 'density' => $this->theme->density(),
+                'themeColor' => $this->theme->themeColor(),
+                'pwaEnabled' => resolve(PwaPresenter::class)->enabled(),
             ]);
         });
 

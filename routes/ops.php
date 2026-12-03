@@ -6,6 +6,7 @@ use App\Domain\Integrations\Http\Controllers\IntegrationWebhookController;
 use App\Domain\Messaging\Http\Controllers\DeliveryReportController;
 use App\Domain\Messaging\Http\Controllers\InboundController;
 use App\Domain\Ops\Http\Controllers\OpsHookController;
+use App\Domain\Ops\Http\Controllers\PwaController;
 use App\Domain\Ops\Http\Middleware\VerifyDeployToken;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,10 @@ Route::prefix('_ops')->middleware([VerifyDeployToken::class, 'throttle:10,1'])->
     Route::post('rollback', [OpsHookController::class, 'rollback'])->name('ops.rollback');
     Route::post('opcache-reset', [OpsHookController::class, 'opcacheReset'])->name('ops.opcache-reset');
 });
+
+// Installable app: web manifest and service worker (served at the root so it controls every page).
+Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->middleware('throttle:120,1')->name('pwa.manifest');
+Route::get('sw.js', [PwaController::class, 'serviceWorker'])->middleware('throttle:120,1')->name('pwa.worker');
 
 // Only reached when the web server finds no real file under public/storage.
 Route::get('storage/{path}', [OpsHookController::class, 'storage'])->where('path', '.*')->name('storage.fallback');

@@ -170,3 +170,12 @@ staff (plain language, no product name; the UI shows the name from settings).
 
 ## Sidebar instead of the icon rail
 - The owner found the icon rail + section pills hard to use, so the shell is back to the shadcn sidebar on every screen size: labelled groups, soft-tinted active item, collapsible to icons (`collapsible="icon"`, state kept in the `sidebar_state` cookie). The top bar shows the menu toggle and "Section / Page" instead of pills. Pinned favourites stay as a group at the top of the menu.
+
+## Installable app (PWA)
+- `/manifest.webmanifest` and `/sw.js` are stateless routes (routes/ops.php, no session cookie) and in the host passthrough list, so they work on workspace domains too; there the workspace name and colours are used. `pwa.*` settings: on/off, short name, splash colour, update check interval.
+- The worker script is a template (`resources/pwa/sw.js`) stamped with a hash of the Vite manifest, so every deploy is a new worker. It is registered only in production builds.
+- Privacy: only the offline page, icons and hashed build files are cached. HTML pages and Inertia/API responses are never stored on the device (they can contain patient data); a failed page load falls back to the offline page.
+- Updates never take over on their own: a toast offers "Reload", which tells the waiting worker to skip waiting and reloads once it controls the page.
+- The offline page is kept in the user's language: the worker is registered as `/sw.js?lang=xx` and re-registered quietly (no update prompt) when the language changes after sign-in.
+- Inertia `networkError` is handled globally with a toast so a dropped connection never shows an error screen.
+- No PWA package was added: the worker is ~100 lines and plain JS, so nothing extra to keep compatible.

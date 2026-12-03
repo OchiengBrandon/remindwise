@@ -139,6 +139,14 @@ final readonly class ThemeTokens
             .'.dark{'.$block($vars['dark']).'}';
     }
 
+    /** Browser/OS chrome colour (address bar, installed app title bar): the brand colour as given. */
+    public function themeColor(): string
+    {
+        $hex = $this->settings->primaryColor();
+
+        return preg_match('/^#[0-9a-f]{6}$/i', $hex) === 1 ? $hex : config()->string('remindwise.branding.primary_color');
+    }
+
     public function density(): string
     {
         return $this->settings->density() === 'compact' ? 'compact' : 'comfortable';

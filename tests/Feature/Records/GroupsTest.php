@@ -21,8 +21,8 @@ beforeEach(function (): void {
     $this->tenant = Tenant::factory()->create(['slug' => 'eye']);
     $this->owner = User::factory()->memberOf($this->tenant, owner: true)->create();
     [$this->a, $this->b] = resolve(CurrentTenant::class)->runAs($this->tenant, fn (): array => [
-        Person::factory()->create(['first_name' => 'Ann', 'phone_primary' => '+254711000001']),
-        Person::factory()->create(['first_name' => 'Ben', 'phone_primary' => '+254711000002']),
+        Person::factory()->create(['first_name' => 'Ann', 'last_name' => 'Otieno', 'email' => 'ann@example.net', 'phone_primary' => '+254711000001']),
+        Person::factory()->create(['first_name' => 'Ben', 'last_name' => 'Kamau', 'email' => 'ben@example.net', 'phone_primary' => '+254711000002']),
     ]);
 });
 

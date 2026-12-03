@@ -22,6 +22,14 @@ export default tseslint.config(
     js.configs.recommended,
     ...tseslint.configs.recommended,
     {
+        // Service worker template: placeholders are filled in by PwaController when it is served.
+        files: ['resources/pwa/**/*.js'],
+        languageOptions: {
+            sourceType: 'script',
+            globals: { ...globals.serviceworker, __PRECACHE__: 'readonly' },
+        },
+    },
+    {
         files: ['**/*.{ts,tsx}'],
         plugins: { react, 'react-hooks': reactHooks },
         languageOptions: {

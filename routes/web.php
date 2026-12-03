@@ -10,9 +10,13 @@ use App\Domain\Identity\Http\Controllers\WorkspaceController;
 use App\Domain\Integrations\Http\Controllers\OAuthCallbackController;
 use App\Domain\Ops\Http\Controllers\ChangelogController;
 use App\Domain\Ops\Http\Controllers\HealthController;
+use App\Domain\Ops\Http\Controllers\PwaController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/workspaces')->name('home');
+
+// Offline fallback for the installable app, in the visitor's language (the worker keeps a copy).
+Route::get('offline', [PwaController::class, 'offline'])->name('pwa.offline');
 
 Route::middleware(['auth:web'])->group(function (): void {
     Route::get('workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');

@@ -1347,5 +1347,20 @@
     "dns.status.not_needed": "Haihitajiki",
     "health.unknown": "Haijajaribiwa",
     "skip.no_sender": ":count bila mtumaji",
-    "Show or hide the menu": "Onyesha au ficha menyu"
+    "Show or hide the menu": "Onyesha au ficha menyu",
+    "A new version is ready": "Toleo jipya liko tayari",
+    "Reload to get the latest changes. Save anything you are typing first.": "Pakia upya kupata mabadiliko mapya. Hifadhi unachoandika kwanza.",
+    "Reload": "Pakia upya",
+    "Install app": "Sakinisha programu",
+    "Installed. Open it from your home screen or desktop.": "Imesakinishwa. Ifungue kutoka skrini ya mwanzo au eneo-kazi.",
+    "Add to your home screen": "Ongeza kwenye skrini ya mwanzo",
+    "It opens full screen like any other app.": "Inafunguka skrini nzima kama programu nyingine yoyote.",
+    "Tap the Share button in Safari.": "Gusa kitufe cha Shiriki kwenye Safari.",
+    "Choose \"Add to Home Screen\", then \"Add\".": "Chagua \"Ongeza kwenye Skrini ya Mwanzo\", kisha \"Ongeza\".",
+    "Could not reach the server. Please try again.": "Imeshindwa kufikia seva. Tafadhali jaribu tena.",
+    "You are offline. Check your connection and try again.": "Uko nje ya mtandao. Kagua muunganisho wako na ujaribu tena.",
+    "You are offline": "Uko nje ya mtandao",
+    "This page needs an internet connection. Check your Wi-Fi or mobile data; the page opens again by itself when you are back online.": "Ukurasa huu unahitaji mtandao. Kagua Wi-Fi au data ya simu; ukurasa utafunguka wenyewe ukirudi mtandaoni.",
+    "Try again": "Jaribu tena",
+    "Reminders and messages for your customers, by SMS and email.": "Vikumbusho na ujumbe kwa wateja wako, kwa SMS na barua pepe."
 }

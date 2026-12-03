@@ -1347,5 +1347,20 @@
     "dns.status.not_needed": "Not needed",
     "health.unknown": "Not tested",
     "skip.no_sender": ":count without a sender",
-    "Show or hide the menu": "Show or hide the menu"
+    "Show or hide the menu": "Show or hide the menu",
+    "A new version is ready": "A new version is ready",
+    "Reload to get the latest changes. Save anything you are typing first.": "Reload to get the latest changes. Save anything you are typing first.",
+    "Reload": "Reload",
+    "Install app": "Install app",
+    "Installed. Open it from your home screen or desktop.": "Installed. Open it from your home screen or desktop.",
+    "Add to your home screen": "Add to your home screen",
+    "It opens full screen like any other app.": "It opens full screen like any other app.",
+    "Tap the Share button in Safari.": "Tap the Share button in Safari.",
+    "Choose \"Add to Home Screen\", then \"Add\".": "Choose \"Add to Home Screen\", then \"Add\".",
+    "Could not reach the server. Please try again.": "Could not reach the server. Please try again.",
+    "You are offline. Check your connection and try again.": "You are offline. Check your connection and try again.",
+    "You are offline": "You are offline",
+    "This page needs an internet connection. Check your Wi-Fi or mobile data; the page opens again by itself when you are back online.": "This page needs an internet connection. Check your Wi-Fi or mobile data; the page opens again by itself when you are back online.",
+    "Try again": "Try again",
+    "Reminders and messages for your customers, by SMS and email.": "Reminders and messages for your customers, by SMS and email."
 }

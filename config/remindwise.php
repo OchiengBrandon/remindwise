@@ -43,6 +43,7 @@ return [
             'up', 'health', 'build', 'storage', 'login', 'logout', 'two-factor-challenge', 'forgot-password',
             'reset-password', 'user', 'settings', 'platform', 'webhooks', 'hooks', 'api', 'l', 'u', 'e', 'book',
             'f', 'files', '_ops', '.well-known', 'passkeys', 'invitations', 'workspaces', 'dev',
+            'manifest.webmanifest', 'sw.js', 'offline',
         ],
     ],
 

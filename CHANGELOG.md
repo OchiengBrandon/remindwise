@@ -2,6 +2,13 @@
 
 ## 3 December 2026
 
+Install it like an app
+- You can now install the system on a phone, tablet or computer. It opens full screen with its own icon, like any other app. Use "Install app" at the bottom of the menu (on iPhone and iPad it shows how to add it from the Share button).
+- When the internet drops, you see a clear "You are offline" page instead of a browser error, and the page opens again by itself when the connection is back. Clicking around while offline shows a short message and keeps you where you were.
+- Pages open faster after the first visit because the app keeps its own files on the device. Patient details are never stored on the device.
+- After an update you see "A new version is ready" with a Reload button, so nothing you are typing is lost.
+- New app icon (a teal message bubble with a clock) in the browser tab and on the home screen.
+
 Menu
 - The full menu is back on the left, with every page listed by name under Workspace, Messaging and Administration. The page you are on is highlighted.
 - The button at the top left (or Ctrl+B) folds the menu down to icons to give pages more room; it stays that way next time.

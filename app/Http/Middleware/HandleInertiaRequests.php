@@ -8,6 +8,7 @@ use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Permissions\PermissionRegistry;
 use App\Domain\Identity\Support\CurrentMembership;
 use App\Domain\Messaging\Models\Conversation;
+use App\Domain\Ops\Support\PwaPresenter;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ImpersonationSession;
@@ -65,6 +66,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'pwa' => fn (): array => resolve(PwaPresenter::class)->clientConfig(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => app()->getLocale(),
             'translations' => fn (): array => $this->translations(app()->getLocale()),
