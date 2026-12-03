@@ -9,6 +9,7 @@ use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
+use App\Domain\Integrations\Http\Controllers\IntegrationController;
 use App\Domain\Messaging\Http\Controllers\InboxController;
 use App\Domain\Messaging\Http\Controllers\OutboxController;
 use App\Domain\Messaging\Http\Controllers\ProviderController;
@@ -82,6 +83,16 @@ Route::post('sms/providers', [ProviderController::class, 'store'])->name('provid
 Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->name('providers.update');
 Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
 Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
+
+Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+Route::post('integrations', [IntegrationController::class, 'store'])->name('integrations.store');
+Route::get('integrations/{connection}', [IntegrationController::class, 'show'])->name('integrations.show');
+Route::put('integrations/{connection}', [IntegrationController::class, 'update'])->name('integrations.update');
+Route::delete('integrations/{connection}', [IntegrationController::class, 'destroy'])->name('integrations.destroy');
+Route::post('integrations/{connection}/sign-in', [IntegrationController::class, 'signIn'])->name('integrations.sign-in');
+Route::post('integrations/{connection}/test', [IntegrationController::class, 'test'])->middleware('throttle:20,1')->name('integrations.test');
+Route::post('integrations/{connection}/actions/{action}', [IntegrationController::class, 'execute'])->middleware('throttle:30,1')->name('integrations.execute');
+Route::post('integrations/{connection}/sync/{job}', [IntegrationController::class, 'sync'])->middleware('throttle:10,1')->name('integrations.sync');
 
 Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
 Route::post('inbox/{conversation}/reply', [InboxController::class, 'reply'])->name('inbox.reply');

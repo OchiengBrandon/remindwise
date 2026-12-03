@@ -13,7 +13,7 @@ it('seeds every spec 02 group with valid defaults', function (): void {
     $definitions = SettingDefinition::query()->get();
 
     expect($definitions->pluck('group')->unique()->sort()->values()->all())->toEqual(collect([
-        'api', 'billing', 'branding', 'features', 'general', 'lists', 'localisation', 'messaging', 'notifications', 'ops',
+        'api', 'billing', 'branding', 'features', 'general', 'integrations', 'lists', 'localisation', 'messaging', 'notifications', 'ops',
         'platform', 'privacy', 'records', 'recurring', 'scheduling', 'security', 'sms', 'terminology', 'workflows',
     ])->sort()->values()->all());
 

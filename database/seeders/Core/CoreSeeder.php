@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Core;
 
 use App\Domain\Identity\Permissions\SyncPermissions;
+use App\Domain\Integrations\Support\ConnectorRegistry;
 use Illuminate\Database\Seeder;
 
 /**
@@ -24,9 +25,11 @@ final class CoreSeeder extends Seeder
         return $this;
     }
 
-    public function run(SyncPermissions $permissions): void
+    public function run(SyncPermissions $permissions, ConnectorRegistry $integrations): void
     {
         $permissions->handle(prune: ! $this->onlyMissing);
         $this->call(CoreSettingsSeeder::class);
+        // Integration catalogue rows mirror the connector code; always refreshed.
+        $integrations->sync();
     }
 }

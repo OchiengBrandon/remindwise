@@ -144,3 +144,9 @@ audience value `group:<id>`, so schedules keep working when members change.
 `docs/` is not shipped in releases, but the in-app *What's new* page reads the changelog on the
 server, so it moved from `docs/CHANGELOG.md` to `CHANGELOG.md`. Entries are written for clinic
 staff (plain language, no product name; the UI shows the name from settings).
+
+## Integrations runtime (spec 13)
+- Connector types are PHP classes tagged `remindwise.integration_connectors`; `remindwise:seed --mode=core` mirrors them into `integration_definitions` on every deploy.
+- All outbound calls go through `IntegrationHttp`: settings-driven timeout/retries/backoff, a circuit breaker (`integrations.circuit.*`), SSRF guard (private/reserved IPs refused unless `integrations.http.allow_private_hosts`), and a masked log (`integrations.logs.mask_keys` + every stored credential value is replaced in URLs and errors).
+- OAuth2 uses authorisation code + PKCE with a fixed redirect `/integrations/oauth/{definition}/callback`; client id/secret are platform settings (`integrations.google.*`, `integrations.microsoft.*`) so one registered app serves every workspace.
+- Staff alerts (Slack, Teams, Telegram) receive every in-app staff notification once (deduplicated by notification id) when "Send staff notifications here" is on.

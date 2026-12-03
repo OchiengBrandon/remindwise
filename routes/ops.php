@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Integrations\Http\Controllers\IntegrationWebhookController;
 use App\Domain\Messaging\Http\Controllers\DeliveryReportController;
 use App\Domain\Messaging\Http\Controllers\InboundController;
 use App\Domain\Ops\Http\Controllers\OpsHookController;
@@ -29,3 +30,7 @@ Route::match(['get', 'post'], 'webhooks/sms/dlr/{provider}/{secret}', DeliveryRe
 // Inbound SMS (opt-out / opt-in keywords), same per-provider secret.
 Route::match(['get', 'post'], 'webhooks/sms/inbound/{provider}/{secret}', InboundController::class)
     ->middleware('throttle:600,1')->name('webhooks.sms.inbound');
+
+// Callbacks from external systems to an integration connection (spec 13 §3), per-connection secret.
+Route::match(['get', 'post'], 'webhooks/integrations/{connection}/{secret}', IntegrationWebhookController::class)
+    ->middleware('throttle:600,1')->name('webhooks.integrations');

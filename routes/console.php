@@ -25,6 +25,7 @@ $guard(Schedule::command('remindwise:outbox-dispatch')->everyMinute());
 $guard(Schedule::command('remindwise:no-show-sweep')->everyFiveMinutes());
 $guard(Schedule::command('remindwise:date-triggers')->hourly());
 $guard(Schedule::command('remindwise:schedule-triggers')->everyMinute());
+$guard(Schedule::command('remindwise:integrations-run')->everyMinute());
 
 // Custom domains awaiting their DNS TXT record verify on their own.
 $guard(Schedule::command('remindwise:domains-verify')->hourly());

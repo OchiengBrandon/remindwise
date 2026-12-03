@@ -7,6 +7,7 @@ import {
     Inbox,
     Send,
     FileText,
+    Plug,
     RadioTower,
     Glasses,
     CalendarDays,
@@ -41,6 +42,7 @@ import { index as ordersIndex } from '@/routes/orders';
 import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
+import { index as integrationsIndex } from '@/routes/integrations';
 import { index as providersIndex } from '@/routes/providers';
 import { index as recurringIndex } from '@/routes/recurring';
 import { index as remindersIndex } from '@/routes/reminders';
@@ -200,6 +202,13 @@ export function useNavigation(): NavEntry[] {
             title: __('SMS providers'),
             href: providersIndex(),
             icon: RadioTower,
+        },
+        can('integrations.manage') && {
+            key: 'integrations',
+            group: 'admin',
+            title: __('Integrations'),
+            href: integrationsIndex(),
+            icon: Plug,
         },
         can('settings.manage') && {
             key: 'appointment-types',

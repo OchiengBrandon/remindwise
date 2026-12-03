@@ -7,6 +7,7 @@ use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\SessionKeepaliveController;
 use App\Domain\Identity\Http\Controllers\SmsCodeController;
 use App\Domain\Identity\Http\Controllers\WorkspaceController;
+use App\Domain\Integrations\Http\Controllers\OAuthCallbackController;
 use App\Domain\Ops\Http\Controllers\ChangelogController;
 use App\Domain\Ops\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,7 @@ Route::middleware(['auth:web'])->group(function (): void {
     Route::post('workspaces/{slug}/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
     Route::put('preferences/locale', [PreferenceController::class, 'locale'])->name('preferences.locale');
     Route::get('whats-new', ChangelogController::class)->name('changelog');
+    Route::get('integrations/oauth/{definition}/callback', OAuthCallbackController::class)->name('integrations.oauth.callback');
 });
 
 // Session keep-alive for the expiry warning: touching the session extends it for whichever guard is signed in.
