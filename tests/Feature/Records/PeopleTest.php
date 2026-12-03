@@ -49,7 +49,6 @@ it('imports an Excel sheet where dates are real date cells and numbers are numbe
         ->and($person->gender)->toBe('male');
 });
 
-
 it('imports the patient template filled in Excel, with typed and real date cells', function (): void {
     $path = sys_get_temp_dir().'/people-'.uniqid().'.xlsx';
     copy(base_path('tests/fixtures/people-import.xlsx'), $path);
