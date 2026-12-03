@@ -9,4 +9,10 @@ interface DnsResolver
 {
     /** @return list<string> TXT record strings published at $host (empty when none or on failure). */
     public function txt(string $host): array;
+
+    /** @return list<string> mail exchanger hosts for $host, lower-case without the trailing dot. */
+    public function mx(string $host): array;
+
+    /** @return list<string> CNAME targets for $host, lower-case without the trailing dot. */
+    public function cname(string $host): array;
 }

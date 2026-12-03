@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Bell,
+    Mail,
     Building2,
     Repeat,
     Inbox,
@@ -38,6 +39,7 @@ import {
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { index as domainsIndex } from '@/routes/domains';
+import { index as emailIndex } from '@/routes/email';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as inboxIndex } from '@/routes/inbox';
 import { index as ordersIndex } from '@/routes/orders';
@@ -229,6 +231,13 @@ export function useNavigation(): NavEntry[] {
             title: __('SMS providers'),
             href: providersIndex(),
             icon: RadioTower,
+        },
+        can('providers.manage') && {
+            key: 'email',
+            group: 'messaging',
+            title: __('Email'),
+            href: emailIndex(),
+            icon: Mail,
         },
         can('integrations.manage') && {
             key: 'integrations',

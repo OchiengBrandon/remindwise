@@ -26,4 +26,32 @@ final class NativeDnsResolver implements DnsResolver
 
         return $values;
     }
+
+    public function mx(string $host): array
+    {
+        return $this->targets($host, DNS_MX);
+    }
+
+    public function cname(string $host): array
+    {
+        return $this->targets($host, DNS_CNAME);
+    }
+
+    /** @return list<string> */
+    private function targets(string $host, int $type): array
+    {
+        $records = @dns_get_record($host, $type);
+        if (! is_array($records)) {
+            return [];
+        }
+
+        $values = [];
+        foreach ($records as $record) {
+            if (isset($record['target']) && is_string($record['target'])) {
+                $values[] = rtrim(mb_strtolower($record['target']), '.');
+            }
+        }
+
+        return $values;
+    }
 }

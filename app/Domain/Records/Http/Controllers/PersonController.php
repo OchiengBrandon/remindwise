@@ -109,8 +109,9 @@ final class PersonController extends Controller
         $data = $request->validate([
             'category' => ['required', 'string', 'in:'.implode(',', array_keys(Settings::get('privacy.consent.defaults')->array()))],
             'granted' => ['required', 'boolean'],
+            'channel' => ['sometimes', 'string', 'in:sms,email'],
         ]);
-        $ledger->record($person, 'sms', $data['category'], $data['granted'], 'verbal_staff');
+        $ledger->record($person, $data['channel'] ?? 'sms', $data['category'], $data['granted'], 'verbal_staff');
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Consent updated.')]);
 
         return back();

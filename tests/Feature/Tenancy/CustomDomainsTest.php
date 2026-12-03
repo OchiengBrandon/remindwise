@@ -21,6 +21,16 @@ final class FakeDns implements DnsResolver
     {
         return $this->records[$host] ?? [];
     }
+
+    public function mx(string $host): array
+    {
+        return [];
+    }
+
+    public function cname(string $host): array
+    {
+        return [];
+    }
 }
 
 beforeEach(function (): void {

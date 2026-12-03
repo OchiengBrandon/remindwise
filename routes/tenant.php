@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Domain\Audit\Http\Controllers\AuditController;
 use App\Domain\Dashboard\Http\Controllers\DashboardController;
+use App\Domain\Email\Http\Controllers\EmailDomainController;
+use App\Domain\Email\Http\Controllers\EmailIdentityController;
+use App\Domain\Email\Http\Controllers\EmailProviderController;
 use App\Domain\Identity\Http\Controllers\InvitationController;
 use App\Domain\Identity\Http\Controllers\PreferenceController;
 use App\Domain\Identity\Http\Controllers\RoleController;
@@ -83,6 +86,19 @@ Route::post('sms/providers', [ProviderController::class, 'store'])->name('provid
 Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->name('providers.update');
 Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
 Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
+
+Route::get('email', [EmailProviderController::class, 'index'])->name('email.index');
+Route::post('email/providers', [EmailProviderController::class, 'store'])->name('email.providers.store');
+Route::put('email/providers/{provider}', [EmailProviderController::class, 'update'])->name('email.providers.update');
+Route::delete('email/providers/{provider}', [EmailProviderController::class, 'destroy'])->name('email.providers.destroy');
+Route::post('email/providers/{provider}/test', [EmailProviderController::class, 'test'])->middleware('throttle:20,1')->name('email.providers.test');
+Route::post('email/providers/{provider}/send-test', [EmailProviderController::class, 'sendTest'])->middleware('throttle:10,1')->name('email.providers.send-test');
+Route::post('email/domains', [EmailDomainController::class, 'store'])->name('email.domains.store');
+Route::post('email/domains/{domain}/check', [EmailDomainController::class, 'check'])->middleware('throttle:20,1')->name('email.domains.check');
+Route::delete('email/domains/{domain}', [EmailDomainController::class, 'destroy'])->name('email.domains.destroy');
+Route::post('email/identities', [EmailIdentityController::class, 'store'])->name('email.identities.store');
+Route::put('email/identities/{identity}', [EmailIdentityController::class, 'update'])->name('email.identities.update');
+Route::delete('email/identities/{identity}', [EmailIdentityController::class, 'destroy'])->name('email.identities.destroy');
 
 Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
 Route::post('integrations', [IntegrationController::class, 'store'])->name('integrations.store');

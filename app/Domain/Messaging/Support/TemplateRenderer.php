@@ -17,10 +17,13 @@ final class TemplateRenderer
 {
     private const string PATTERN = '/\{\{\s*([a-zA-Z0-9_.]+)((?:\s*\|\s*[a-z_]+(?::"[^"]*")?)*)\s*\}\}/';
 
-    /** @param array<string, mixed> $context */
-    public static function render(string $template, array $context): string
+    /**
+     * @param  array<string, mixed>  $context
+     * @param  bool  $escape  HTML-escape filled values (email HTML bodies)
+     */
+    public static function render(string $template, array $context, bool $escape = false): string
     {
-        return (string) preg_replace_callback(self::PATTERN, static function (array $m) use ($context): string {
+        return (string) preg_replace_callback(self::PATTERN, static function (array $m) use ($context, $escape): string {
             $value = data_get($context, $m[1]);
             preg_match_all('/\|\s*([a-z_]+)(?::"([^"]*)")?/', $m[2], $filters, PREG_SET_ORDER);
 
@@ -28,7 +31,9 @@ final class TemplateRenderer
                 $value = self::filter($f[1], $value, $f[2] ?? null, $context);
             }
 
-            return is_scalar($value) ? (string) $value : (is_array($value) ? implode(', ', array_map(strval(...), array_filter($value, is_scalar(...)))) : '');
+            $out = is_scalar($value) ? (string) $value : (is_array($value) ? implode(', ', array_map(strval(...), array_filter($value, is_scalar(...)))) : '');
+
+            return $escape ? e($out) : $out;
         }, $template);
     }
 

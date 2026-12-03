@@ -33,4 +33,22 @@ class ChannelProviderFactory extends Factory
             'is_default' => true,
         ];
     }
+
+    /**
+     * An email provider row (spec 07): no sender ID, driver-specific config.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, string>  $credentials
+     */
+    public function email(string $driver = 'log', array $config = [], array $credentials = []): static
+    {
+        return $this->state(fn (): array => [
+            'channel' => 'email',
+            'driver_key' => $driver,
+            'name' => ucfirst($driver),
+            'default_sender_id' => null,
+            'config' => $config,
+            'credentials' => $credentials,
+        ]);
+    }
 }

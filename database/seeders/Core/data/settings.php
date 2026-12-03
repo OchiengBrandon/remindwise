@@ -136,6 +136,11 @@ return [
         'sms.link_shortener.domain' => ['string', null, 'PT', 'Short link domain', 'Kikoa cha viungo vifupi', ['section' => 'links', 'options' => ['nullable' => true]]],
         'sms.marketing_footer' => ['string', 'STOP to opt out', 'PT', 'Marketing footer', 'Kijachini cha matangazo', ['options' => ['max_length' => 40]]],
     ],
+    'email' => [
+        'email.respect_quiet_hours' => ['bool', false, 'PTB', 'Hold emails during quiet hours', 'Shikilia barua pepe wakati wa utulivu', []],
+        'email.dns.dmarc_record' => ['string', 'v=DMARC1; p=none;', 'PT', 'Suggested DMARC record', 'Rekodi ya DMARC inayopendekezwa', ['options' => ['max_length' => 255]]],
+        'email.dns.recheck_hours' => ['int', 6, 'P', 'Re-check sending domains every (hours)', 'Kagua vikoa vya kutuma kila (saa)', ['options' => ['min' => 1, 'max' => 168]]],
+    ],
     'workflows' => [
         'workflows.max_steps_per_run' => ['int', 200, 'PT', 'Maximum steps per run', 'Hatua za juu kwa kila mzunguko', ['options' => ['min' => 10, 'max' => 2000], 'requires_feature' => 'workflows']],
         'workflows.date_scan_interval' => ['int', 5, 'P', 'Date trigger scan interval (minutes)', 'Muda wa kukagua tarehe (dakika)', ['options' => ['min' => 1, 'max' => 60]]],

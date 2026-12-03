@@ -29,6 +29,7 @@ $guard(Schedule::command('remindwise:integrations-run')->everyMinute());
 
 // Custom domains awaiting their DNS TXT record verify on their own.
 $guard(Schedule::command('remindwise:domains-verify')->hourly());
+$guard(Schedule::command('remindwise:email-domains-check')->hourly());
 
 // Housekeeping.
 $guard(Schedule::command('queue:prune-failed', ['--hours' => $ops->failedJobsRetentionHours()])->daily());

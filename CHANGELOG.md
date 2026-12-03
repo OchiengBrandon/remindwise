@@ -2,6 +2,12 @@
 
 ## 3 December 2026
 
+Email
+- New Email page (Messaging → Email). Connect your own mail server (SMTP) or Postmark, Mailgun, Resend, SendGrid or Amazon SES, with a "Test connection" and a "Send test email" button.
+- Add the domain you send from and the page lists the DNS records to add (SPF, DKIM, DMARC, bounce address), each with a copy button. It shows which ones are in place and checks again on its own every few hours.
+- Add sender addresses, for example "Front desk" <bookings@yourclinic.co.ke>, and choose which kind of message each one sends (reminders, promotions…) and for which branch.
+- Patients who said no to email for a kind of message are skipped, as with SMS.
+
 New look
 - Fresh design across the whole app: rounded cards, round buttons and bold headings, in teal and saffron by default.
 - The menu is now a slim bar of round icons on the left (Workspace, Messaging, Administration). The pages of each section sit as buttons along the top.

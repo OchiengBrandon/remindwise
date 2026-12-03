@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Jobs;
 
+use App\Domain\Email\Support\EmailDispatcher;
 use App\Domain\Messaging\Support\SmsDispatcher;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -20,8 +21,9 @@ final class DispatchDueMessages implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 60;
 
-    public function handle(SmsDispatcher $dispatcher): void
+    public function handle(SmsDispatcher $sms, EmailDispatcher $email): void
     {
-        $dispatcher->run();
+        $sms->run();
+        $email->run();
     }
 }

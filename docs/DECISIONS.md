@@ -157,3 +157,13 @@ staff (plain language, no product name; the UI shows the name from settings).
 - Defaults: light appearance, teal `#00897B` primary, saffron `#E0A526` accent, 16px radius, new `branding.heading_font` (Oswald). The pair passes the colour-blind separation check for charts. A data migration moves only defaults that were never changed.
 - Mid-tone brand colours get white text (deepened until 4.5:1); very light ones keep dark text.
 - Earlier builds stored "system" as everyone's appearance in the browser; that stale value is cleared once so the workspace default applies. A choice the user makes is kept.
+
+## Email channel, step 1 (spec 07)
+- Email providers share `channel_providers` with SMS (`channel = 'email'`); drivers are classes tagged `remindwise.email_drivers` (SMTP, Postmark, Mailgun, Resend, SendGrid, SES, log). API drivers use the HTTP client directly instead of extra SDK packages, so nothing new had to be installed.
+- SMTP transports are built per send from the workspace's own row through `EmailTransportFactory` (never a shared mailer), so one workspace's credentials can never send another's mail. A test proves it.
+- `QueueMessage` stays the single producer for both channels. Email HTML is stored on the local disk (`email/{tenant}/{Ym}/{message}.html`), not in the database; `email_message_details` keeps the envelope (recipient encrypted).
+- Template variables inside email HTML are HTML-escaped; the template's own markup is not.
+- Quiet hours apply to email only when `email.respect_quiet_hours` is on (default off).
+- DKIM values differ per provider and can't be derived, so the page shows the DKIM host and asks the user to copy the key from their provider; the status still checks the record exists.
+- Sending domains are re-checked by `remindwise:email-domains-check` (hourly schedule, acts on domains older than `email.dns.recheck_hours`).
+- The consent endpoint takes an optional `channel` (sms|email), default sms.
