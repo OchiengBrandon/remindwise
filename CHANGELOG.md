@@ -2,6 +2,9 @@
 
 ## 3 December 2026
 
+Patient import
+- Importing an Excel file no longer fails when dates of birth are real Excel dates; they are read correctly whether typed as text or picked as a date.
+
 Faster SMS, live screens
 - Messages now go out the moment you press Send. Before, they could wait up to a minute for the next background run.
 - The message log, Inbox, dashboard, patient message history and the unread count in the menu now update by themselves within a few seconds: you see a message go from waiting to sent to delivered, and new replies appear, without refreshing.

@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\Core\CoreSeeder;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\SimpleExcel\SimpleExcelWriter;
 
 beforeEach(function (): void {
     $this->seed(CoreSeeder::class);
@@ -32,4 +33,34 @@ it('imports a CSV, skipping duplicates and invalid rows', function (): void {
 
     expect(Person::acrossTenants()->count())->toBe(1);
     $this->get('/t/eye/people/export')->assertOk();
+});
+
+it('imports an Excel sheet where dates are real date cells and numbers are numbers', function (): void {
+    $path = sys_get_temp_dir().'/people-'.uniqid().'.xlsx';
+    SimpleExcelWriter::create($path)
+        ->addRow(['first_name' => 'Peter Otieno', 'phone' => '0722000222', 'gender' => 'Male', 'date_of_birth' => new DateTimeImmutable('1990-01-02'), 'national_id' => 12345678])
+        ->close();
+
+    $this->actingAs($this->owner)->post('/t/eye/people/import', ['file' => new UploadedFile($path, 'patients.xlsx', null, null, true)])->assertRedirect();
+
+    $person = Person::acrossTenants()->sole();
+    expect($person->first_name)->toBe('Peter')->and($person->last_name)->toBe('Otieno')
+        ->and($person->date_of_birth?->toDateString())->toBe('1990-01-02')
+        ->and($person->gender)->toBe('male');
+});
+
+
+it('imports the patient template filled in Excel, with typed and real date cells', function (): void {
+    $path = sys_get_temp_dir().'/people-'.uniqid().'.xlsx';
+    copy(base_path('tests/fixtures/people-import.xlsx'), $path);
+
+    $this->actingAs($this->owner)->post('/t/eye/people/import', ['file' => new UploadedFile($path, 'patients.xlsx', null, null, true)])->assertRedirect();
+
+    $people = Person::acrossTenants()->orderBy('first_name')->get();
+    expect($people)->toHaveCount(2)
+        ->and($people[0]->first_name)->toBe('Jane')
+        ->and($people[0]->phone_primary)->toBe('+254712345678')
+        ->and($people[0]->date_of_birth?->toDateString())->toBe('1985-03-15')
+        ->and($people[1]->last_name)->toBe('Otieno')
+        ->and($people[1]->date_of_birth?->toDateString())->toBe('1990-01-02');
 });

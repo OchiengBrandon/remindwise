@@ -8,6 +8,7 @@ use App\Domain\Records\Models\Person;
 use App\Support\Crypto\BlindIndex;
 use App\Support\Phone\PhoneNormalizer;
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Support\Str;
 use Spatie\SimpleExcel\SimpleExcelReader;
 use Throwable;
@@ -66,7 +67,7 @@ final readonly class ImportPeople
 
             if (isset($data['date_of_birth'])) {
                 try {
-                    $data['date_of_birth'] = CarbonImmutable::parse($data['date_of_birth'])->toDateString();
+                    $data['date_of_birth'] = $this->date($data['date_of_birth']);
                 } catch (Throwable) {
                     unset($data['date_of_birth']);
                 }
@@ -89,7 +90,7 @@ final readonly class ImportPeople
     {
         $normalised = [];
         foreach ($row as $header => $value) {
-            $normalised[Str::of((string) $header)->lower()->trim()->replace('-', '_')->toString()] = trim((string) $value);
+            $normalised[Str::of((string) $header)->lower()->trim()->replace('-', '_')->toString()] = $this->cell($value);
         }
 
         $data = [];
@@ -111,5 +112,26 @@ final readonly class ImportPeople
         }
 
         return $data;
+    }
+
+    /** Cell value as text: spreadsheet date cells arrive as dates, numbers as numbers. */
+    private function cell(mixed $value): string
+    {
+        return match (true) {
+            $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+            is_scalar($value) => trim((string) $value),
+            default => '',
+        };
+    }
+
+    /** A typed date, or the day number Excel stores for a date cell without a date format. */
+    private function date(string $value): string
+    {
+        if (ctype_digit($value) && strlen($value) <= 5) {
+            // Excel day 1 is 1900-01-01; counting from 1899-12-30 absorbs its 1900 leap-year bug.
+            return CarbonImmutable::create(1899, 12, 30)->addDays((int) $value)->toDateString();
+        }
+
+        return CarbonImmutable::parse($value)->toDateString();
     }
 }
