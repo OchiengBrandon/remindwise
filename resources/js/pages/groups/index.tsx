@@ -86,7 +86,7 @@ export default function GroupsIndex({
                             <Link
                                 key={g.id}
                                 href={show.url({ group: g.id })}
-                                className="group flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border-transparent"
+                                className="group flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border-transparent"
                             >
                                 <div className="flex items-start gap-3">
                                     <span

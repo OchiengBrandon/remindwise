@@ -46,7 +46,7 @@ export function TenantSwitcher() {
                             className="data-[state=open]:bg-sidebar-accent"
                             aria-label={__('Switch workspace')}
                         >
-                            <span className="flex aspect-square size-8 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+                            <span className="flex aspect-square size-8 items-center justify-center rounded-xl bg-primary text-xs font-semibold text-primary-foreground">
                                 {tenant.name.slice(0, 2).toUpperCase()}
                             </span>
                             <span className="grid min-w-0 flex-1 text-start text-sm leading-tight">

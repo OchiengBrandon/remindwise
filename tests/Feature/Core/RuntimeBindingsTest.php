@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\User;
-use App\Support\Pdf\PdfRenderer;
 use App\Support\Facades\Settings;
+use App\Support\Pdf\PdfRenderer;
 use App\Support\Runtime\RuntimeMode;
 use Inertia\Testing\AssertableInertia as Assert;
 

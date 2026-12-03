@@ -227,7 +227,7 @@ export default function GroupShow({
                         }
                     />
                 ) : (
-                    <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
+                    <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card dark:border-transparent">
                         <table className="w-full text-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>

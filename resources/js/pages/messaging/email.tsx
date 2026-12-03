@@ -168,7 +168,7 @@ export default function EmailSetup(props: Props) {
                             <li
                                 key={label}
                                 className={cn(
-                                    'flex items-center gap-3 rounded-3xl p-4 text-sm',
+                                    'flex items-center gap-3 rounded-2xl p-4 text-sm',
                                     steps[i]
                                         ? 'bg-primary text-primary-foreground'
                                         : 'border border-border/70 bg-card dark:border-transparent',
@@ -251,7 +251,7 @@ function ProvidersTab({ providers, drivers }: { providers: Provider[]; drivers: 
                     {providers.map((p) => (
                         <li
                             key={p.id}
-                            className="flex flex-wrap items-center gap-2 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
+                            className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-card p-4 dark:border-transparent"
                         >
                             <span className="flex size-10 items-center justify-center rounded-full bg-accent">
                                 <Server className="size-4" />
@@ -602,7 +602,7 @@ function DomainsTab({ domains, providers }: { domains: Domain[]; providers: Prov
     return (
         <div className="grid gap-3">
             <form
-                className="flex flex-wrap items-end gap-2 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
+                className="flex flex-wrap items-end gap-2 rounded-2xl border border-border/70 bg-card p-4 dark:border-transparent"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.transform((d) => ({ ...d, provider_id: d.provider_id || null }));
@@ -660,7 +660,7 @@ function DomainsTab({ domains, providers }: { domains: Domain[]; providers: Prov
                 domains.map((d) => (
                     <section
                         key={d.id}
-                        className="grid gap-3 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
+                        className="grid gap-3 rounded-2xl border border-border/70 bg-card p-4 dark:border-transparent"
                     >
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="font-display text-xl">{d.domain}</span>
@@ -825,7 +825,7 @@ function IdentitiesTab({
                     {identities.map((i) => (
                         <li
                             key={i.id}
-                            className="flex flex-col gap-2 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
+                            className="flex flex-col gap-2 rounded-2xl border border-border/70 bg-card p-4 dark:border-transparent"
                         >
                             <div className="flex items-start gap-2">
                                 <div className="min-w-0 flex-1">

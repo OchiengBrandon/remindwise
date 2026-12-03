@@ -95,7 +95,8 @@ it('renders the stylesheet from branding settings', function (): void {
         ->toContain('--accent-950:oklch(')
         ->toContain('--radius:0.5rem;')
         ->toContain("--app-font:'Geist Variable'")
-        ->toContain("--app-heading-font:'Oswald Variable'")
+        ->toContain("--app-heading-font:'Inter Variable'")
+        ->toContain('--app-heading-transform:none')
         ->toContain('.dark{--primary:oklch(')
         ->and($tokens->density())->toBe('compact')
         ->and($tokens->appearanceDefault())->toBe('dark');

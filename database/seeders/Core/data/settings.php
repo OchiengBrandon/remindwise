@@ -58,7 +58,7 @@ return [
         'branding.accent_color' => ['color', '#E0A526', 'PT', 'Accent colour', 'Rangi ya pili', $public],
         'branding.radius' => ['int', 16, 'PT', 'Corner radius', 'Mviringo wa pembe', ['options' => ['min' => 0, 'max' => 24], 'ui_hint' => ['unit' => 'px'], ...$public]],
         'branding.font_family' => ['enum', 'Inter', 'PT', 'Font', 'Fonti', ['options' => $fonts, ...$public]],
-        'branding.heading_font' => ['enum', 'Oswald', 'PT', 'Heading font', 'Fonti ya vichwa', ['options' => $headingFonts, ...$public]],
+        'branding.heading_font' => ['enum', 'Inter', 'PT', 'Heading font', 'Fonti ya vichwa', ['options' => $headingFonts, ...$public]],
         'branding.density' => ['enum', 'comfortable', 'PTU', 'Density', 'Msongamano', ['options' => $density, ...$public]],
         'branding.dark_mode_default' => ['enum', 'light', 'PTU', 'Default appearance', 'Mwonekano chaguo-msingi', ['options' => $appearance, ...$public]],
         'branding.login_background' => ['image', null, 'PT', 'Sign-in background', 'Mandhari ya kuingia', ['options' => ['nullable' => true], ...$public]],

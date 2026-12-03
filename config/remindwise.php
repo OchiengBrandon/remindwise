@@ -121,7 +121,7 @@ return [
         'accent_color' => '#E0A526',
         'radius' => 16,
         'font_family' => 'Inter',
-        'heading_font' => 'Oswald',
+        'heading_font' => 'Inter',
         'density' => 'comfortable',
         'dark_mode_default' => 'light',
     ],

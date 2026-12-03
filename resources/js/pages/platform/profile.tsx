@@ -94,7 +94,7 @@ export default function PlatformProfile({ two_factor }: Props) {
                         </Button>
                     )}
                     {two_factor.pending && (
-                        <div className="grid gap-4 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent">
+                        <div className="grid gap-4 rounded-2xl border border-border/70 bg-card p-4 dark:border-transparent">
                             <p className="text-sm">
                                 {__(
                                     'Scan this QR code with your authenticator app, then enter the 6-digit code.',

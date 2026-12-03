@@ -37,6 +37,9 @@ final readonly class ThemeTokens
         'Geist' => self::FONTS['Geist'],
     ];
 
+    /** Heading fonts drawn in capitals. */
+    public const array CONDENSED_HEADING_FONTS = ['Oswald'];
+
     public function __construct(private ThemeSettings $settings) {}
 
     /** @return array<int, Oklch> step => colour */
@@ -120,7 +123,13 @@ final readonly class ThemeTokens
         $radius = max(0, min(24, $this->settings->radius()));
         $root['--radius'] = ($radius / 16).'rem';
         $root['--app-font'] = self::FONTS[$this->settings->fontFamily()] ?? self::FONTS['Inter'];
-        $root['--app-heading-font'] = self::HEADING_FONTS[$this->settings->headingFont()] ?? self::HEADING_FONTS['Oswald'];
+        $heading = array_key_exists($this->settings->headingFont(), self::HEADING_FONTS) ? $this->settings->headingFont() : 'Inter';
+        $root['--app-heading-font'] = self::HEADING_FONTS[$heading];
+        // Oswald is a condensed display face made for capitals; text faces read better in sentence case.
+        $condensed = in_array($heading, self::CONDENSED_HEADING_FONTS, true);
+        $root['--app-heading-transform'] = $condensed ? 'uppercase' : 'none';
+        $root['--app-heading-weight'] = $condensed ? '600' : '700';
+        $root['--app-heading-tracking'] = $condensed ? '0.01em' : '-0.015em';
 
         return ['root' => $root, 'light' => $light, 'dark' => $dark];
     }

@@ -193,7 +193,7 @@ export default function SystemHealth({
                 {queueTable.length > 0 && (
                     <section className="flex flex-col gap-2">
                         <h2 className="text-base font-semibold">{__('Queues')}</h2>
-                        <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
+                        <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card dark:border-transparent">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-start text-muted-foreground">
                                     <tr>

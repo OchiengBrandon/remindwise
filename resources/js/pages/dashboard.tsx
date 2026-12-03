@@ -107,7 +107,7 @@ export default function Dashboard({
                     }
                 />
                 {!provider && can('providers.manage') && (
-                    <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-warning bg-warning/10 p-4 text-sm">
+                    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning bg-warning/10 p-4 text-sm">
                         <AlertTriangle className="size-4 text-warning-foreground" />
                         {__('No SMS provider is connected yet, so messages cannot be sent.')}
                         <Button size="sm" variant="outline" asChild className="ms-auto">
@@ -118,7 +118,7 @@ export default function Dashboard({
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Link
                         href={todayRoute.url()}
-                        className="rounded-3xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <StatCard
                             highlight
@@ -132,7 +132,7 @@ export default function Dashboard({
                             })}
                         />
                     </Link>
-                    <Link href={outboxIndex.url()} className="rounded-3xl">
+                    <Link href={outboxIndex.url()} className="rounded-2xl">
                         <StatCard
                             label={__('SMS last 7 days')}
                             value={String(stats.messages_7d)}
@@ -150,7 +150,7 @@ export default function Dashboard({
                                 .join(' · ')}
                         />
                     </Link>
-                    <Link href={ordersIndex.url()} className="rounded-3xl">
+                    <Link href={ordersIndex.url()} className="rounded-2xl">
                         <StatCard
                             label={__('Ready for collection')}
                             value={String(stats.ready_orders)}
@@ -165,7 +165,7 @@ export default function Dashboard({
                     </Link>
                     <Link
                         href={peopleIndex.url(undefined, { query: { filter: 'recall_due' } })}
-                        className="rounded-3xl"
+                        className="rounded-2xl"
                     >
                         <StatCard
                             label={__('Recalls due (30 days)')}

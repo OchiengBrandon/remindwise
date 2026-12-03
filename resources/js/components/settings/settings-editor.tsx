@@ -286,7 +286,7 @@ export function SettingsEditor({
                 <div
                     role="region"
                     aria-label={__('Unsaved changes')}
-                    className="fixed inset-x-0 bottom-16 z-40 mx-auto flex w-[min(40rem,calc(100%-2rem))] items-center gap-3 rounded-3xl border border-border/70 bg-card p-3 shadow-lg md:bottom-4 dark:border-transparent"
+                    className="fixed inset-x-0 bottom-16 z-40 mx-auto flex w-[min(40rem,calc(100%-2rem))] items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-lg md:bottom-4 dark:border-transparent"
                 >
                     <span className="flex-1 text-sm">
                         {__(':count unsaved changes', { count: dirty })}

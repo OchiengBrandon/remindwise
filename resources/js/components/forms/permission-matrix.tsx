@@ -60,7 +60,7 @@ export function PermissionMatrix({
                 />
             </div>
 
-            <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
+            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card dark:border-transparent">
                 <table className="w-full min-w-max border-collapse text-sm">
                     <thead className="sticky top-0 z-10 bg-muted/60 backdrop-blur">
                         <tr>

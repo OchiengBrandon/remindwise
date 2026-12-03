@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
  * keyboard hint, and a tooltip explaining why a disabled button can't be used.
  */
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-[color,box-shadow,background-color] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-[color,box-shadow,background-color] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -26,12 +26,12 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        xs: "h-7 rounded-full px-2 text-xs has-[>svg]:px-1.5",
-        sm: "h-8 rounded-full px-3 has-[>svg]:px-2.5",
+        xs: "h-7 rounded-lg px-2 text-xs has-[>svg]:px-1.5",
+        sm: "h-8 rounded-lg px-3 has-[>svg]:px-2.5",
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         md: "h-9 px-4 py-2 has-[>svg]:px-3",
-        lg: "h-10 rounded-full px-6 has-[>svg]:px-4",
-        icon: "size-9",
+        lg: "h-10 rounded-xl px-6 has-[>svg]:px-4",
+        icon: "size-9 rounded-full",
       },
     },
     defaultVariants: {

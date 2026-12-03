@@ -103,7 +103,7 @@ export default function Plans({
                         {plans.map((plan) => (
                             <li
                                 key={plan.id}
-                                className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 dark:border-transparent"
+                                className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-4 dark:border-transparent"
                             >
                                 <div className="flex items-start justify-between gap-2">
                                     <div>

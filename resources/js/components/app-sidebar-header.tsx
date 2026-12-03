@@ -4,13 +4,14 @@ import { BranchSwitcher } from '@/components/layout/branch-switcher';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { NotificationsBell } from '@/components/layout/notifications-bell';
 import { QuickCreate } from '@/components/layout/quick-create';
+import { NavUser } from '@/components/nav-user';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTrans } from '@/lib/i18n';
 import { NAV_GROUP_META, activeEntry, useNavigation } from '@/lib/navigation';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-/** Top bar: menu toggle, current page, search (⌘K), branch, quick-create, notifications (spec 23 §2). */
+/** Top bar: menu toggle (phones), current page, search (⌘K), branch, quick-create, notifications, account (spec 23 §2). */
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
     const { tenant } = usePage().props;
     const __ = useTrans();
@@ -22,7 +23,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
         <header className="flex shrink-0 flex-col gap-2 px-4 pt-4 md:px-6 md:pt-5">
             <div className="flex items-center gap-2">
                 <SidebarTrigger
-                    className="size-10 shrink-0 rounded-full bg-card"
+                    className="size-10 shrink-0 rounded-full bg-card md:hidden"
                     aria-label={__('Show or hide the menu')}
                 />
                 <div className="min-w-0 flex-1">
@@ -40,14 +41,17 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         )
                     )}
                 </div>
-                {tenant?.in_context && (
-                    <div className="flex shrink-0 items-center gap-2">
-                        <CommandPalette />
-                        <BranchSwitcher />
-                        <QuickCreate />
-                        <NotificationsBell />
-                    </div>
-                )}
+                <div className="flex shrink-0 items-center gap-2">
+                    {tenant?.in_context && (
+                        <>
+                            <CommandPalette />
+                            <BranchSwitcher />
+                            <QuickCreate />
+                            <NotificationsBell />
+                        </>
+                    )}
+                    <NavUser />
+                </div>
             </div>
         </header>
     );

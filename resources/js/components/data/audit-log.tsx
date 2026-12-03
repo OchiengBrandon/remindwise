@@ -152,7 +152,7 @@ export function AuditLog({
                     </p>
                 </div>
             ) : (
-                <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card dark:border-transparent">
+                <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card dark:border-transparent">
                     <table className="w-full min-w-[720px] text-sm">
                         <thead className="bg-muted/50 text-xs text-muted-foreground">
                             <tr>

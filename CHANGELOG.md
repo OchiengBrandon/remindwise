@@ -13,10 +13,11 @@ Install it like an app
 - After an update you see "A new version is ready" with a Reload button, so nothing you are typing is lost.
 - New app icon (a teal message bubble with a clock) in the browser tab and on the home screen.
 
-Menu
+Menu and look
 - The full menu is back on the left, with every page listed by name under Workspace, Messaging and Administration. The page you are on is highlighted.
-- The button at the top left (or Ctrl+B) folds the menu down to icons to give pages more room; it stays that way next time.
-- What's new, the light/dark switch and your account are at the bottom of the menu.
+- The button next to the workspace name (or Ctrl+B) folds the menu down to icons to give pages more room; it stays that way next time.
+- Install, What's new, the light/dark switch and Sign out are at the bottom of the menu. Your account (profile, theme, language, sign out) is the round picture at the top right.
+- Cleaner, calmer screens: headings in normal letters instead of capitals, softer corners, and dashboard figures with a coloured icon, the number and how it changed against the previous period.
 
 Email
 - New Email page (Messaging → Email). Connect your own mail server (SMTP) or Postmark, Mailgun, Resend, SendGrid or Amazon SES, with a "Test connection" and a "Send test email" button.
