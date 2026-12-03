@@ -1,4 +1,4 @@
-import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     AlarmClock,
     ArrowLeft,
@@ -11,6 +11,7 @@ import {
     UserPlus,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useLive } from '@/hooks/use-live';
 import { SimplePagination, type PageMeta } from '@/components/data/pagination';
 import { EmptyState } from '@/components/foundation/states';
 import InputError from '@/components/input-error';
@@ -98,7 +99,7 @@ export default function InboxPage(props: Props) {
     const { conversations, filter, q, counts, selected } = props;
     const __ = useTrans();
     const [search, setSearch] = useState(q);
-    usePoll(15_000, { only: ['conversations', 'counts', 'selected'] });
+    useLive('inbox', () => router.reload({ only: ['conversations', 'counts', 'selected'] }));
 
     const visit = (params: Record<string, string | undefined>) =>
         router.get(

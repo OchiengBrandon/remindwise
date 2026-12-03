@@ -179,3 +179,7 @@ staff (plain language, no product name; the UI shows the name from settings).
 - The offline page is kept in the user's language: the worker is registered as `/sw.js?lang=xx` and re-registered quietly (no update prompt) when the language changes after sign-in.
 - Inertia `networkError` is handled globally with a toast so a dropped connection never shows an error screen.
 - No PWA package was added: the worker is ~100 lines and plain JS, so nothing extra to keep compatible.
+
+## Instant sending and live screens
+- `OutboxKick` replaces direct `DispatchDueMessages` dispatches. Inside a web request (flag set by the global `SendAfterResponse` middleware) and with `messaging.send_immediately` on, the SMS/email dispatchers run in a terminating callback, after the response is flushed (fastcgi/litespeed finish request), so staff don't wait and messages don't wait for the scheduler minute. Elsewhere (queue, commands, setting off) the job is queued as before; the minute scheduler and the dispatcher locks still cover leftovers and overlaps.
+- Live screens use change stamps instead of websockets, so shared hosting gets the same behaviour: model hooks (Message, MessageEvent, Conversation, DatabaseNotification) write a new ULID to `live:t:{tenant}:{channel}` / `live:u:{user}:{channel}` (at most once a second per process, the rest flushed after the request/job/command). Pages call `GET /t/{tenant}/live?channels=…` every `notifications.live_check_seconds` (default 3) while visible and reload only the props of a channel whose stamp moved. One shared timer per tab.

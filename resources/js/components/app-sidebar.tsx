@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { Moon, Sparkles, Sun } from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useLive } from '@/hooks/use-live';
 import { useTrans } from '@/lib/i18n';
 import { useNavigation } from '@/lib/navigation';
 import { changelog } from '@/routes';
@@ -31,6 +32,8 @@ export function AppSidebar() {
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const dark = resolvedAppearance === 'dark';
     const themeLabel = dark ? __('Use light theme') : __('Use dark theme');
+    // Unread replies badge in the menu updates as soon as a reply arrives.
+    useLive('inbox', () => router.reload({ only: ['inbox_unread'] }));
 
     return (
         <Sidebar collapsible="icon" aria-label={__('Main menu')}>

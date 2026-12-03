@@ -1,6 +1,7 @@
-import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { RotateCcw, Send, XCircle } from 'lucide-react';
 import { useState } from 'react';
+import { useLive } from '@/hooks/use-live';
 import { SimplePagination, type PageMeta } from '@/components/data/pagination';
 import { EmptyState } from '@/components/foundation/states';
 import { PageHeader } from '@/components/layout/page-header';
@@ -64,7 +65,7 @@ export default function Outbox({
     const [q, setQ] = useState(filters.q);
     const [open, setOpen] = useState<Row | null>(null);
     const [timeline, setTimeline] = useState<Event[]>([]);
-    usePoll(15_000, { only: ['messages', 'counts'] });
+    useLive('messages', () => router.reload({ only: ['messages', 'counts'] }));
     const go = (next: Record<string, string | null | undefined>) =>
         router.get(
             index.url(),

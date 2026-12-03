@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Http\Controllers;
 
-use App\Domain\Messaging\Jobs\DispatchDueMessages;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Models\MessageEvent;
+use App\Domain\Messaging\Support\OutboxKick;
 use App\Http\Controllers\Controller;
 use App\Support\Crypto\BlindIndex;
 use App\Support\Phone\PhoneNormalizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -67,7 +66,7 @@ final class OutboxController extends Controller
         abort_unless(in_array($message->status, ['failed', 'rejected', 'expired', 'unknown'], true), 422, __('Only failed messages can be retried.'));
         $message->forceFill(['status' => 'queued', 'scheduled_for' => now(), 'last_error_code' => null, 'last_error_message' => null])->save();
         MessageEvent::query()->create(['message_id' => $message->id, 'type' => 'retry', 'at' => now(), 'data' => ['manual' => true]]);
-        Bus::dispatch((new DispatchDueMessages)->onQueue('sms'));
+        resolve(OutboxKick::class)->now('sms');
 
         return back();
     }

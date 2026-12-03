@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { MessageSquare, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { useLive } from '@/hooks/use-live';
 import { formatMinor } from '@/lib/money';
 import { EmptyState } from '@/components/foundation/states';
 import { PageHeader } from '@/components/layout/page-header';
@@ -73,6 +74,7 @@ export default function PersonShow({
     const __ = useTrans();
     const term = useTerm();
     const can = useCan();
+    useLive('messages', () => router.reload({ only: ['messages'] }));
     const [editing, setEditing] = useState(false);
     const dt = (v: string | null) =>
         v ? new Date(v).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—';

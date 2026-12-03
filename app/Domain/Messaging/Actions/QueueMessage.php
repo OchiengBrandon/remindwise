@@ -8,12 +8,12 @@ use App\Domain\Email\Models\EmailIdentity;
 use App\Domain\Email\Support\EmailAddress;
 use App\Domain\Email\Support\EmailContent;
 use App\Domain\Email\Support\IdentityPicker;
-use App\Domain\Messaging\Jobs\DispatchDueMessages;
 use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Models\MessageEvent;
 use App\Domain\Messaging\Models\SmsTemplate;
 use App\Domain\Messaging\Support\MessageContext;
+use App\Domain\Messaging\Support\OutboxKick;
 use App\Domain\Messaging\Support\QuietHours;
 use App\Domain\Messaging\Support\SegmentCalculator;
 use App\Domain\Messaging\Support\TemplateRenderer;
@@ -29,7 +29,6 @@ use App\Support\Facades\Settings;
 use App\Support\Phone\PhoneNormalizer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 
 /**
@@ -131,7 +130,7 @@ final readonly class QueueMessage
 
         // Bulk producers dispatch once at the end instead of per message.
         if ($message->status === 'queued' && ! ($input['defer_dispatch'] ?? false)) {
-            Bus::dispatch((new DispatchDueMessages)->onQueue($channel));
+            resolve(OutboxKick::class)->now($channel);
         }
 
         return $message;

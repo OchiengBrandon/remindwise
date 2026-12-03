@@ -2,6 +2,10 @@
 
 ## 3 December 2026
 
+Faster SMS, live screens
+- Messages now go out the moment you press Send. Before, they could wait up to a minute for the next background run.
+- The message log, Inbox, dashboard, patient message history and the unread count in the menu now update by themselves within a few seconds: you see a message go from waiting to sent to delivered, and new replies appear, without refreshing.
+
 Install it like an app
 - You can now install the system on a phone, tablet or computer. It opens full screen with its own icon, like any other app. Use "Install app" at the bottom of the menu (on iPhone and iPad it shows how to add it from the Share button).
 - When the internet drops, you see a clear "You are offline" page instead of a browser error, and the page opens again by itself when the connection is back. Clicking around while offline shows a short message and keeps you where you were.

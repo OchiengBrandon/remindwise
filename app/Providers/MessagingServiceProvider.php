@@ -16,6 +16,7 @@ use App\Domain\Messaging\Drivers\LogDriver;
 use App\Domain\Messaging\Drivers\OnfonDriver;
 use App\Domain\Messaging\Listeners\PlanReminders;
 use App\Domain\Messaging\Support\DriverRegistry;
+use App\Domain\Messaging\Support\OutboxKick;
 use App\Domain\Orders\Events\OrderStageChanged;
 use App\Domain\Scheduling\Events\AppointmentChanged;
 use Illuminate\Support\Facades\Event;
@@ -25,6 +26,7 @@ class MessagingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(OutboxKick::class);
         // Drivers are code (spec 06 §1); which one is used and how is the channel_providers row.
         $this->app->tag([OnfonDriver::class, LogDriver::class], DriverRegistry::TAG);
         $this->app->tag([SmtpDriver::class, PostmarkDriver::class, MailgunDriver::class, ResendDriver::class, SendGridDriver::class, SesDriver::class, EmailLogDriver::class], EmailDriverRegistry::TAG);

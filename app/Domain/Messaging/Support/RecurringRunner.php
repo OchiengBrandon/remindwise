@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Messaging\Support;
 
 use App\Domain\Messaging\Actions\QueueMessage;
-use App\Domain\Messaging\Jobs\DispatchDueMessages;
 use App\Domain\Messaging\Models\RecurringSchedule;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Support\Clock\Clock;
 use App\Support\Phone\PhoneNormalizer;
 use App\Support\Time\LocalTime;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Bus;
 use RRule\RRule;
 use Throwable;
 
@@ -87,7 +85,7 @@ final readonly class RecurringRunner
         });
 
         if ($sent > 0) {
-            Bus::dispatch((new DispatchDueMessages)->onQueue('sms'));
+            resolve(OutboxKick::class)->now('sms');
         }
 
         return $sent;

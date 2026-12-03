@@ -12,6 +12,7 @@ use App\Domain\Ops\Support\PwaPresenter;
 use App\Domain\Platform\Enums\PlatformAbility;
 use App\Domain\Platform\Models\PlatformUser;
 use App\Domain\Platform\Support\ImpersonationSession;
+use App\Domain\Settings\Exceptions\UnknownSetting;
 use App\Domain\Settings\Models\SettingDefinition;
 use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Tenant;
@@ -300,8 +301,18 @@ class HandleInertiaRequests extends Middleware
             'mode' => $mode->value,
             'live' => [
                 'transport' => $mode->liveTransport()->value,
-                'poll_seconds' => config()->integer('remindwise.live.poll_seconds_fallback'),
+                'poll_seconds' => $this->liveCheckSeconds(),
             ],
         ];
+    }
+
+    /** How often open screens ask whether anything changed (`notifications.live_check_seconds`). */
+    private function liveCheckSeconds(): int
+    {
+        try {
+            return Settings::get('notifications.live_check_seconds')->int();
+        } catch (UnknownSetting) {
+            return config()->integer('remindwise.live.poll_seconds_fallback');
+        }
     }
 }

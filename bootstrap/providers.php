@@ -7,6 +7,7 @@ use App\Providers\AuditServiceProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\IdentityServiceProvider;
 use App\Providers\IntegrationsServiceProvider;
+use App\Providers\LiveServiceProvider;
 use App\Providers\MessagingServiceProvider;
 use App\Providers\OpsServiceProvider;
 use App\Providers\RuntimeServiceProvider;
@@ -20,6 +21,7 @@ return [
     FortifyServiceProvider::class,
     IdentityServiceProvider::class,
     IntegrationsServiceProvider::class,
+    LiveServiceProvider::class,
     MessagingServiceProvider::class,
     OpsServiceProvider::class,
     RuntimeServiceProvider::class,

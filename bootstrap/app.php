@@ -13,6 +13,7 @@ use App\Domain\Tenancy\Http\IdentifyTenantFromHost;
 use App\Domain\Tenancy\Http\ResolveTenant;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SendAfterResponse;
 use App\Http\Middleware\SetLocale;
 use App\Support\Observability\AssignCorrelationId;
 use Illuminate\Foundation\Application;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Custom domains / subdomains are rewritten to the canonical /t/{slug} path before routing.
         $middleware->prepend([AssignCorrelationId::class, IdentifyTenantFromHost::class]);
+        $middleware->append(SendAfterResponse::class);
         $middleware->alias([
             'tenant' => ResolveTenant::class,
             'tenant.member' => EnsureTenantMember::class,

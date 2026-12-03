@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Actions;
 
-use App\Domain\Messaging\Jobs\DispatchDueMessages;
 use App\Domain\Messaging\Models\SmsTemplate;
 use App\Domain\Messaging\Support\Audience;
 use App\Domain\Messaging\Support\MessageContext;
+use App\Domain\Messaging\Support\OutboxKick;
 use App\Domain\Messaging\Support\SegmentCalculator;
 use App\Domain\Messaging\Support\TemplateRenderer;
 use App\Domain\Records\Models\Person;
 use App\Domain\Records\Support\ConsentLedger;
 use App\Support\Phone\PhoneNormalizer;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 
 /**
@@ -109,7 +108,7 @@ final readonly class SendBulk
             $count++;
         }
 
-        Bus::dispatch((new DispatchDueMessages)->onQueue('sms'));
+        resolve(OutboxKick::class)->now('sms');
 
         return ['batch_id' => $batch, 'queued' => $count];
     }

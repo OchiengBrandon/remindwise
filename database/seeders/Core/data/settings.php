@@ -123,6 +123,7 @@ return [
         'messaging.retry.max_attempts' => ['int', 3, 'P', 'Delivery attempts', 'Majaribio ya kutuma', ['section' => 'retry', 'options' => ['min' => 1, 'max' => 10]]],
         'messaging.retry.backoff' => ['json', [60, 300, 1800], 'P', 'Retry delays (seconds)', 'Muda wa kusubiri (sekunde)', ['section' => 'retry']],
         'messaging.paused' => ['bool', false, 'PT', 'Pause all messaging', 'Simamisha ujumbe wote', []],
+        'messaging.send_immediately' => ['bool', true, 'P', 'Send right away instead of waiting for the next minute', 'Tuma papo hapo badala ya kusubiri dakika inayofuata', []],
     ],
     'sms' => [
         'sms.default_sender_id' => ['string', null, 'TB', 'Default sender ID', 'Kitambulisho cha mtumaji', ['options' => ['nullable' => true, 'max_length' => 11]]],
@@ -204,6 +205,7 @@ return [
     'notifications' => [
         'notifications.staff_channels' => ['multi_enum', ['in_app', 'email'], 'PTU', 'Staff notification channels', 'Njia za arifa kwa wafanyakazi', ['options' => $channels]],
         'notifications.digest_time' => ['time', '07:30', 'PTU', 'Daily digest time', 'Saa ya muhtasari wa kila siku', []],
+        'notifications.live_check_seconds' => ['int', 3, 'P', 'Check open screens for changes every (seconds)', 'Kagua mabadiliko kwenye skrini kila (sekunde)', ['options' => ['min' => 2, 'max' => 60]]],
         'notifications.live_poll_seconds' => ['int', 15, 'P', 'Live update interval on shared hosting (seconds)', 'Muda wa kusasisha (sekunde)', ['options' => ['min' => 5, 'max' => 120]]],
     ],
     'api' => [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Support\Pdf\PdfRenderer;
+use App\Support\Facades\Settings;
 use App\Support\Runtime\RuntimeMode;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -31,7 +32,7 @@ it('shares the live transport with the frontend', function (RuntimeMode $mode, s
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('runtime.mode', $mode->value)
             ->where('runtime.live.transport', $transport)
-            ->where('runtime.live.poll_seconds', config('remindwise.live.poll_seconds_fallback')));
+            ->where('runtime.live.poll_seconds', Settings::get('notifications.live_check_seconds')->int()));
 })->with([
     [RuntimeMode::Vps, 'reverb'],
     [RuntimeMode::Shared, 'polling'],

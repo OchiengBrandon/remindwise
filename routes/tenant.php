@@ -13,6 +13,7 @@ use App\Domain\Identity\Http\Controllers\RoleController;
 use App\Domain\Identity\Http\Controllers\SearchController;
 use App\Domain\Identity\Http\Controllers\UserController;
 use App\Domain\Integrations\Http\Controllers\IntegrationController;
+use App\Domain\Live\Http\LiveController;
 use App\Domain\Messaging\Http\Controllers\InboxController;
 use App\Domain\Messaging\Http\Controllers\OutboxController;
 use App\Domain\Messaging\Http\Controllers\ProviderController;
@@ -160,6 +161,7 @@ Route::delete('branches/{branch}', [BranchController::class, 'destroy'])->name('
 Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
 
 Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::get('live', LiveController::class)->middleware('throttle:240,1')->name('live');
 Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
 Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
 Route::put('preferences/branch', [PreferenceController::class, 'branch'])->name('preferences.branch');

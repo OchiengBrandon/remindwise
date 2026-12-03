@@ -1,4 +1,4 @@
-import { Head, Link, usePage, usePoll } from '@inertiajs/react';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/react';
 import {
     AlertTriangle,
     BellRing,
@@ -7,6 +7,7 @@ import {
     PackageCheck,
     RadioTower,
 } from 'lucide-react';
+import { useLive } from '@/hooks/use-live';
 import { CapsuleChart } from '@/components/charts/capsule-chart';
 import { DotMatrix } from '@/components/charts/dot-matrix';
 import { PillTimeline } from '@/components/charts/pill-timeline';
@@ -78,7 +79,9 @@ export default function Dashboard({
     const __ = useTrans();
     const term = useTerm();
     const can = useCan();
+    // Time-based figures (today, next 7 days) refresh each minute; message figures as soon as they change.
     usePoll(60_000);
+    useLive('messages', () => router.reload());
     const { locale } = usePage().props;
     const status = (key: string) => statuses.find((s) => s.key === key);
     const appointmentsTrend = trend.map((d) => d.appointments);
