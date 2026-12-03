@@ -13,6 +13,7 @@ use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Support\Clock\Clock;
 use App\Support\Facades\Settings;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -23,7 +24,7 @@ use Throwable;
  */
 final readonly class SmsDispatcher
 {
-    private const string LOCK = 'remindwise:sms-dispatch';
+    public const string LOCK = 'remindwise:sms-dispatch';
 
     public function __construct(private DriverRegistry $drivers, private CurrentTenant $current, private Clock $clock) {}
 
@@ -64,8 +65,25 @@ final readonly class SmsDispatcher
         }
         // Atomic claim: only rows still waiting move to "sending".
         Message::query()->whereIn('id', $ids)->whereIn('status', ['queued', 'scheduled'])->update(['status' => 'sending', 'updated_at' => $this->clock->now()]);
-        $messages = Message::query()->whereIn('id', $ids)->where('status', 'sending')->get();
 
+        return $this->sendClaimed(Message::query()->whereIn('id', $ids)->where('status', 'sending')->get());
+    }
+
+    /**
+     * Sends one waiting message right now, in this request: no cron, queue or dispatcher lock.
+     * Used for sign-in codes. The atomic claim keeps the scheduler from sending it twice.
+     */
+    public function sendNow(Message $message): bool
+    {
+        $claimed = Message::query()->whereKey($message->id)->whereIn('status', ['queued', 'scheduled'])
+            ->update(['status' => 'sending', 'updated_at' => $this->clock->now()]);
+
+        return $claimed === 1 && $this->sendClaimed(Message::query()->whereKey($message->id)->get()) === 1;
+    }
+
+    /** @param Collection<int, Message> $messages rows already moved to "sending" */
+    private function sendClaimed(Collection $messages): int
+    {
         $sent = 0;
         foreach ($messages->groupBy(fn (Message $m): string => $m->provider_id.'|'.$m->sender_id) as $group) {
             $provider = ChannelProvider::query()->whereKey($group->first()?->provider_id)->where('is_active', true)->first()

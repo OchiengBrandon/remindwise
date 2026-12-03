@@ -7,7 +7,6 @@ namespace App\Domain\Identity\Support;
 use App\Domain\Identity\Models\LoginCode;
 use App\Domain\Messaging\Actions\QueueMessage;
 use App\Domain\Messaging\Models\ChannelProvider;
-use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Support\SmsDispatcher;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
@@ -84,15 +83,15 @@ final readonly class SmsSignInCode
         ]);
 
         $body = strtr($settings->get('security.sms_code.message')->string(), [':code' => $code, ':minutes' => (string) $minutes]);
-        $this->current->runAs($tenant, fn (): Message => $this->queue->handle([
+        // Sent inside this request so the code arrives at once; a failed attempt is retried by the scheduler.
+        $this->current->runAs($tenant, fn (): bool => $this->dispatcher->sendNow($this->queue->handle([
             'to' => $phone,
             'body' => $body,
             'category' => 'transactional',
             'source_type' => 'sign_in_code',
             'idempotency_key' => 'signin:'.Str::ulid(),
-        ]));
-        // Codes must not wait for the next cron minute; the scheduler still retries if this run is locked.
-        $this->dispatcher->run();
+            'defer_dispatch' => true,
+        ])));
     }
 
     /** True when $code matches the latest live code sent to $phone; wrong guesses count towards the limit. */

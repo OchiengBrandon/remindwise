@@ -6,10 +6,15 @@ use App\Domain\Identity\Models\TrustedDevice;
 use App\Domain\Identity\Support\TrustedDevices;
 use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Message;
+use App\Domain\Messaging\Support\SmsDispatcher;
+use App\Domain\Settings\Support\Scope;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\Support\CurrentTenant;
 use App\Models\User;
+use App\Support\Facades\Settings;
 use Database\Seeders\Core\CoreSeeder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -25,7 +30,18 @@ beforeEach(function (): void {
     };
 });
 
-it('asks for the SMS code after the password and remembers the browser', function (): void {
+it('asks for the SMS code at every sign-in by default, even from a browser trusted before', function (): void {
+    $user = User::factory()->memberOf($this->tenant)->create(['phone' => '+254711000001']);
+    TrustedDevice::query()->create(['user_id' => $user->id, 'token_hash' => hash('sha256', 'old-token'), 'user_agent_hash' => hash('sha256', 'Symfony'), 'label' => 'Chrome', 'expires_at' => now()->addDays(5)]);
+
+    $this->withCookie(TrustedDevices::COOKIE, 'old-token')->post('/login', ['email' => $user->email, 'password' => 'password']);
+    $this->get('/workspaces')->assertRedirect('/sign-in/code');
+    $this->get('/sign-in/code')->assertInertia(fn (Assert $p): Assert => $p->where('trust_days', 0));
+    $this->post('/sign-in/code', ['code' => ($this->lastCode)(), 'trust' => '1'])->assertCookieMissing(TrustedDevices::COOKIE);
+});
+
+it('remembers a browser only when the workspace allows trust', function (): void {
+    Settings::set('security.sms_code.trust_days', 7, Scope::tenant($this->tenant), 'tests');
     $user = User::factory()->memberOf($this->tenant)->create(['phone' => '+254711000001']);
 
     $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect('/workspaces');
@@ -60,6 +76,7 @@ it('asks for the SMS code after the password and remembers the browser', functio
 });
 
 it('does not trust the browser unless asked, and lets the user remove trusted browsers', function (): void {
+    Settings::set('security.sms_code.trust_days', 7, Scope::tenant($this->tenant), 'tests');
     $user = User::factory()->memberOf($this->tenant)->create(['phone' => '+254711000001']);
     $this->post('/login', ['email' => $user->email, 'password' => 'password']);
     $this->post('/sign-in/code', ['code' => ($this->lastCode)()])->assertCookieMissing(TrustedDevices::COOKIE);
@@ -84,6 +101,21 @@ it('makes a user without a phone add one, then saves it once the code is confirm
 
     $this->post('/sign-in/code', ['code' => ($this->lastCode)()])->assertRedirect('/workspaces');
     expect($user->fresh()->phone)->toBe('+254733000003');
+});
+
+it('sends the code instantly, without waiting for the queue or a busy scheduler', function (): void {
+    config(['queue.default' => 'database']);
+    $lock = Cache::lock(SmsDispatcher::LOCK, 120);
+    $lock->get();
+    $user = User::factory()->memberOf($this->tenant)->create(['phone' => '+254711000001']);
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+
+    $message = Message::acrossTenants()->where('source_type', 'sign_in_code')->sole();
+    expect([$message->status, $message->last_error_code, $message->last_error_message])->toBe(['delivered', null, null]);
+    expect($message->submitted_at)->not->toBeNull()
+        ->and(DB::table('jobs')->count())->toBe(0);
+    $lock->release();
 });
 
 it('skips the code when the workspace has it off or no SMS provider', function (): void {
