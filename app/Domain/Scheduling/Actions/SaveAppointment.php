@@ -25,7 +25,7 @@ final readonly class SaveAppointment
     public function handle(array $data, ?Appointment $appointment = null): Appointment
     {
         $type = is_string($data['appointment_type_id'] ?? null) ? AppointmentType::query()->findOrFail($data['appointment_type_id']) : null;
-        $start = CarbonImmutable::parse((string) $data['starts_at']);
+        $start = CarbonImmutable::parse((string) $data['starts_at'])->utc();
         $minutes = $data['duration_minutes'] ?? $type?->duration_minutes;
         $end = $start->addMinutes(is_numeric($minutes) ? (int) $minutes : Settings::get('scheduling.slot_minutes')->int());
         $user = Auth::guard('web')->user();

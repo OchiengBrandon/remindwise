@@ -8,6 +8,7 @@ New
 - Groups. Make a list of patients by hand, or a group that fills itself (for example, everyone due for a check-up this month). You can send an SMS to a group or use it for recurring messages.
 - Sign-in code by SMS. After the password, staff type a code sent to their phone, every time they sign in. Anyone without a phone number on their account is asked to add one first. Staff who use an authenticator app enter that code instead.
 - Integrations page (Administration). Connect Slack, Microsoft Teams or Telegram to get staff alerts in your team chat, or any web API your other systems offer. Every connection has a test button, a log of what was sent (keys hidden) and an alert when it stops working.
+- Google Calendar and Outlook. Appointments show up in your calendar as soon as they are booked. If someone moves or deletes the event in the calendar, the appointment is moved or cancelled too (you can choose to keep the clinic's time instead). By default the event shows only the appointment type, not the patient's name.
 - This page, so you can see what changed.
 
 Changes

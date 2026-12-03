@@ -9,6 +9,7 @@ use App\Domain\Integrations\Exceptions\IntegrationException;
 use App\Domain\Integrations\Models\IntegrationConnection;
 use App\Support\Clock\Clock;
 use App\Support\Facades\Settings;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
 
@@ -20,7 +21,8 @@ final readonly class OAuthFlow
 {
     private const string SESSION = 'integrations.oauth.';
 
-    public function __construct(private ConnectorRegistry $registry, private IntegrationHttp $http, private Clock $clock) {}
+    // The registry is resolved on use: connectors depend on this class, so it cannot depend on them.
+    public function __construct(private Container $container, private IntegrationHttp $http, private Clock $clock) {}
 
     public function redirectUri(string $definitionKey): string
     {
@@ -144,7 +146,7 @@ final readonly class OAuthFlow
 
     private function connector(IntegrationConnection $connection): OAuthConnector
     {
-        $connector = $this->registry->get($connection->definition_key);
+        $connector = $this->container->make(ConnectorRegistry::class)->get($connection->definition_key);
         if (! $connector instanceof OAuthConnector) {
             throw new IntegrationException(__('This integration does not use sign-in.'));
         }
