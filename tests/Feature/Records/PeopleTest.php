@@ -90,3 +90,15 @@ it('refuses to import into a dynamic group and imports without a group by defaul
     $this->post('/t/eye/people/import', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])->assertRedirect();
     expect(Person::acrossTenants()->count())->toBe(1)->and($dynamic->fresh()->members()->count())->toBe(0);
 });
+
+it('imports the notes column (prescription history) into the encrypted patient notes', function (): void {
+    $path = sys_get_temp_dir().'/people-'.uniqid().'.xlsx';
+    SimpleExcelWriter::create($path)
+        ->addRow(['first_name' => 'Jane', 'last_name' => 'Wanjiku', 'phone' => '0722000333', 'notes' => "2024-01-02  [BE]-0.25\n2025-03-04  [RE]-0.50 [LE]-0.75 ADD+1.00"])
+        ->close();
+
+    $this->actingAs($this->owner)->post('/t/eye/people/import', ['file' => new UploadedFile($path, 'patients.xlsx', null, null, true)])->assertRedirect();
+
+    $person = Person::acrossTenants()->sole();
+    expect($person->notes)->toContain('2024-01-02  [BE]-0.25')->and($person->notes)->toContain('ADD+1.00');
+});

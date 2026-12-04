@@ -32,6 +32,7 @@ final readonly class ImportPeople
         'date_of_birth' => ['date_of_birth', 'dob', 'birth_date', 'birthday'],
         'national_id' => ['national_id', 'id_number', 'id'],
         'town' => ['town', 'city'],
+        'notes' => ['notes', 'note', 'prescription', 'rx', 'remarks'],
     ];
 
     public function __construct(private SavePerson $save, private ManageGroupMembers $members) {}
@@ -138,6 +139,10 @@ final readonly class ImportPeople
         }
         if (isset($data['gender'])) {
             $data['gender'] = strtolower($data['gender']);
+        }
+        if (isset($data['notes'])) {
+            // Same ceiling as the patient form (PersonRequest); longer text is cut rather than rejected.
+            $data['notes'] = mb_substr($data['notes'], 0, 5000);
         }
 
         return $data;
