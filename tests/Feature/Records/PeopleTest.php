@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Records\Models\Group;
 use App\Domain\Records\Models\Person;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
@@ -62,4 +63,30 @@ it('imports the patient template filled in Excel, with typed and real date cells
         ->and($people[0]->date_of_birth?->toDateString())->toBe('1985-03-15')
         ->and($people[1]->last_name)->toBe('Otieno')
         ->and($people[1]->date_of_birth?->toDateString())->toBe('1990-01-02');
+});
+
+it('adds imported people to a group, creating it by name and re-using it on the next upload', function (): void {
+    $csv = "first_name,last_name,phone\nAchieng,Otieno,0722000111\nBad,Phone,123\n";
+    $this->actingAs($this->owner)->post('/t/eye/people/import', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv), 'group' => '2024 Patients'])->assertRedirect();
+
+    $group = Group::acrossTenants()->where('name', '2024 Patients')->sole();
+    expect($group->type)->toBe(Group::STATIC)->and($group->members()->count())->toBe(1)->and($group->member_count_cached)->toBe(1);
+
+    // Second file: one new person plus one already in the system — both end up in the same (case-insensitive) group.
+    $csv = "first_name,phone\nWanjiru,0722000222\nAchieng,0722000111\n";
+    $this->post('/t/eye/people/import', ['file' => UploadedFile::fake()->createWithContent('q.csv', $csv), 'group' => '2024 patients'])->assertRedirect();
+
+    expect(Group::acrossTenants()->count())->toBe(1)->and($group->members()->count())->toBe(2)->and(Person::acrossTenants()->count())->toBe(2);
+});
+
+it('refuses to import into a dynamic group and imports without a group by default', function (): void {
+    $this->actingAs($this->owner)->post('/t/eye/groups', ['name' => 'Recall due', 'type' => 'dynamic', 'rule' => 'recall_due_30d'])->assertSessionHasNoErrors();
+    $dynamic = Group::acrossTenants()->sole();
+    $csv = "first_name,phone\nAchieng,0722000111\n";
+
+    $this->post('/t/eye/people/import', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv), 'group' => 'recall due'])->assertSessionHasErrors('group');
+    expect(Person::acrossTenants()->count())->toBe(0);
+
+    $this->post('/t/eye/people/import', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])->assertRedirect();
+    expect(Person::acrossTenants()->count())->toBe(1)->and($dynamic->fresh()->members()->count())->toBe(0);
 });

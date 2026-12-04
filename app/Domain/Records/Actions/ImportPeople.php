@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Records\Actions;
 
+use App\Domain\Records\Models\Group;
 use App\Domain\Records\Models\Person;
+use App\Models\User;
 use App\Support\Crypto\BlindIndex;
 use App\Support\Phone\PhoneNormalizer;
 use Carbon\CarbonImmutable;
@@ -15,7 +17,8 @@ use Throwable;
 
 /**
  * CSV/XLSX import of people (spec 04 §5, simplified): headers are matched by name, rows with an
- * invalid phone are reported, existing phone numbers are skipped as duplicates.
+ * invalid phone are reported, existing phone numbers are skipped as duplicates. When a static group is
+ * given, every imported person (and every already-existing person matched by phone) is added to it.
  */
 final readonly class ImportPeople
 {
@@ -31,15 +34,26 @@ final readonly class ImportPeople
         'town' => ['town', 'city'],
     ];
 
-    public function __construct(private SavePerson $save) {}
+    public function __construct(private SavePerson $save, private ManageGroupMembers $members) {}
 
-    /** @return array{created: int, duplicates: int, invalid: int, errors: list<string>} */
-    public function handle(string $path, string $extension): array
+    /** Group memberships are written in batches of this many people. */
+    private const int GROUP_BATCH = 500;
+
+    /** @return array{created: int, duplicates: int, invalid: int, grouped: int, errors: list<string>} */
+    public function handle(string $path, string $extension, ?Group $group = null, ?User $by = null): array
     {
-        $result = ['created' => 0, 'duplicates' => 0, 'invalid' => 0, 'errors' => []];
+        $result = ['created' => 0, 'duplicates' => 0, 'invalid' => 0, 'grouped' => 0, 'errors' => []];
         $line = 1;
+        /** @var list<string> $pending person ids waiting to be added to the group */
+        $pending = [];
+        $flush = function () use (&$pending, &$result, $group, $by): void {
+            if ($group instanceof Group && $pending !== []) {
+                $result['grouped'] += $this->members->add($group, $pending, $by, 'import');
+            }
+            $pending = [];
+        };
 
-        SimpleExcelReader::create($path, $extension)->getRows()->each(function (array $row) use (&$result, &$line): void {
+        SimpleExcelReader::create($path, $extension)->getRows()->each(function (array $row) use (&$result, &$line, &$pending, $flush, $group): void {
             $line++;
             $data = $this->map($row);
             if (($data['first_name'] ?? '') === '') {
@@ -57,8 +71,16 @@ final readonly class ImportPeople
 
                     return;
                 }
-                if (Person::query()->where('phone_primary_hash', BlindIndex::of($phone))->exists()) {
+                $existingId = Person::query()->where('phone_primary_hash', BlindIndex::of($phone))->value('id');
+                if ($existingId !== null) {
                     $result['duplicates']++;
+                    if ($group instanceof Group) {
+                        // Already in the system: not re-created, but still belongs in this group.
+                        $pending[] = (string) $existingId;
+                        if (count($pending) >= self::GROUP_BATCH) {
+                            $flush();
+                        }
+                    }
 
                     return;
                 }
@@ -73,9 +95,16 @@ final readonly class ImportPeople
                 }
             }
 
-            $this->save->handle([...$data, 'source' => 'import']);
+            $person = $this->save->handle([...$data, 'source' => 'import']);
             $result['created']++;
+            if ($group instanceof Group) {
+                $pending[] = (string) $person->id;
+                if (count($pending) >= self::GROUP_BATCH) {
+                    $flush();
+                }
+            }
         });
+        $flush();
 
         $result['errors'] = array_slice($result['errors'], 0, 50);
 

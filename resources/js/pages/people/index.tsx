@@ -27,7 +27,14 @@ type Row = {
     recall_due_at: string | null;
 };
 
-type ImportResult = { created: number; duplicates: number; invalid: number; errors: string[] };
+type ImportResult = {
+    created: number;
+    duplicates: number;
+    invalid: number;
+    grouped?: number;
+    group?: string | null;
+    errors: string[];
+};
 
 export default function People({
     people,
@@ -48,7 +55,7 @@ export default function People({
     const [creating, setCreating] = useState(newPhone !== undefined);
     const [importing, setImporting] = useState(false);
     const importResult = usePage().flash?.import_result as ImportResult | undefined;
-    const upload = useForm<{ file: File | null }>({ file: null });
+    const upload = useForm<{ file: File | null; group: string }>({ file: null, group: '' });
 
     useEffect(() => {
         if (debounced !== filters.q)
@@ -251,7 +258,7 @@ export default function People({
                             e.preventDefault();
                             upload.post(importMethod.url(), {
                                 forceFormData: true,
-                                onSuccess: () => upload.reset(),
+                                onSuccess: () => upload.reset('file'),
                             });
                         }}
                     >
@@ -263,6 +270,16 @@ export default function People({
                         />
                         {upload.errors.file && (
                             <p className="text-sm text-destructive">{upload.errors.file}</p>
+                        )}
+                        <Input
+                            value={upload.data.group}
+                            aria-label={__('Add to group (optional)')}
+                            placeholder={__('Add to group (optional), e.g. 2024 Patients')}
+                            maxLength={120}
+                            onChange={(e) => upload.setData('group', e.target.value)}
+                        />
+                        {upload.errors.group && (
+                            <p className="text-sm text-destructive">{upload.errors.group}</p>
                         )}
                         {importResult && (
                             <div className="rounded-md border p-3 text-sm">
@@ -276,6 +293,14 @@ export default function People({
                                         },
                                     )}
                                 </p>
+                                {importResult.group && (
+                                    <p>
+                                        {__(':grouped added to the group ":group".', {
+                                            grouped: importResult.grouped ?? 0,
+                                            group: importResult.group,
+                                        })}
+                                    </p>
+                                )}
                                 {importResult.errors.length > 0 && (
                                     <ul className="mt-2 max-h-40 list-disc overflow-y-auto ps-5 text-xs text-muted-foreground">
                                         {importResult.errors.map((err) => (
