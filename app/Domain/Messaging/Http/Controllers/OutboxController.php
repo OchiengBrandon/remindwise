@@ -51,7 +51,13 @@ final class OutboxController extends Controller
             'messages' => $messages,
             'filters' => ['status' => $f['status'] ?? null, 'q' => $f['q'] ?? '', 'batch' => $f['batch'] ?? null, 'category' => $f['category'] ?? null],
             'failed_total' => $retries->count(['category' => $f['category'] ?? null, 'batch' => $f['batch'] ?? null]),
-            'counts' => Message::query()->where('created_at', '>=', now()->subDay())->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            // Same messages as the list (all time, same search/category/send), so the Failed chip and
+            // the Retry all failed button always agree.
+            'counts' => Message::query()->where('direction', 'outbound')
+                ->when($f['category'] ?? null, fn ($q, $c) => $q->where('category', $c))
+                ->when($f['batch'] ?? null, fn ($q, $b) => $q->where('batch_id', $b))
+                ->when($phone !== null, fn ($q) => $q->where('to_address_hash', BlindIndex::of($phone)))
+                ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }
 

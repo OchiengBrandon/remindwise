@@ -18,8 +18,14 @@ use Illuminate\Support\Collection;
  */
 final readonly class RetryFailedMessages
 {
-    /** Final statuses a retry can fix (provider outage, limits, expiry). */
+    /** Final statuses a single, deliberate retry may try again. */
     public const array RETRYABLE = ['failed', 'rejected', 'expired', 'unknown'];
+
+    /**
+     * "Retry all failed" takes exactly the Failed messages (the chip's count): rejections are the
+     * provider refusing the number or content, which a blind bulk retry would only pay for again.
+     */
+    public const array BULK = ['failed'];
 
     public function __construct(private Clock $clock, private OutboxKick $kick) {}
 
@@ -33,7 +39,7 @@ final readonly class RetryFailedMessages
         $this->query($filters)->chunkById(500, function (Collection $messages) use (&$retried): void {
             $ids = $messages->pluck('id');
             $now = $this->clock->now();
-            $retried += Message::query()->whereIn('id', $ids)->whereIn('status', self::RETRYABLE)
+            $retried += Message::query()->whereIn('id', $ids)->whereIn('status', self::BULK)
                 ->update(['status' => 'queued', 'scheduled_for' => $now, 'last_error_code' => null, 'last_error_message' => null, 'updated_at' => $now]);
             // One by one so the event gets its workspace and live screens hear about it.
             $ids->each(fn (string $id) => MessageEvent::query()->create(['message_id' => $id, 'type' => 'retry', 'at' => $now, 'data' => ['manual' => true, 'bulk' => true]]));
@@ -41,7 +47,7 @@ final readonly class RetryFailedMessages
 
         if ($retried > 0) {
             Audit::record('messages.retried', 'Failed messages queued again', null, auth()->user(), extra: ['count' => $retried, 'filters' => array_filter($filters)]);
-            $this->kick->now('sms');
+            $this->kick->now();
         }
 
         return $retried;
@@ -59,7 +65,7 @@ final readonly class RetryFailedMessages
      */
     private function query(array $filters): Builder
     {
-        return Message::query()->where('channel', 'sms')->where('direction', 'outbound')->whereIn('status', self::RETRYABLE)
+        return Message::query()->where('direction', 'outbound')->whereIn('status', self::BULK)
             ->when($filters['category'] ?? null, fn (Builder $q, string $c) => $q->where('category', $c))
             ->when($filters['batch'] ?? null, fn (Builder $q, string $b) => $q->where('batch_id', $b));
     }

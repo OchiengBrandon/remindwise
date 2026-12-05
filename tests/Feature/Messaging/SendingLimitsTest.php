@@ -172,3 +172,14 @@ it('only lets provider managers change delivery report waiting', function (): vo
     $this->actingAs($member)->put("/t/eye/sms/providers/{$this->provider->id}/delivery-reports", ['enabled' => false])->assertForbidden();
     expect($this->provider->fresh()->waitsForDeliveryReports())->toBeTrue();
 });
+
+it('shows the same failed count on the chip and the retry button, over all time', function (): void {
+    resolve(CurrentTenant::class)->runAs($this->tenant, function (): void {
+        Message::factory()->count(2)->create(['status' => 'failed', 'created_at' => now()->subDays(3)]);
+        Message::factory()->create(['status' => 'failed']);
+        Message::factory()->create(['status' => 'rejected']);
+    });
+
+    $this->actingAs($this->owner)->get('/t/eye/sms/outbox')->assertInertia(fn ($page) => $page
+        ->where('counts.failed', 3)->where('failed_total', 3)->where('counts.rejected', 1));
+});
