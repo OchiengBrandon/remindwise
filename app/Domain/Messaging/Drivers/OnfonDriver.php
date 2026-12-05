@@ -44,6 +44,11 @@ final readonly class OnfonDriver implements SmsDriver
             'base_url' => 'https://api.onfonmedia.co.ke/v1/sms',
             'paths' => ['send' => '/SendBulkSMS', 'balance' => '/Balance'],
             'timeout_seconds' => 20,
+            // "callback": wait for delivery reports pushed to the DLR URL; "none": the account cannot
+            // push them, so a message Onfon accepts counts as sent.
+            'dlr_mode' => 'callback',
+            // Body field that carries the DLR URL on each send, for accounts that accept one per request.
+            'callback_url_field' => '',
             // Onfon accounts accept at most 20 numbers per request (message_parameters limit).
             'batch_size' => 20,
             // Reads the account's limit out of a "too many messages" refusal so the batch size adapts.
@@ -68,6 +73,10 @@ final readonly class OnfonDriver implements SmsDriver
             'ApiKey' => $creds['api_key'] ?? '',
             'ClientId' => $creds['client_id'] ?? '',
         ];
+        $callbackField = (string) (($provider->config ?? [])['callback_url_field'] ?? '');
+        if ($callbackField !== '' && $provider->waitsForDeliveryReports()) {
+            $payload[$callbackField] = $provider->deliveryReportUrl();
+        }
 
         try {
             $response = $this->request($provider)->post($this->url($provider, 'send'), $payload);

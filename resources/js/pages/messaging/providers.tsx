@@ -20,7 +20,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useTrans } from '@/lib/i18n';
-import { sendTest, store, test, update } from '@/routes/providers';
+import { deliveryReports, sendTest, store, test, update } from '@/routes/providers';
 
 type Driver = {
     key: string;
@@ -43,6 +43,7 @@ type Provider = {
     last_dlr_at: string | null;
     last_inbound_at: string | null;
     awaiting_reports: number;
+    waits_for_reports: boolean;
     inbound_url: string;
 };
 
@@ -165,11 +166,38 @@ export default function Providers({
                                         {p.awaiting_reports > 0 && (
                                             <span className="mt-1 block rounded-md bg-amber-500/10 px-2 py-1 text-amber-700 dark:text-amber-300">
                                                 {__(
-                                                    ':count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.',
+                                                    ':count messages are still waiting for a delivery report. Ask the provider to set the delivery report URL above on your account, or switch off "Wait for delivery reports" below if they cannot.',
                                                     { count: p.awaiting_reports },
                                                 )}
                                             </span>
                                         )}
+                                    </dd>
+                                    <dt className="text-muted-foreground">
+                                        <label htmlFor={`dlr-${p.id}`}>
+                                            {__('Wait for delivery reports')}
+                                        </label>
+                                    </dt>
+                                    <dd className="flex items-start gap-2 text-xs">
+                                        <Switch
+                                            id={`dlr-${p.id}`}
+                                            checked={p.waits_for_reports}
+                                            onCheckedChange={(enabled) =>
+                                                router.put(
+                                                    deliveryReports.url({ provider: p.id }),
+                                                    { enabled },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        />
+                                        <span className="text-muted-foreground">
+                                            {p.waits_for_reports
+                                                ? __(
+                                                      'On: messages show Delivered when the provider reports it.',
+                                                  )
+                                                : __(
+                                                      'Off: messages the provider accepts show as Sent. Use this when the provider cannot send delivery reports.',
+                                                  )}
+                                        </span>
                                     </dd>
                                     <dt className="text-muted-foreground">
                                         {__('Replies URL (inbox)')}

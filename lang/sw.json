@@ -1062,7 +1062,6 @@
     "Every time": "Kila mara",
     "Last delivery report": "Ripoti ya mwisho ya uwasilishaji",
     "Never received": "Haijawahi kupokelewa",
-    ":count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.": "Ujumbe :count bado unasubiri ripoti ya uwasilishaji. Bandika URL ya ripoti ya uwasilishaji hapo juu kwenye tovuti ya mtoa huduma (callback / DLR URL) ili ionyeshe Imefika.",
     "Replies URL (inbox)": "URL ya majibu (sanduku la ujumbe)",
     "Last reply received": "Jibu la mwisho lililopokelewa",
     "What's new": "Mapya",
@@ -1374,5 +1373,11 @@
     "Retry all failed (:count)": "Jaribu tena zilizoshindwa (:count)",
     "Retry all failed messages?": "Kujaribu tena ujumbe wote ulioshindwa?",
     ":count failed messages will be sent again now. Each one uses SMS credit again.": "Ujumbe :count ulioshindwa utatumwa tena sasa. Kila mmoja utatumia salio la SMS tena.",
-    "Live · updated :time": "Moja kwa moja · imesasishwa :time"
+    "Live · updated :time": "Moja kwa moja · imesasishwa :time",
+    ":count messages are still waiting for a delivery report. Ask the provider to set the delivery report URL above on your account, or switch off \"Wait for delivery reports\" below if they cannot.": ":count ujumbe bado unasubiri ripoti ya kufika. Mwombe mtoa huduma aweke anwani ya ripoti hapo juu kwenye akaunti yako, au zima \"Subiri ripoti za kufika\" hapa chini kama hawawezi.",
+    "Wait for delivery reports": "Subiri ripoti za kufika",
+    "On: messages show Delivered when the provider reports it.": "Imewashwa: ujumbe unaonyesha Imefika mtoa huduma akiripoti.",
+    "Off: messages the provider accepts show as Sent. Use this when the provider cannot send delivery reports.": "Imezimwa: ujumbe unaokubaliwa na mtoa huduma unaonyesha Imetumwa. Tumia hii mtoa huduma asipoweza kutuma ripoti za kufika.",
+    "Messages will wait for delivery reports.": "Ujumbe utasubiri ripoti za kufika.",
+    "Messages accepted by the provider now show as Sent (:count updated).": "Ujumbe uliokubaliwa na mtoa huduma sasa unaonyesha Imetumwa (:count imesasishwa)."
 }

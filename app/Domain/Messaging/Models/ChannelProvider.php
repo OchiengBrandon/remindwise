@@ -45,6 +45,17 @@ class ChannelProvider extends Model
 
     protected $fillable = ['channel', 'driver_key', 'name', 'credentials', 'config', 'default_sender_id', 'dlr_secret', 'is_active', 'is_default', 'health_status', 'health_checked_at', 'last_balance', 'last_balance_at', 'last_dlr_at', 'last_inbound_at'];
 
+    /** False when the provider cannot push delivery reports: accepted messages then count as sent. */
+    public function waitsForDeliveryReports(): bool
+    {
+        return (($this->config ?? [])['dlr_mode'] ?? 'callback') !== 'none';
+    }
+
+    public function deliveryReportUrl(): string
+    {
+        return route('webhooks.sms.dlr', ['provider' => $this->id, 'secret' => $this->dlr_secret]);
+    }
+
     protected function casts(): array
     {
         return [

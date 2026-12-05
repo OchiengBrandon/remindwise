@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Http\Controllers;
 
+use App\Domain\Audit\Support\Audit;
+use App\Domain\Live\Support\LiveStamps;
 use App\Domain\Messaging\Actions\QueueMessage;
 use App\Domain\Messaging\Contracts\SmsDriver;
 use App\Domain\Messaging\Models\ChannelProvider;
@@ -37,8 +39,9 @@ final class ProviderController extends Controller
                 'last_balance_at' => $p->last_balance_at?->toIso8601String(),
                 'last_dlr_at' => $p->last_dlr_at?->toIso8601String(),
                 'last_inbound_at' => $p->last_inbound_at?->toIso8601String(),
-                'awaiting_reports' => Message::query()->where('provider_id', $p->id)->whereIn('status', ['submitted', 'sent'])->where('submitted_at', '<', now()->subMinutes(15))->count(),
-                'dlr_url' => route('webhooks.sms.dlr', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
+                'waits_for_reports' => $p->waitsForDeliveryReports(),
+                'awaiting_reports' => $p->waitsForDeliveryReports() ? Message::query()->where('provider_id', $p->id)->where('status', 'submitted')->where('submitted_at', '<', now()->subMinutes(15))->count() : 0,
+                'dlr_url' => $p->deliveryReportUrl(),
                 'inbound_url' => route('webhooks.sms.inbound', ['provider' => $p->id, 'secret' => $p->dlr_secret]),
             ])->all(),
             'drivers' => array_map(fn (SmsDriver $d): array => ['key' => $d->key(), 'fields' => $d->credentialFields(), 'config' => $d->defaultConfig()], $drivers->all()),
@@ -83,6 +86,28 @@ final class ProviderController extends Controller
         Inertia::flash('toast', ['type' => $result->ok ? 'success' : 'error', 'message' => $result->ok
             ? trim($result->message.' '.($result->balance !== null ? __('Balance: :amount', ['amount' => $result->balance]) : '').' ('.$result->latencyMs.' ms)')
             : $result->message]);
+
+        return back();
+    }
+
+    /**
+     * Turns waiting for delivery reports on or off. Off: messages the provider already accepted and
+     * that are still waiting are shown as sent.
+     */
+    public function deliveryReports(Request $request, ChannelProvider $provider): RedirectResponse
+    {
+        Gate::authorize('providers.manage');
+        $enabled = $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
+        $provider->update(['config' => [...$provider->config ?? [], 'dlr_mode' => $enabled ? 'callback' : 'none']]);
+
+        $moved = $enabled ? 0 : Message::query()->where('provider_id', $provider->id)->where('status', 'submitted')->update(['status' => 'sent', 'updated_at' => now()]);
+        if ($moved > 0) {
+            resolve(LiveStamps::class)->bumpTenant($provider->tenant_id, 'messages');
+        }
+        Audit::record('provider.delivery_reports', $enabled ? 'Waiting for delivery reports' : 'Not waiting for delivery reports', $provider, auth()->user(), extra: ['marked_sent' => $moved]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $enabled
+            ? __('Messages will wait for delivery reports.')
+            : __('Messages accepted by the provider now show as Sent (:count updated).', ['count' => $moved])]);
 
         return back();
     }

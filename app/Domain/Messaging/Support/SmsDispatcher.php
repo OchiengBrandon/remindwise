@@ -142,7 +142,7 @@ final readonly class SmsDispatcher
         foreach ($chunk as $message) {
             if (array_key_exists($message->id, $result->accepted)) {
                 $message->forceFill([
-                    'status' => 'submitted', 'provider_id' => $provider->id, 'sender_id' => $sender,
+                    'status' => $provider->waitsForDeliveryReports() ? 'submitted' : 'sent', 'provider_id' => $provider->id, 'sender_id' => $sender,
                     'provider_message_id' => $result->accepted[$message->id], 'submitted_at' => $this->clock->now(),
                     'attempts' => $message->attempts + 1,
                 ])->save();

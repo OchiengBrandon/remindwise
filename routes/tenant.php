@@ -86,6 +86,7 @@ Route::get('sms/providers', [ProviderController::class, 'index'])->name('provide
 Route::post('sms/providers', [ProviderController::class, 'store'])->name('providers.store');
 Route::put('sms/providers/{provider}', [ProviderController::class, 'update'])->name('providers.update');
 Route::post('sms/providers/{provider}/test', [ProviderController::class, 'test'])->name('providers.test');
+Route::put('sms/providers/{provider}/delivery-reports', [ProviderController::class, 'deliveryReports'])->name('providers.delivery-reports');
 Route::post('sms/providers/{provider}/send-test', [ProviderController::class, 'sendTest'])->name('providers.send-test');
 
 Route::get('email', [EmailProviderController::class, 'index'])->name('email.index');

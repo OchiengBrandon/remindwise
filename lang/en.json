@@ -1062,7 +1062,6 @@
     "Every time": "Every time",
     "Last delivery report": "Last delivery report",
     "Never received": "Never received",
-    ":count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.": ":count messages are still waiting for a delivery report. Paste the delivery report URL above into the provider portal (callback / DLR URL) so they turn Delivered.",
     "Replies URL (inbox)": "Replies URL (inbox)",
     "Last reply received": "Last reply received",
     "What's new": "What's new",
@@ -1374,5 +1373,11 @@
     "Retry all failed (:count)": "Retry all failed (:count)",
     "Retry all failed messages?": "Retry all failed messages?",
     ":count failed messages will be sent again now. Each one uses SMS credit again.": ":count failed messages will be sent again now. Each one uses SMS credit again.",
-    "Live · updated :time": "Live · updated :time"
+    "Live · updated :time": "Live · updated :time",
+    ":count messages are still waiting for a delivery report. Ask the provider to set the delivery report URL above on your account, or switch off \"Wait for delivery reports\" below if they cannot.": ":count messages are still waiting for a delivery report. Ask the provider to set the delivery report URL above on your account, or switch off \"Wait for delivery reports\" below if they cannot.",
+    "Wait for delivery reports": "Wait for delivery reports",
+    "On: messages show Delivered when the provider reports it.": "On: messages show Delivered when the provider reports it.",
+    "Off: messages the provider accepts show as Sent. Use this when the provider cannot send delivery reports.": "Off: messages the provider accepts show as Sent. Use this when the provider cannot send delivery reports.",
+    "Messages will wait for delivery reports.": "Messages will wait for delivery reports.",
+    "Messages accepted by the provider now show as Sent (:count updated).": "Messages accepted by the provider now show as Sent (:count updated)."
 }

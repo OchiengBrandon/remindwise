@@ -193,3 +193,7 @@ staff (plain language, no product name; the UI shows the name from settings).
 - "Retry all failed" (`RetryFailedMessages`) re-queues failed/rejected/expired/unknown outbound SMS matching the log's category/send filters, logs a `retry` event per message, audits the bulk action and kicks sending.
 - Balance: `ProviderBalance` asks the provider after each successful send batch (forced) and when a page polls the `balance` live channel and the figure is older than `messaging.balance_refresh_seconds` (30); a 3-second per-provider lock stops duplicate calls. Saving the balance moves the `balance` live stamp, so the dashboard reloads just the provider card.
 
+## Providers without delivery reports
+- No Onfon v1 endpoint to pull delivery status could be confirmed (official docs host unreachable; the third-party SDK shows only a push `dlr-url` on another API surface). So provider config gets `dlr_mode` (`callback` | `none`, switch on the providers page) and `callback_url_field` (empty by default: when the account accepts a DLR URL per request, set the body field name and the URL is sent with every message).
+- `dlr_mode = none`: accepted messages are stored as `sent` (not `submitted`), they don't count as awaiting a report, and switching it off moves messages still `submitted` for that provider to `sent` (audited).
+

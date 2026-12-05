@@ -140,3 +140,35 @@ it('keeps the balance check quiet for inactive providers', function (): void {
 
     Http::assertNothingSent();
 });
+
+it('shows accepted messages as sent when the provider cannot send delivery reports', function (): void {
+    fakeOnfonWithLimit(20);
+    $waiting = resolve(CurrentTenant::class)->runAs($this->tenant, fn () => Message::factory()->create(['status' => 'submitted', 'provider_id' => $this->provider->id, 'submitted_at' => now()->subHour()]));
+
+    $this->actingAs($this->owner)->get('/t/eye/sms/providers')->assertInertia(fn ($page) => $page->where('providers.0.awaiting_reports', 1)->where('providers.0.waits_for_reports', true));
+    $this->put("/t/eye/sms/providers/{$this->provider->id}/delivery-reports", ['enabled' => false])->assertRedirect();
+
+    expect($waiting->fresh()->status)->toBe('sent')->and($this->provider->fresh()->waitsForDeliveryReports())->toBeFalse();
+    $this->get('/t/eye/sms/providers')->assertInertia(fn ($page) => $page->where('providers.0.awaiting_reports', 0));
+
+    $next = resolve(CurrentTenant::class)->runAs($this->tenant, fn () => Message::factory()->create(['provider_id' => $this->provider->id]));
+    resolve(SmsDispatcher::class)->run();
+    expect($next->fresh()->status)->toBe('sent');
+});
+
+it('sends the delivery report URL with each message when a callback field is configured', function (): void {
+    fakeOnfonWithLimit(20);
+    $this->provider->update(['config' => [...$this->provider->config, 'callback_url_field' => 'CallbackUrl']]);
+    resolve(CurrentTenant::class)->runAs($this->tenant, fn () => Message::factory()->create(['provider_id' => $this->provider->id]));
+
+    resolve(SmsDispatcher::class)->run();
+
+    Http::assertSent(fn (Request $r): bool => str_ends_with($r->url(), '/SendBulkSMS') && $r['CallbackUrl'] === $this->provider->fresh()->deliveryReportUrl());
+});
+
+it('only lets provider managers change delivery report waiting', function (): void {
+    $member = User::factory()->memberOf($this->tenant)->create();
+
+    $this->actingAs($member)->put("/t/eye/sms/providers/{$this->provider->id}/delivery-reports", ['enabled' => false])->assertForbidden();
+    expect($this->provider->fresh()->waitsForDeliveryReports())->toBeTrue();
+});
