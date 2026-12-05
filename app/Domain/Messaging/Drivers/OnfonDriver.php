@@ -44,7 +44,10 @@ final readonly class OnfonDriver implements SmsDriver
             'base_url' => 'https://api.onfonmedia.co.ke/v1/sms',
             'paths' => ['send' => '/SendBulkSMS', 'balance' => '/Balance'],
             'timeout_seconds' => 20,
-            'batch_size' => 100,
+            // Onfon accounts accept at most 20 numbers per request (message_parameters limit).
+            'batch_size' => 20,
+            // Reads the account's limit out of a "too many messages" refusal so the batch size adapts.
+            'batch_limit_pattern' => '/max(?:imum)?\\s+number\\s+of\\s+messages\\D*(\\d+)/i',
             'status_map' => [
                 'DELIVRD' => 'delivered', 'DELIVERED' => 'delivered', 'DELIVEREDTOTERMINAL' => 'delivered',
                 'UNDELIV' => 'failed', 'UNDELIVERABLE' => 'failed', 'FAILED' => 'failed', 'ABSENT' => 'failed',
@@ -73,6 +76,11 @@ final readonly class OnfonDriver implements SmsDriver
         }
 
         $body = $response->json();
+        $limit = is_array($body) ? $this->batchLimit($provider, $body) : null;
+        if ($limit !== null && $limit < count($batch)) {
+            return new SendResult([], $this->allFailed($batch, 'batch_limit', __('The provider accepts at most :count messages per request.', ['count' => $limit]), true)->failed, $limit);
+        }
+
         if (! $response->successful() || ! is_array($body)) {
             return $this->allFailed($batch, 'http_'.$response->status(), mb_substr($response->body(), 0, 300), $response->serverError());
         }
@@ -162,6 +170,30 @@ final readonly class OnfonDriver implements SmsDriver
             'error' => isset($input['errorCode']) && (string) $input['errorCode'] !== '000' && (string) $input['errorCode'] !== '0' ? (string) $input['errorCode'] : null,
             'at' => isset($input['doneDate']) ? (string) $input['doneDate'] : null,
         ]];
+    }
+
+    /**
+     * The per-request message limit named in a refusal (top-level or per-number description).
+     *
+     * @param  array<mixed>  $body
+     */
+    private function batchLimit(ChannelProvider $provider, array $body): ?int
+    {
+        $pattern = (string) (($provider->config ?? [])['batch_limit_pattern'] ?? $this->defaultConfig()['batch_limit_pattern']);
+        $texts = [(string) ($body['ErrorDescription'] ?? '')];
+        foreach ((array) ($body['Data'] ?? []) as $row) {
+            if (is_array($row)) {
+                $texts[] = (string) ($row['MessageErrorDescription'] ?? '');
+            }
+        }
+
+        foreach ($texts as $text) {
+            if ($text !== '' && @preg_match($pattern, $text, $m) === 1 && isset($m[1]) && (int) $m[1] > 0) {
+                return (int) $m[1];
+            }
+        }
+
+        return null;
     }
 
     /** "KSh7578560.8000" → "7578560.80" (tolerant: strips any non-numeric prefix). */

@@ -30,7 +30,7 @@ it('sends through Onfon, records the message id and applies the delivery report'
 
     $message = $message->fresh();
     expect($message->status)->toBe('submitted')->and($message->provider_message_id)->toBe('abc-123');
-    Http::assertSent(fn ($r): bool => $r['SenderId'] === 'EYECLINIC' && $r['MessageParameters'][0]['Number'] === '254712345678' && $r->header('AccessKey') === ['a']);
+    Http::assertSent(fn ($r): bool => str_ends_with($r->url(), '/SendBulkSMS') && $r['SenderId'] === 'EYECLINIC' && $r['MessageParameters'][0]['Number'] === '254712345678' && $r->header('AccessKey') === ['a']);
 
     $this->get("/webhooks/sms/dlr/{$this->provider->id}/wrong?messageId=abc-123&status=DELIVRD")->assertNotFound();
     $this->get("/webhooks/sms/dlr/{$this->provider->id}/{$this->provider->dlr_secret}?messageId=abc-123&status=DELIVRD&errorCode=000")->assertOk();

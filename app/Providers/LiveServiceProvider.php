@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Live\Support\LiveStamps;
+use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Conversation;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Models\MessageEvent;
@@ -33,6 +34,11 @@ final class LiveServiceProvider extends ServiceProvider
             }
         });
         MessageEvent::created(static fn (MessageEvent $event) => $stamps()->bumpTenant($event->tenant_id, 'messages'));
+        ChannelProvider::saved(static function (ChannelProvider $provider) use ($stamps): void {
+            if ($provider->wasChanged(['last_balance', 'last_balance_at', 'health_status']) || $provider->wasRecentlyCreated) {
+                $stamps()->bumpTenant($provider->tenant_id, 'balance');
+            }
+        });
         Conversation::saved(static fn (Conversation $conversation) => $stamps()->bumpTenant($conversation->tenant_id, 'inbox'));
         DatabaseNotification::created(static fn (DatabaseNotification $n) => $stamps()->bumpUser(
             is_int($n->notifiable_id) || is_string($n->notifiable_id) ? $n->notifiable_id : null,

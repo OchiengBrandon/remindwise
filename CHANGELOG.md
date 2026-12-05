@@ -1,5 +1,12 @@
 # What's new
 
+## 5 December 2026
+
+SMS sending
+- Fixed: bulk messages to many people failed with "Max Number of Messages … is set to 20". Messages now go to Onfon in groups of 20, and if the account's limit is different, the system picks it up from Onfon's reply and adjusts by itself.
+- New "Retry all failed" button on the message log sends every failed message again in one click (it follows the category or send you have filtered on).
+- The SMS balance on the dashboard now updates live: after every send and every 30 seconds while the dashboard is open, with the time it was last updated.
+
 ## 3 December 2026
 
 Patient import

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Http\Controllers;
 
+use App\Domain\Messaging\Actions\RetryFailedMessages;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Models\MessageEvent;
 use App\Domain\Messaging\Support\OutboxKick;
@@ -20,7 +21,7 @@ use Inertia\Response;
 /** Outbox / log (spec 08 §5.4): filters, timeline, retry failed, cancel scheduled. */
 final class OutboxController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, RetryFailedMessages $retries): Response
     {
         Gate::authorize('messages.view_log');
         $f = $request->validate([
@@ -49,6 +50,7 @@ final class OutboxController extends Controller
         return Inertia::render('messaging/outbox', [
             'messages' => $messages,
             'filters' => ['status' => $f['status'] ?? null, 'q' => $f['q'] ?? '', 'batch' => $f['batch'] ?? null, 'category' => $f['category'] ?? null],
+            'failed_total' => $retries->count(['category' => $f['category'] ?? null, 'batch' => $f['batch'] ?? null]),
             'counts' => Message::query()->where('created_at', '>=', now()->subDay())->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }
@@ -63,10 +65,24 @@ final class OutboxController extends Controller
     public function retry(Message $message): RedirectResponse
     {
         Gate::authorize('messages.send');
-        abort_unless(in_array($message->status, ['failed', 'rejected', 'expired', 'unknown'], true), 422, __('Only failed messages can be retried.'));
+        abort_unless(in_array($message->status, RetryFailedMessages::RETRYABLE, true), 422, __('Only failed messages can be retried.'));
         $message->forceFill(['status' => 'queued', 'scheduled_for' => now(), 'last_error_code' => null, 'last_error_message' => null])->save();
         MessageEvent::query()->create(['message_id' => $message->id, 'type' => 'retry', 'at' => now(), 'data' => ['manual' => true]]);
         resolve(OutboxKick::class)->now('sms');
+
+        return back();
+    }
+
+    /** Queues every failed message that matches the log filters (category, send) again. */
+    public function retryFailed(Request $request, RetryFailedMessages $retries): RedirectResponse
+    {
+        Gate::authorize('messages.send');
+        $f = $request->validate([
+            'category' => ['nullable', 'string', 'max:20'],
+            'batch' => ['nullable', 'string', 'max:26'],
+        ]);
+        $count = $retries->handle(['category' => $f['category'] ?? null, 'batch' => $f['batch'] ?? null]);
+        Inertia::flash('toast', ['type' => $count > 0 ? 'success' : 'info', 'message' => $count > 0 ? __(':count failed messages are being sent again.', ['count' => $count]) : __('There are no failed messages to retry.')]);
 
         return back();
     }

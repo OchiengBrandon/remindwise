@@ -55,7 +55,7 @@ final class DashboardController extends Controller
             'statuses' => StatusPipeline::all(),
             'trend' => $series->trend($today, $tz),
             'ahead' => $series->ahead($today, $tz),
-            'provider' => $provider === null ? null : ['name' => $provider->name, 'balance' => $provider->last_balance['amount'] ?? null, 'health' => $provider->health_status],
+            'provider' => $provider === null ? null : ['name' => $provider->name, 'balance' => $provider->last_balance['amount'] ?? null, 'balance_at' => $provider->last_balance_at?->toIso8601String(), 'health' => $provider->health_status],
         ]);
     }
 }

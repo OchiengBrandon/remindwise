@@ -74,7 +74,12 @@ export default function Dashboard({
     statuses: StatusDef[];
     trend: TrendDay[];
     ahead: AheadDay[];
-    provider: { name: string; balance: string | null; health: string } | null;
+    provider: {
+        name: string;
+        balance: string | null;
+        balance_at: string | null;
+        health: string;
+    } | null;
 }) {
     const __ = useTrans();
     const term = useTerm();
@@ -82,6 +87,8 @@ export default function Dashboard({
     // Time-based figures (today, next 7 days) refresh each minute; message figures as soon as they change.
     usePoll(60_000);
     useLive('messages', () => router.reload());
+    // The balance is asked of the provider after each send and while this page is open.
+    useLive('balance', () => router.reload({ only: ['provider'] }));
     const { locale } = usePage().props;
     const status = (key: string) => statuses.find((s) => s.key === key);
     const appointmentsTrend = trend.map((d) => d.appointments);
@@ -315,6 +322,23 @@ export default function Dashboard({
                                         <p className="font-display text-4xl leading-tight tabular-nums">
                                             {provider.balance ?? '—'}
                                         </p>
+                                        {provider.balance_at && (
+                                            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                                                <span
+                                                    className="size-1.5 animate-pulse rounded-full bg-success"
+                                                    aria-hidden
+                                                />
+                                                {__('Live · updated :time', {
+                                                    time: new Date(
+                                                        provider.balance_at,
+                                                    ).toLocaleTimeString([], {
+                                                        hour: '2-digit',
+                                                        minute: '2-digit',
+                                                        second: '2-digit',
+                                                    }),
+                                                })}
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="flex items-center justify-between rounded-full bg-accent px-4 py-2">
                                         <span className="text-muted-foreground">

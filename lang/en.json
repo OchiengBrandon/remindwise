@@ -1367,5 +1367,12 @@
     "This page needs an internet connection. Check your Wi-Fi or mobile data; the page opens again by itself when you are back online.": "This page needs an internet connection. Check your Wi-Fi or mobile data; the page opens again by itself when you are back online.",
     "Try again": "Try again",
     "Reminders and messages for your customers, by SMS and email.": "Reminders and messages for your customers, by SMS and email.",
-    "Account menu": "Account menu"
+    "Account menu": "Account menu",
+    "The provider accepts at most :count messages per request.": "The provider accepts at most :count messages per request.",
+    ":count failed messages are being sent again.": ":count failed messages are being sent again.",
+    "There are no failed messages to retry.": "There are no failed messages to retry.",
+    "Retry all failed (:count)": "Retry all failed (:count)",
+    "Retry all failed messages?": "Retry all failed messages?",
+    ":count failed messages will be sent again now. Each one uses SMS credit again.": ":count failed messages will be sent again now. Each one uses SMS credit again.",
+    "Live · updated :time": "Live · updated :time"
 }

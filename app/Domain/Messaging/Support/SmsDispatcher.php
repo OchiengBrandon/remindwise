@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Support;
 
+use App\Domain\Messaging\Contracts\SmsDriver;
 use App\Domain\Messaging\Data\OutboundSms;
 use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Message;
@@ -24,7 +25,7 @@ final readonly class SmsDispatcher
 {
     public const string LOCK = 'remindwise:sms-dispatch';
 
-    public function __construct(private DriverRegistry $drivers, private CurrentTenant $current, private Clock $clock, private OutboxRecorder $recorder) {}
+    public function __construct(private DriverRegistry $drivers, private CurrentTenant $current, private Clock $clock, private OutboxRecorder $recorder, private ProviderBalance $balance) {}
 
     /** @return int messages handed to providers */
     public function run(int $limit = 500): int
@@ -94,40 +95,77 @@ final readonly class SmsDispatcher
 
             $driver = $this->drivers->get($provider->driver_key);
             $size = max(1, (int) (($provider->config ?? [])['batch_size'] ?? 100));
+            $before = $sent;
             foreach ($group->chunk($size) as $chunk) {
-                $sender = (string) ($chunk->first()->sender_id ?? $provider->default_sender_id ?? '');
-                $batch = array_values($chunk->map(fn (Message $m): OutboundSms => new OutboundSms($m->id, $m->to_address, $m->body_rendered, $m->encoding === 'UCS2'))->all());
-
-                try {
-                    $result = $driver->send($provider, $sender, $batch);
-                } catch (Throwable $e) {
-                    Log::error('sms driver crashed', ['driver' => $provider->driver_key, 'error' => $e->getMessage()]);
-                    $chunk->each(fn (Message $m) => $this->fail($m, 'driver_error', $e->getMessage(), true));
-
-                    continue;
-                }
-
-                foreach ($chunk as $message) {
-                    if (array_key_exists($message->id, $result->accepted)) {
-                        $message->forceFill([
-                            'status' => 'submitted', 'provider_id' => $provider->id, 'sender_id' => $sender,
-                            'provider_message_id' => $result->accepted[$message->id], 'submitted_at' => $this->clock->now(),
-                            'attempts' => $message->attempts + 1,
-                        ])->save();
-                        $this->event($message, 'submitted', ['provider_message_id' => $result->accepted[$message->id]]);
-                        if ($provider->driver_key === 'log' && (($provider->config ?? [])['mark_delivered'] ?? true)) {
-                            $this->deliver($message, 'delivered', 'LOG', null);
-                        }
-                        $sent++;
-                    } else {
-                        $f = $result->failed[$message->id] ?? ['code' => 'no_result', 'message' => '', 'retryable' => false];
-                        $this->fail($message, $f['code'], $f['message'], $f['retryable']);
-                    }
-                }
+                $sent += $this->sendChunk($provider, $driver, $chunk->values(), true);
+            }
+            // Credit was spent: show the new balance straight away.
+            if ($sent > $before) {
+                $this->balance->refresh($provider, force: true);
             }
         }
 
         return $sent;
+    }
+
+    /**
+     * Sends one batch. When the provider says the batch is too big, its limit is saved as the
+     * provider's batch size and the same messages go out again straight away in smaller batches.
+     *
+     * @param  Collection<int, Message>  $chunk
+     */
+    private function sendChunk(ChannelProvider $provider, SmsDriver $driver, Collection $chunk, bool $mayResplit): int
+    {
+        $sender = (string) ($chunk->first()->sender_id ?? $provider->default_sender_id ?? '');
+        $batch = array_values($chunk->map(fn (Message $m): OutboundSms => new OutboundSms($m->id, $m->to_address, $m->body_rendered, $m->encoding === 'UCS2'))->all());
+
+        try {
+            $result = $driver->send($provider, $sender, $batch);
+        } catch (Throwable $e) {
+            Log::error('sms driver crashed', ['driver' => $provider->driver_key, 'error' => $e->getMessage()]);
+            $chunk->each(fn (Message $m) => $this->fail($m, 'driver_error', $e->getMessage(), true));
+
+            return 0;
+        }
+
+        if ($mayResplit && $result->batchLimit !== null && $result->batchLimit < $chunk->count()) {
+            $this->shrinkBatchSize($provider, $result->batchLimit);
+            $sent = 0;
+            foreach ($chunk->chunk($result->batchLimit) as $smaller) {
+                $sent += $this->sendChunk($provider, $driver, $smaller->values(), false);
+            }
+
+            return $sent;
+        }
+
+        $sent = 0;
+        foreach ($chunk as $message) {
+            if (array_key_exists($message->id, $result->accepted)) {
+                $message->forceFill([
+                    'status' => 'submitted', 'provider_id' => $provider->id, 'sender_id' => $sender,
+                    'provider_message_id' => $result->accepted[$message->id], 'submitted_at' => $this->clock->now(),
+                    'attempts' => $message->attempts + 1,
+                ])->save();
+                $this->event($message, 'submitted', ['provider_message_id' => $result->accepted[$message->id]]);
+                if ($provider->driver_key === 'log' && (($provider->config ?? [])['mark_delivered'] ?? true)) {
+                    $this->deliver($message, 'delivered', 'LOG', null);
+                }
+                $sent++;
+            } else {
+                $f = $result->failed[$message->id] ?? ['code' => 'no_result', 'message' => '', 'retryable' => false];
+                $this->fail($message, $f['code'], $f['message'], $f['retryable']);
+            }
+        }
+
+        return $sent;
+    }
+
+    private function shrinkBatchSize(ChannelProvider $provider, int $limit): void
+    {
+        $config = $provider->config ?? [];
+        $config['batch_size'] = $limit;
+        $provider->forceFill(['config' => $config])->save();
+        Log::info('sms batch size lowered to the provider limit', ['provider' => $provider->id, 'batch_size' => $limit]);
     }
 
     /** Applies a delivery report to a message. */

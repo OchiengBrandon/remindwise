@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 final class LiveStamps
 {
     /** Workspace-wide channels a page may follow. */
-    public const array TENANT_CHANNELS = ['messages', 'inbox'];
+    public const array TENANT_CHANNELS = ['messages', 'inbox', 'balance'];
 
     /** Per-user channels. */
     public const array USER_CHANNELS = ['notifications'];

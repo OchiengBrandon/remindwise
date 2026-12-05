@@ -123,6 +123,7 @@ return [
         'messaging.retry.max_attempts' => ['int', 3, 'P', 'Delivery attempts', 'Majaribio ya kutuma', ['section' => 'retry', 'options' => ['min' => 1, 'max' => 10]]],
         'messaging.retry.backoff' => ['json', [60, 300, 1800], 'P', 'Retry delays (seconds)', 'Muda wa kusubiri (sekunde)', ['section' => 'retry']],
         'messaging.paused' => ['bool', false, 'PT', 'Pause all messaging', 'Simamisha ujumbe wote', []],
+        'messaging.balance_refresh_seconds' => ['int', 30, 'P', 'Refresh the SMS credit balance every (seconds) while it is on screen', 'Onyesha upya salio la SMS kila (sekunde) likiwa kwenye skrini', ['options' => ['min' => 10, 'max' => 3600]]],
         'messaging.send_immediately' => ['bool', true, 'P', 'Send right away instead of waiting for the next minute', 'Tuma papo hapo badala ya kusubiri dakika inayofuata', []],
     ],
     'sms' => [

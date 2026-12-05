@@ -188,3 +188,8 @@ staff (plain language, no product name; the UI shows the name from settings).
 - Default heading font is now Inter (data migration `2026_12_08_000100_heading_font_inter` changes it only where it was never edited). Capitals, weight and tracking follow the heading font through `--app-heading-transform/-weight/-tracking`; only fonts in `ThemeTokens::CONDENSED_HEADING_FONTS` (Oswald) are drawn in capitals, so a tenant that picks Oswald keeps the old look.
 - The fold button sits in the sidebar header on desktop; the top-bar trigger shows on phones only. The account menu moved from the sidebar footer to an avatar in the top bar, and the footer gained a direct Sign out.
 
+## Provider batch limits, bulk retry, live balance
+- Onfon refuses requests with more numbers than the account's `message_parameters` limit (20 by default). The driver default `batch_size` is 20 (data migration lowers saved providers above 20). When a refusal names a limit (`batch_limit_pattern` in provider config), `SendResult::batchLimit` carries it; the dispatcher saves it as the provider's `batch_size` and re-sends the same messages at once in smaller batches (one re-split, no attempt counted).
+- "Retry all failed" (`RetryFailedMessages`) re-queues failed/rejected/expired/unknown outbound SMS matching the log's category/send filters, logs a `retry` event per message, audits the bulk action and kicks sending.
+- Balance: `ProviderBalance` asks the provider after each successful send batch (forced) and when a page polls the `balance` live channel and the figure is older than `messaging.balance_refresh_seconds` (30); a 3-second per-provider lock stops duplicate calls. Saving the balance moves the `balance` live stamp, so the dashboard reloads just the provider card.
+

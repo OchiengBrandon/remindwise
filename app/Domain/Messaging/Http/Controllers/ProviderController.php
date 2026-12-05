@@ -9,8 +9,8 @@ use App\Domain\Messaging\Contracts\SmsDriver;
 use App\Domain\Messaging\Models\ChannelProvider;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Support\DriverRegistry;
+use App\Domain\Messaging\Support\ProviderBalance;
 use App\Http\Controllers\Controller;
-use App\Support\Clock\Clock;
 use App\Support\Phone\PhoneNormalizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,16 +75,10 @@ final class ProviderController extends Controller
         return back();
     }
 
-    public function test(ChannelProvider $provider, DriverRegistry $drivers, Clock $clock): RedirectResponse
+    public function test(ChannelProvider $provider, ProviderBalance $balance): RedirectResponse
     {
         Gate::authorize('providers.manage');
-        $result = $drivers->get($provider->driver_key)->test($provider);
-        $provider->forceFill([
-            'health_status' => $result->ok ? 'healthy' : 'down',
-            'health_checked_at' => $clock->now(),
-            'last_balance' => $result->balance !== null ? ['amount' => $result->balance] : $provider->last_balance,
-            'last_balance_at' => $result->balance !== null ? $clock->now() : $provider->last_balance_at,
-        ])->save();
+        $result = $balance->check($provider);
 
         Inertia::flash('toast', ['type' => $result->ok ? 'success' : 'error', 'message' => $result->ok
             ? trim($result->message.' '.($result->balance !== null ? __('Balance: :amount', ['amount' => $result->balance]) : '').' ('.$result->latencyMs.' ms)')

@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { RotateCcw, Send, XCircle } from 'lucide-react';
 import { useState } from 'react';
-import { useLive } from '@/hooks/use-live';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { SimplePagination, type PageMeta } from '@/components/data/pagination';
 import { EmptyState } from '@/components/foundation/states';
 import { PageHeader } from '@/components/layout/page-header';
@@ -9,8 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useLive } from '@/hooks/use-live';
 import { useTrans } from '@/lib/i18n';
-import { cancel, events as eventsRoute, index, retry } from '@/routes/outbox';
+import { cancel, events as eventsRoute, index, retry, retryFailed } from '@/routes/outbox';
 import { show as personShow } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
 
@@ -56,16 +57,18 @@ export default function Outbox({
     messages,
     filters,
     counts,
+    failed_total: failedTotal,
 }: {
     messages: PageMeta & { data: Row[]; total: number };
-    filters: { status: string | null; q: string; batch: string | null };
+    filters: { status: string | null; q: string; batch: string | null; category: string | null };
     counts: Record<string, number>;
+    failed_total: number;
 }) {
     const __ = useTrans();
     const [q, setQ] = useState(filters.q);
     const [open, setOpen] = useState<Row | null>(null);
     const [timeline, setTimeline] = useState<Event[]>([]);
-    useLive('messages', () => router.reload({ only: ['messages', 'counts'] }));
+    useLive('messages', () => router.reload({ only: ['messages', 'counts', 'failed_total'] }));
     const go = (next: Record<string, string | null | undefined>) =>
         router.get(
             index.url(),
@@ -92,12 +95,43 @@ export default function Outbox({
                     title={__('Message log')}
                     description={__(':count messages', { count: messages.total })}
                     actions={
-                        <Button size="sm" asChild>
-                            <Link href={sendCreate.url()}>
-                                <Send className="size-4" />
-                                {__('Send SMS')}
-                            </Link>
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                            {failedTotal > 0 && (
+                                <ConfirmDialog
+                                    destructive={false}
+                                    trigger={
+                                        <Button size="sm" variant="outline">
+                                            <RotateCcw className="size-4" />
+                                            {__('Retry all failed (:count)', {
+                                                count: failedTotal,
+                                            })}
+                                        </Button>
+                                    }
+                                    title={__('Retry all failed messages?')}
+                                    description={__(
+                                        ':count failed messages will be sent again now. Each one uses SMS credit again.',
+                                        { count: failedTotal },
+                                    )}
+                                    confirmLabel={__('Retry all')}
+                                    onConfirm={(close) =>
+                                        router.post(
+                                            retryFailed.url(),
+                                            {
+                                                category: filters.category,
+                                                batch: filters.batch,
+                                            },
+                                            { preserveScroll: true, onFinish: close },
+                                        )
+                                    }
+                                />
+                            )}
+                            <Button size="sm" asChild>
+                                <Link href={sendCreate.url()}>
+                                    <Send className="size-4" />
+                                    {__('Send SMS')}
+                                </Link>
+                            </Button>
+                        </div>
                     }
                 />
                 <div className="flex flex-wrap items-center gap-2">

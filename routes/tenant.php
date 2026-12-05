@@ -118,6 +118,7 @@ Route::get('sms/send', [SendController::class, 'create'])->name('send.create');
 Route::post('sms/send/review', [SendController::class, 'review'])->name('send.review');
 Route::post('sms/send', [SendController::class, 'store'])->name('send.store');
 Route::get('sms/outbox', [OutboxController::class, 'index'])->name('outbox.index');
+Route::post('sms/outbox/retry-failed', [OutboxController::class, 'retryFailed'])->middleware('throttle:10,1')->name('outbox.retry-failed');
 Route::get('sms/outbox/{message}/events', [OutboxController::class, 'events'])->name('outbox.events');
 Route::post('sms/outbox/{message}/retry', [OutboxController::class, 'retry'])->name('outbox.retry');
 Route::post('sms/outbox/{message}/cancel', [OutboxController::class, 'cancel'])->name('outbox.cancel');

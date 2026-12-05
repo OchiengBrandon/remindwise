@@ -1367,5 +1367,12 @@
     "This page needs an internet connection. Check your Wi-Fi or mobile data; the page opens again by itself when you are back online.": "Ukurasa huu unahitaji mtandao. Kagua Wi-Fi au data ya simu; ukurasa utafunguka wenyewe ukirudi mtandaoni.",
     "Try again": "Jaribu tena",
     "Reminders and messages for your customers, by SMS and email.": "Vikumbusho na ujumbe kwa wateja wako, kwa SMS na barua pepe.",
-    "Account menu": "Menyu ya akaunti"
+    "Account menu": "Menyu ya akaunti",
+    "The provider accepts at most :count messages per request.": "Mtoa huduma anakubali ujumbe :count tu kwa ombi moja.",
+    ":count failed messages are being sent again.": "Ujumbe :count ulioshindwa unatumwa tena.",
+    "There are no failed messages to retry.": "Hakuna ujumbe ulioshindwa wa kujaribu tena.",
+    "Retry all failed (:count)": "Jaribu tena zilizoshindwa (:count)",
+    "Retry all failed messages?": "Kujaribu tena ujumbe wote ulioshindwa?",
+    ":count failed messages will be sent again now. Each one uses SMS credit again.": "Ujumbe :count ulioshindwa utatumwa tena sasa. Kila mmoja utatumia salio la SMS tena.",
+    "Live · updated :time": "Moja kwa moja · imesasishwa :time"
 }
