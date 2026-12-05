@@ -197,3 +197,8 @@ staff (plain language, no product name; the UI shows the name from settings).
 - No Onfon v1 endpoint to pull delivery status could be confirmed (official docs host unreachable; the third-party SDK shows only a push `dlr-url` on another API surface). So provider config gets `dlr_mode` (`callback` | `none`, switch on the providers page) and `callback_url_field` (empty by default: when the account accepts a DLR URL per request, set the body field name and the URL is sent with every message).
 - `dlr_mode = none`: accepted messages are stored as `sent` (not `submitted`), they don't count as awaiting a report, and switching it off moves messages still `submitted` for that provider to `sent` (audited).
 
+## "Not received" and deleting failed messages
+- A send is a `batch_id`. "Never got it" = a message of that send not in submitted/sent/delivered, with no reached outbound message to the same number carrying the same text (any send) or any text from a re-send of this send (`source_type = resend`, `source_id = batch`). Compared in SQL on `to_address_hash` + `body_rendered` (not encrypted).
+- "Send again" is a new bulk send (SendBulk with `resend_of`) to those recipients with the edited text, so consent/opt-out checks, idempotency and personalisation work as for any send; needs `messages.send_bulk`.
+- "Delete all failed" hard-deletes exactly the Failed set "Retry all failed" would take (same filters), timelines cascade, count audited; needs the new `messages.delete` permission (owners have it; other roles get it in Roles).
+

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging\Http\Controllers;
 
+use App\Domain\Messaging\Actions\DeleteFailedMessages;
 use App\Domain\Messaging\Actions\RetryFailedMessages;
 use App\Domain\Messaging\Models\Message;
 use App\Domain\Messaging\Models\MessageEvent;
@@ -89,6 +90,20 @@ final class OutboxController extends Controller
         ]);
         $count = $retries->handle(['category' => $f['category'] ?? null, 'batch' => $f['batch'] ?? null]);
         Inertia::flash('toast', ['type' => $count > 0 ? 'success' : 'info', 'message' => $count > 0 ? __(':count failed messages are being sent again.', ['count' => $count]) : __('There are no failed messages to retry.')]);
+
+        return back();
+    }
+
+    /** Deletes every failed message that matches the log filters (category, send). */
+    public function deleteFailed(Request $request, DeleteFailedMessages $delete): RedirectResponse
+    {
+        Gate::authorize('messages.delete');
+        $f = $request->validate([
+            'category' => ['nullable', 'string', 'max:20'],
+            'batch' => ['nullable', 'string', 'max:26'],
+        ]);
+        $count = $delete->handle(['category' => $f['category'] ?? null, 'batch' => $f['batch'] ?? null]);
+        Inertia::flash('toast', ['type' => $count > 0 ? 'success' : 'info', 'message' => $count > 0 ? __(':count failed messages deleted.', ['count' => $count]) : __('There are no failed messages to delete.')]);
 
         return back();
     }

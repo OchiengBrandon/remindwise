@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     Bell,
+    UserX,
     Mail,
     Building2,
     Repeat,
@@ -43,6 +44,7 @@ import { index as emailIndex } from '@/routes/email';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as inboxIndex } from '@/routes/inbox';
 import { index as ordersIndex } from '@/routes/orders';
+import { index as notReceivedIndex } from '@/routes/not-received';
 import { index as outboxIndex } from '@/routes/outbox';
 import { index as peopleIndex } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
@@ -202,6 +204,13 @@ export function useNavigation(): NavEntry[] {
             href: outboxIndex(),
             icon: Inbox,
             shortcut: 'l',
+        },
+        can('messages.view_log') && {
+            key: 'not-received',
+            group: 'messaging',
+            title: __('Not received'),
+            href: notReceivedIndex(),
+            icon: UserX,
         },
         can('workflows.view') && {
             key: 'reminders',

@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { RotateCcw, Send, XCircle } from 'lucide-react';
+import { RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { SimplePagination, type PageMeta } from '@/components/data/pagination';
@@ -11,7 +11,15 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useLive } from '@/hooks/use-live';
 import { useTrans } from '@/lib/i18n';
-import { cancel, events as eventsRoute, index, retry, retryFailed } from '@/routes/outbox';
+import { useCan } from '@/lib/permissions';
+import {
+    cancel,
+    deleteFailed,
+    events as eventsRoute,
+    index,
+    retry,
+    retryFailed,
+} from '@/routes/outbox';
 import { show as personShow } from '@/routes/people';
 import { create as sendCreate } from '@/routes/send';
 
@@ -65,6 +73,7 @@ export default function Outbox({
     failed_total: number;
 }) {
     const __ = useTrans();
+    const can = useCan();
     const [q, setQ] = useState(filters.q);
     const [open, setOpen] = useState<Row | null>(null);
     const [timeline, setTimeline] = useState<Event[]>([]);
@@ -96,7 +105,34 @@ export default function Outbox({
                     description={__(':count messages', { count: messages.total })}
                     actions={
                         <div className="flex flex-wrap gap-2">
-                            {failedTotal > 0 && (
+                            {failedTotal > 0 && can('messages.delete') && (
+                                <ConfirmDialog
+                                    trigger={
+                                        <Button size="sm" variant="outline">
+                                            <Trash2 className="size-4" />
+                                            {__('Delete all failed')}
+                                        </Button>
+                                    }
+                                    title={__('Delete all failed messages?')}
+                                    description={__(
+                                        ':count failed messages and their history will be removed from the log. This cannot be undone.',
+                                        { count: failedTotal },
+                                    )}
+                                    confirmText={String(failedTotal)}
+                                    confirmLabel={__('Delete')}
+                                    onConfirm={(close) =>
+                                        router.delete(deleteFailed.url(), {
+                                            data: {
+                                                category: filters.category,
+                                                batch: filters.batch,
+                                            },
+                                            preserveScroll: true,
+                                            onFinish: close,
+                                        })
+                                    }
+                                />
+                            )}
+                            {failedTotal > 0 && can('messages.send') && (
                                 <ConfirmDialog
                                     destructive={false}
                                     trigger={

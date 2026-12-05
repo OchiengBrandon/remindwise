@@ -22,6 +22,9 @@ use Illuminate\Support\Str;
  */
 final readonly class SendBulk
 {
+    /** source_type of a send that repeats an earlier one for the people who never got it. */
+    public const string RESEND_SOURCE = 'resend';
+
     public function __construct(private QueueMessage $queue, private ConsentLedger $consent) {}
 
     /**
@@ -76,7 +79,10 @@ final readonly class SendBulk
     }
 
     /**
-     * @param  array{audience: string, person_ids: list<string>, numbers: list<string>, category: string, body: string|null, template_key: string|null, scheduled_for: CarbonImmutable|null}  $input
+     * `resend_of`: the send this one repeats for people who never got it (they then count as reached
+     * for that send in the "Not received" check).
+     *
+     * @param  array{audience: string, person_ids: list<string>, numbers: list<string>, category: string, body: string|null, template_key: string|null, scheduled_for: CarbonImmutable|null, resend_of?: string|null}  $input
      * @return array{batch_id: string, queued: int}
      */
     public function send(array $input): array
@@ -84,7 +90,8 @@ final readonly class SendBulk
         $batch = (string) Str::ulid();
         $count = 0;
         $seen = [];
-        $common = ['category' => $input['category'], 'source_type' => 'manual', 'source_id' => $batch, 'batch_id' => $batch, 'body' => $input['body'], 'template_key' => $input['template_key'], 'scheduled_for' => $input['scheduled_for'], 'defer_dispatch' => true];
+        $resendOf = $input['resend_of'] ?? null;
+        $common = ['category' => $input['category'], 'source_type' => $resendOf === null ? 'manual' : self::RESEND_SOURCE, 'source_id' => $resendOf ?? $batch, 'batch_id' => $batch, 'body' => $input['body'], 'template_key' => $input['template_key'], 'scheduled_for' => $input['scheduled_for'], 'defer_dispatch' => true];
 
         Audience::query($input['audience'], $input['person_ids'])->chunkById(200, function ($people) use ($common, $batch, &$count, &$seen): void {
             foreach ($people as $person) {

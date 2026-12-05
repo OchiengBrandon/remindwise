@@ -26,6 +26,7 @@ final class CorePermissions
         'messages.send' => ['messaging', 'Send messages', 'Kutuma ujumbe'],
         'messages.send_bulk' => ['messaging', 'Send bulk messages and campaigns', 'Kutuma ujumbe kwa wingi na kampeni'],
         'messages.view_log' => ['messaging', 'View message log', 'Kuona kumbukumbu za ujumbe'],
+        'messages.delete' => ['messaging', 'Delete failed messages from the log', 'Kufuta ujumbe ulioshindwa kwenye kumbukumbu'],
         'inbox.manage' => ['messaging', 'Manage the inbox', 'Kusimamia sanduku la ujumbe'],
         'templates.manage' => ['messaging', 'Manage templates', 'Kusimamia violezo'],
         'workflows.view' => ['automation', 'View workflows', 'Kuona mitiririko ya kazi'],

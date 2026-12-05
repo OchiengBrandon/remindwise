@@ -38,4 +38,5 @@ seeded rows, editable in the UI.
 - [x] Robust PWA: manifest from branding (workspace name/colour on its own domain), versioned service worker (offline page, build-asset cache, no page/data caching), update prompt, install item + iOS help, offline handling for in-app clicks.
 - [x] Shell restyle: sidebar header with workspace + fold button, footer with install/What's new/theme/sign out, avatar account menu in the top bar, KPI cards with icon/value/change, sentence-case headings (Inter default).
 - [x] Onfon batch limit (20, auto-adapts), Retry all failed on the message log, live SMS balance on the dashboard.
+- [x] Not received page (who never got a send, edit and resend, CSV), Delete all failed on the message log.
 - [x] Instant SMS sending (after-response dispatch) and live screens (change stamps: outbox, inbox, dashboard, person messages, menu badges).

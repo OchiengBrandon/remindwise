@@ -63,7 +63,7 @@ final readonly class RetryFailedMessages
      * @param  array{category?: string|null, batch?: string|null}  $filters
      * @return Builder<Message>
      */
-    private function query(array $filters): Builder
+    public function query(array $filters): Builder
     {
         return Message::query()->where('direction', 'outbound')->whereIn('status', self::BULK)
             ->when($filters['category'] ?? null, fn (Builder $q, string $c) => $q->where('category', $c))

@@ -7,6 +7,8 @@ SMS sending
 - New "Retry all failed" button on the message log sends every failed message again in one click (it follows the category or send you have filtered on).
 - The status counts on the message log now cover all messages (not only the last 24 hours), so the Failed count and the Retry all failed button always show the same number.
 - New switch on SMS providers: "Wait for delivery reports". If your provider cannot send delivery reports, switch it off: messages the provider accepts show as Sent instead of waiting forever, and the warning goes away.
+- New "Not received" page under Messaging: pick a message you sent and see exactly who never got it, with the reason. People who got the same text from another send count as received. You can edit the message and send it again to just those people, or download the list.
+- New "Delete all failed" button on the message log removes failed messages (all, or only the filtered send or category). You type the number shown to confirm. Who may do this is a new permission, "Delete failed messages from the log".
 - The SMS balance on the dashboard now updates live: after every send and every 30 seconds while the dashboard is open, with the time it was last updated.
 
 ## 3 December 2026
